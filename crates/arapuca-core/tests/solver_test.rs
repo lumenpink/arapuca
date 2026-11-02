@@ -1,10 +1,10 @@
 use arapuca_core::board::{BOARD_FULL_MASK, index_to_pos, pos_to_index};
 use arapuca_core::inventory::{
-    SeedError, find_valid_inventories, hex_to_inventory, inventory_to_hex,
+    find_valid_inventories, hex_to_inventory, inventory_to_hex, SeedError,
 };
-use arapuca_core::piece::{PIECE_CAPS, PIECE_SIZES, precompute_valid_masks};
+use arapuca_core::piece::{precompute_valid_masks, PIECE_CAPS, PIECE_SIZES};
 use arapuca_core::shape::Shape;
-use arapuca_core::solver::{BoardSolution, FastSolver, PlacedPiece, classify};
+use arapuca_core::solver::{classify, BoardSolution, Difficulty, FastSolver, PlacedPiece};
 
 #[test]
 fn test_piece_inventory_totals() {
@@ -138,24 +138,13 @@ fn test_solve_and_capture_solution() {
     // Verifica se as peças cobrem exatamente as 28 casas do tabuleiro
     let mut combined_mask = 0u32;
     for placement in &solution.placements {
-        assert_eq!(
-            combined_mask & placement.mask,
-            0,
-            "Pecas nao devem se sobrepor"
-        );
+        assert_eq!(combined_mask & placement.mask, 0, "Pecas nao devem se sobrepor");
         combined_mask |= placement.mask;
     }
-    assert_eq!(
-        combined_mask, BOARD_FULL_MASK,
-        "A solucao deve cobrir todas as 28 casas"
-    );
+    assert_eq!(combined_mask, BOARD_FULL_MASK, "A solucao deve cobrir todas as 28 casas");
 
     let rendered = solution.render_ascii();
-    assert_eq!(
-        rendered.lines().count(),
-        4,
-        "A grade ASCII deve ter 4 linhas"
-    );
+    assert_eq!(rendered.lines().count(), 4, "A grade ASCII deve ter 4 linhas");
 }
 
 #[test]
@@ -168,32 +157,48 @@ fn test_unsolvable_inventory_capture() {
     let (stats, solution_opt) = solver.solve_and_capture(&empty_inv);
 
     assert_eq!(stats.solutions, 0);
-    assert!(
-        solution_opt.is_none(),
-        "Inventario sem solucao nao deve gerar BoardSolution"
-    );
+    assert!(solution_opt.is_none(), "Inventario sem solucao nao deve gerar BoardSolution");
 }
 
 #[test]
 fn test_difficulty_classification_matrix() {
-    assert_eq!(classify(0, 0, 0), "Sem Solucao");
-    assert_eq!(classify(1, 15, 4), "Quase Impossivel");
-    assert_eq!(classify(1, 14, 4), "Genio");
-    assert_eq!(classify(1, 5, 2), "Genio");
-    assert_eq!(classify(1, 4, 2), "Fora da Curva");
-    assert_eq!(classify(2, 0, 0), "Fora da Curva");
-    assert_eq!(classify(3, 0, 0), "Fora da Curva");
-    assert_eq!(classify(5, 0, 0), "Na Maciota");
-    assert_eq!(classify(10, 0, 0), "Passeio no Parque");
+    assert_eq!(classify(0, 0, 0), None);
+    assert_eq!(classify(1, 15, 4), Some(Difficulty::Level5));
+    assert_eq!(classify(1, 14, 4), Some(Difficulty::Level4));
+    assert_eq!(classify(1, 5, 2), Some(Difficulty::Level4));
+    assert_eq!(classify(1, 4, 2), Some(Difficulty::Level3));
+    assert_eq!(classify(2, 0, 0), Some(Difficulty::Level3));
+    assert_eq!(classify(3, 0, 0), Some(Difficulty::Level3));
+    assert_eq!(classify(5, 0, 0), Some(Difficulty::Level2));
+    assert_eq!(classify(10, 0, 0), Some(Difficulty::Level1));
+}
+
+#[test]
+fn test_difficulty_enum_methods() {
+    assert_eq!(Difficulty::from_u8(1), Some(Difficulty::Level1));
+    assert_eq!(Difficulty::from_u8(5), Some(Difficulty::Level5));
+    assert_eq!(Difficulty::from_u8(0), None);
+    assert_eq!(Difficulty::from_u8(6), None);
+
+    assert_eq!(Difficulty::Level1.as_u8(), 1);
+    assert_eq!(Difficulty::Level5.as_u8(), 5);
+
+    assert_eq!(Difficulty::Level1.name(), "Passeio no Parque");
+    assert_eq!(Difficulty::Level5.name(), "Quase Impossivel");
+
+    assert_eq!(Difficulty::parse_flexible("1"), Some(Difficulty::Level1));
+    assert_eq!(Difficulty::parse_flexible("5"), Some(Difficulty::Level5));
+    assert_eq!(Difficulty::parse_flexible("genio"), Some(Difficulty::Level4));
+    assert_eq!(Difficulty::parse_flexible("Quase Impossivel"), Some(Difficulty::Level5));
+    assert_eq!(Difficulty::parse_flexible("invalido"), None);
 }
 
 #[test]
 fn test_board_solution_ascii_rendering() {
     let solution = BoardSolution {
-        placements: vec![PlacedPiece {
-            id: 'A',
-            mask: 0b11,
-        }],
+        placements: vec![
+            PlacedPiece { id: 'A', mask: 0b11 },
+        ],
     };
     let rendered = solution.render_ascii();
     let first_line = rendered.lines().next().unwrap();
