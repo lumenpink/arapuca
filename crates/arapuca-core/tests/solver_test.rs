@@ -207,10 +207,31 @@ fn test_difficulty_enum_methods() {
         Some(Difficulty::Level4)
     );
     assert_eq!(
+        Difficulty::parse_flexible("gênio"),
+        Some(Difficulty::Level4)
+    );
+    assert_eq!(
+        Difficulty::parse_flexible("fácil"),
+        Some(Difficulty::Level1)
+    );
+    assert_eq!(
+        Difficulty::parse_flexible("médio"),
+        Some(Difficulty::Level3)
+    );
+    assert_eq!(
         Difficulty::parse_flexible("Quase Impossivel"),
         Some(Difficulty::Level5)
     );
+    assert_eq!(
+        Difficulty::parse_flexible("Quase Impossível"),
+        Some(Difficulty::Level5)
+    );
+    assert_eq!(Difficulty::parse_flexible("0"), None);
+    assert_eq!(Difficulty::parse_flexible("99"), None);
     assert_eq!(Difficulty::parse_flexible("invalido"), None);
+
+    assert_eq!(format!("{}", Difficulty::Level1), "[1] Passeio no Parque");
+    assert_eq!(format!("{}", Difficulty::Level5), "[5] Quase Impossivel");
 }
 
 #[test]
