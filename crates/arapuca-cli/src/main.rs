@@ -1,10 +1,13 @@
 //! Interface de Linha de Comando (CLI) para o Arapuca — Resolvedor do Jogo Cilada.
 
-use clap::Parser;
+use clap::{Parser, Subcommand};
+use std::process::ExitCode;
 use std::time::Instant;
 
-use arapuca_core::inventory::{find_valid_inventories, format_inventory, inventory_to_hex};
-use arapuca_core::piece::precompute_valid_masks;
+use arapuca_core::inventory::{
+    find_valid_inventories, format_inventory, hex_to_inventory, inventory_to_hex,
+};
+use arapuca_core::piece::{PIECE_CAPS, PIECE_IDS, piece_shape_counts, precompute_valid_masks};
 use arapuca_core::solver::{FastSolver, PuzzleReport, classify};
 
 #[derive(Parser, Debug)]
@@ -15,23 +18,127 @@ use arapuca_core::solver::{FastSolver, PuzzleReport, classify};
     about = "Resolvedor de problemas do jogo de tabuleiro Cilada da Estrela"
 )]
 struct Cli {
-    /// Quantidade de quebra-cabecas de amostra para exibir no ranking
-    #[arg(short, long, default_value_t = 15)]
-    sample: usize,
+    #[command(subcommand)]
+    command: Commands,
 }
 
-fn main() {
+#[derive(Subcommand, Debug)]
+enum Commands {
+    /// Resolve um quebra-cabeça específico a partir de sua hash hexadecimal de 6 dígitos
+    Solve {
+        /// Hash hexadecimal canônica do quebra-cabeça (ex: E847B1)
+        hex: String,
+
+        /// Renderiza graficamente a disposição das peças da solução na grade do tabuleiro
+        #[arg(short, long)]
+        render: bool,
+
+        /// Exibe estatísticas analíticas de ciladas (becos sem saída com 1 ou 2 peças restantes)
+        #[arg(short, long)]
+        stats: bool,
+    },
+
+    /// Varre o espaço combinatório do tabuleiro buscando quebra-cabeças viáveis
+    Scan {
+        /// Quantidade máxima de quebra-cabeças no ranking ordenado
+        #[arg(short, long, default_value_t = 15)]
+        sample: usize,
+
+        /// Filtra exclusivamente quebra-cabeças com solução única (1 solução)
+        #[arg(short, long)]
+        unique_only: bool,
+
+        /// Filtra por nível de dificuldade exato (ex: "Quase Impossivel", "Genio", "Na Maciota")
+        #[arg(short, long)]
+        level: Option<String>,
+
+        /// Filtra desafios com número mínimo de ciladas (dead ends com 1 peça restante)
+        #[arg(short = 'c', long)]
+        min_ciladas: Option<usize>,
+    },
+
+    /// Inspeciona as peças físicas e formas geométricas de um inventário/seed
+    Inspect {
+        /// Hash hexadecimal canônica do quebra-cabeça (ex: E847B1)
+        hex: String,
+    },
+}
+
+fn main() -> ExitCode {
     let cli = Cli::parse();
 
-    println!("=== Arapuca — Cilada Solver & Analyzer ===");
+    match cli.command {
+        Commands::Solve { hex, render, stats } => handle_solve(&hex, render, stats),
+        Commands::Scan {
+            sample,
+            unique_only,
+            level,
+            min_ciladas,
+        } => handle_scan(sample, unique_only, level.as_deref(), min_ciladas),
+        Commands::Inspect { hex } => handle_inspect(&hex),
+    }
+}
+
+fn handle_solve(hex: &str, render: bool, show_stats: bool) -> ExitCode {
+    let inv = match hex_to_inventory(hex) {
+        Ok(i) => i,
+        Err(e) => {
+            eprintln!("Erro ao decodificar seed '{}': {}", hex, e);
+            return ExitCode::FAILURE;
+        }
+    };
+
+    println!("=== Arapuca — Resolução do Quebra-Cabeça [{}] ===", hex);
+    println!("Composição de Peças: {}", format_inventory(&inv));
+
+    let start = Instant::now();
+    let defs = precompute_valid_masks();
+    let solver = FastSolver::new(&defs);
+
+    let (stats, solution_opt) = solver.solve_and_capture(&inv);
+    let elapsed = start.elapsed();
+
+    let triominos: usize = inv[6..14].iter().map(|&c| c as usize).sum();
+    let level = classify(stats.solutions, stats.dead_ends_1, triominos);
+
+    println!("Tempo de computação: {:?}", elapsed);
+    println!("Soluções encontradas : {}", stats.solutions);
+    println!("Classificação        : {}", level);
+
+    if show_stats {
+        println!("Ciladas (1 peça restante): {}", stats.dead_ends_1);
+        println!("Ciladas (2 peças restantes): {}", stats.dead_ends_2);
+    }
+
+    if stats.solutions == 0 {
+        println!("\nEste conjunto de peças não possui nenhuma solução no tabuleiro.");
+        return ExitCode::SUCCESS;
+    }
+
+    if render {
+        if let Some(solution) = solution_opt {
+            println!("\n--- Disposição das Peças no Tabuleiro (4x7) ---");
+            println!("{}", solution.render_ascii());
+            println!("-----------------------------------------------");
+        }
+    }
+
+    ExitCode::SUCCESS
+}
+
+fn handle_scan(
+    sample: usize,
+    unique_only: bool,
+    level_filter: Option<&str>,
+    min_ciladas: Option<usize>,
+) -> ExitCode {
+    println!("=== Arapuca — Varredura Combinatória ===");
     let start = Instant::now();
 
     let defs = precompute_valid_masks();
-    println!("Pre-computacao concluida em {:?}", start.elapsed());
-
     let inventories = find_valid_inventories();
     println!(
-        "Subconjuntos de pecas compativeis com o tabuleiro: {}",
+        "Subconjuntos de peças compatíveis com as formas do tabuleiro: {}",
         inventories.len()
     );
 
@@ -44,8 +151,24 @@ fn main() {
             continue;
         }
 
+        if unique_only && stats.solutions != 1 {
+            continue;
+        }
+
+        if let Some(min_c) = min_ciladas {
+            if stats.dead_ends_1 < min_c {
+                continue;
+            }
+        }
+
         let triominos: usize = inv[6..14].iter().map(|&c| c as usize).sum();
         let level = classify(stats.solutions, stats.dead_ends_1, triominos);
+
+        if let Some(expected_level) = level_filter {
+            if !level.eq_ignore_ascii_case(expected_level) {
+                continue;
+            }
+        }
 
         solvable.push(PuzzleReport {
             hex: inventory_to_hex(inv),
@@ -58,7 +181,7 @@ fn main() {
         });
     }
 
-    println!("Varredura finalizada em {:?}.\n", start.elapsed());
+    println!("Varredura concluída em {:?}.\n", start.elapsed());
 
     solvable.sort_by(|a, b| {
         a.solutions
@@ -67,28 +190,88 @@ fn main() {
     });
 
     println!(
-        "Total de quebra-cabecas viaveis encontrados: {}",
+        "Total de quebra-cabeças correspondentes: {}",
         solvable.len()
     );
 
-    let sample_count = cli.sample.min(solvable.len());
-    println!(
-        "\nTop {} quebra-cabecas mais desafiadores (Solucao Unica com maior indice de ciladas):",
-        sample_count
-    );
+    let count = sample.min(solvable.len());
+    println!("\nTop {} quebra-cabeças selecionados:", count);
     println!(
         "{:<8} | {:<25} | {:<10} | {:<5} | {:<5} | {:<16}",
-        "Hash", "Pecas", "Triominos", "Sol.", "Ciladas", "Nivel"
+        "Hash", "Peças", "Triominós", "Sol.", "Ciladas", "Nível"
     );
     println!(
         "{:-<8}-|-{:-<25}-|-{:-<10}-|-{:-<5}-|-{:-<5}-|-{:-<16}",
         "", "", "", "", "", ""
     );
 
-    for p in &solvable[..sample_count] {
+    for p in &solvable[..count] {
         println!(
             "{:<8} | {:<25} | {:<10} | {:<5} | {:<5} | {:<16}",
             p.hex, p.pieces_str, p.triominos, p.solutions, p.dead_ends_1, p.level
         );
     }
+
+    ExitCode::SUCCESS
+}
+
+fn handle_inspect(hex: &str) -> ExitCode {
+    let inv = match hex_to_inventory(hex) {
+        Ok(i) => i,
+        Err(e) => {
+            eprintln!("Erro ao decodificar seed '{}': {}", hex, e);
+            return ExitCode::FAILURE;
+        }
+    };
+
+    let shape_counts = piece_shape_counts();
+    let mut total_pieces = 0;
+    let mut total_cells = 0;
+    let mut total_b = 0;
+    let mut total_c = 0;
+    let mut total_q = 0;
+
+    let domino_count: usize = inv[0..6].iter().map(|&c| c as usize).sum();
+    let triomino_count: usize = inv[6..14].iter().map(|&c| c as usize).sum();
+
+    for (i, &count) in inv.iter().enumerate() {
+        let c = count as usize;
+        total_pieces += c;
+        let sz = if i < 6 { 2 } else { 3 };
+        total_cells += c * sz;
+        total_b += c * (shape_counts[i].circles as usize);
+        total_c += c * (shape_counts[i].crosses as usize);
+        total_q += c * (shape_counts[i].squares as usize);
+    }
+
+    println!("=== Inspeção do Inventário [{}] ===", hex);
+    println!("Composição de Peças   : {}", format_inventory(&inv));
+    println!("Total de Peças Usadas : {} de 24 físicas", total_pieces);
+    println!(
+        "Distribuição          : {} Dominós (2 casas), {} Triominós (3 casas)",
+        domino_count, triomino_count
+    );
+    println!("Células Cobertas      : {} de 28 casas", total_cells);
+    println!(
+        "Balanço de Formas     : {} Bolinhas (alvo: 10), {} Cruzes (alvo: 9), {} Quadrados (alvo: 9)",
+        total_b, total_c, total_q
+    );
+
+    println!("\nDetalhamento por Peça:");
+    println!(
+        "{:<4} | {:<5} | {:<12} | {:<5}",
+        "Tipo", "Qtd", "Disponíveis", "Tam."
+    );
+    println!("{:-<4}-|-{:-<5}-|-{:-<12}-|-{:-<5}", "", "", "", "");
+    for i in 0..14 {
+        if inv[i] > 0 {
+            let sz = if i < 6 { 2 } else { 3 };
+            println!(
+                "{:<4} | {:<5} | {:<12} | {:<5}",
+                PIECE_IDS[i], inv[i], PIECE_CAPS[i], sz
+            );
+        }
+    }
+
+    ExitCode::SUCCESS
 }
