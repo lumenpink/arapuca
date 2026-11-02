@@ -1,0 +1,12 @@
+agent_var_lang = portuguese
+
+# Forja Primaria (Forgejo em gambi.2lp.in)
+primary_forge_type = forgejo
+primary_forge_domain = gambi.2lp.in
+primary_owner = lumen
+primary_repo = arapuca
+primary_ssh_url = git@gambi.2lp.in:lumen/arapuca.git
+
+# Espelhos Passivos e Ingestao de Fronteira
+mirrors = codeberg,github
+mirror_owner = lumenpink

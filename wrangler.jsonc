@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "arapuca",
+  "compatibility_date": "2026-01-01",
+  "routes": [
+    {
+      "pattern": "arapuca.2lp.in",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./site"
+  }
+}
