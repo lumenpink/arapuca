@@ -1,6 +1,6 @@
 //! Motor de resolução exata (Exact Cover), contagem de soluções, análise de ciladas e reconstrução de tabuleiros.
 
-use crate::board::BOARD_FULL_MASK;
+use crate::board::{BOARD, BOARD_FULL_MASK, pos_to_index};
 use crate::inventory::Inventory;
 use crate::piece::{PIECE_IDS, PieceDef};
 
@@ -130,50 +130,94 @@ impl BoardSolution {
             .join("\n")
     }
 
-    /// Renderiza a grade completa com moldura box-drawing e divisórias entre todas as 28 casas.
+    /// Renderiza a grade completa espaçosa (largura 7 x altura 3) com moldura box-drawing
+    /// e divisórias entre todas as 28 casas, com glifos vazados ('◯', '✕', '□').
     pub fn render_grid(&self) -> String {
-        let mut grid = [['.'; 7]; 4];
-        for placement in &self.placements {
-            for cell_idx in 0..28 {
-                if (placement.mask & (1 << cell_idx)) != 0 {
-                    grid[cell_idx / 7][cell_idx % 7] = placement.id;
-                }
-            }
-        }
-
-        let mut out = String::new();
-        out.push_str("┌───┬───┬───┬───┬───┬───┬───┐\n");
-        for (r, row) in grid.iter().enumerate() {
-            out.push('│');
-            for &ch in row {
-                out.push(' ');
-                out.push(ch);
-                out.push(' ');
-                out.push('│');
-            }
-            out.push('\n');
-            if r + 1 < 4 {
-                out.push_str("├───┼───┼───┼───┼───┼───┼───┤\n");
-            }
-        }
-        out.push_str("└───┴───┴───┴───┴───┴───┴───┘");
-        out
-    }
-
-    /// Renderiza o tabuleiro unificando células adjacentes que pertencem à mesma peça colocada,
-    /// suprimindo linhas internas para que as peças apareçam visualmente montadas e contíguas.
-    pub fn render_merged(&self) -> String {
         let mut piece_at = [[None; 7]; 4];
-        let mut char_at = [['.'; 7]; 4];
+        let mut anchors = [None; 24];
 
         for (p_idx, placement) in self.placements.iter().enumerate() {
+            let mut anchor_pos = None;
             for cell_idx in 0..28 {
                 if (placement.mask & (1 << cell_idx)) != 0 {
                     let r = cell_idx / 7;
                     let c = cell_idx % 7;
-                    piece_at[r][c] = Some(p_idx);
-                    char_at[r][c] = placement.id;
+                    piece_at[r][c] = Some((placement.id, p_idx));
+                    if anchor_pos.is_none() {
+                        anchor_pos = Some((r, c));
+                    }
                 }
+            }
+            if p_idx < 24 {
+                anchors[p_idx] = anchor_pos;
+            }
+        }
+
+        let mut out = String::new();
+        out.push_str("┌───────┬───────┬───────┬───────┬───────┬───────┬───────┐\n");
+        for (r, row) in piece_at.iter().enumerate() {
+            // Linha 1: letra no cantinho
+            out.push('│');
+            for (c, cell) in row.iter().enumerate() {
+                if let Some((id, p_idx)) = *cell {
+                    if anchors[p_idx] == Some((r, c)) {
+                        out.push(id);
+                        out.push_str("      │");
+                    } else {
+                        out.push_str("       │");
+                    }
+                } else {
+                    out.push_str("       │");
+                }
+            }
+            out.push('\n');
+
+            // Linha 2: glifo centralizado
+            out.push('│');
+            for c in 0..7 {
+                let glyph = BOARD[pos_to_index(r, c)].to_glyph();
+                out.push_str("   ");
+                out.push(glyph);
+                out.push_str("   │");
+            }
+            out.push('\n');
+
+            // Linha 3: espaçamento
+            out.push('│');
+            for _ in 0..7 {
+                out.push_str("       │");
+            }
+            out.push('\n');
+
+            if r + 1 < 4 {
+                out.push_str("├───────┼───────┼───────┼───────┼───────┼───────┼───────┤\n");
+            }
+        }
+        out.push_str("└───────┴───────┴───────┴───────┴───────┴───────┴───────┘");
+        out
+    }
+
+    /// Renderiza o tabuleiro espaçoso (largura 7 x altura 3) com peças montadas e contíguas,
+    /// suprimindo linhas internas entre células da mesma peça, posicionando a letra no cantinho
+    /// da peça uma única vez e centralizando matematicamente os glifos vazados ('◯', '✕', '□').
+    pub fn render_merged(&self) -> String {
+        let mut piece_at = [[None; 7]; 4];
+        let mut anchors = [None; 24];
+
+        for (p_idx, placement) in self.placements.iter().enumerate() {
+            let mut anchor_pos = None;
+            for cell_idx in 0..28 {
+                if (placement.mask & (1 << cell_idx)) != 0 {
+                    let r = cell_idx / 7;
+                    let c = cell_idx % 7;
+                    piece_at[r][c] = Some((placement.id, p_idx));
+                    if anchor_pos.is_none() {
+                        anchor_pos = Some((r, c));
+                    }
+                }
+            }
+            if p_idx < 24 {
+                anchors[p_idx] = anchor_pos;
             }
         }
 
@@ -183,7 +227,9 @@ impl BoardSolution {
             v_wall[r][0] = true;
             v_wall[r][7] = true;
             for c in 1..7 {
-                v_wall[r][c] = piece_at[r][c - 1] != piece_at[r][c];
+                let p1 = piece_at[r][c - 1].map(|p| p.1);
+                let p2 = piece_at[r][c].map(|p| p.1);
+                v_wall[r][c] = p1 != p2;
             }
         }
 
@@ -193,14 +239,16 @@ impl BoardSolution {
             h_wall[0][c] = true;
             h_wall[4][c] = true;
             for r in 1..4 {
-                h_wall[r][c] = piece_at[r - 1][c] != piece_at[r][c];
+                let p1 = piece_at[r - 1][c].map(|p| p.1);
+                let p2 = piece_at[r][c].map(|p| p.1);
+                h_wall[r][c] = p1 != p2;
             }
         }
 
         let mut out = String::new();
 
         for vr in 0..=4 {
-            // Linha de vértices e paredes horizontais
+            // Linha de junções e paredes horizontais
             for vc in 0..=7 {
                 let north = if vr > 0 && vc < 8 {
                     v_wall[vr - 1][vc]
@@ -227,25 +275,68 @@ impl BoardSolution {
 
                 if vc < 7 {
                     if h_wall[vr][vc] {
-                        out.push_str("───");
+                        out.push_str("───────");
                     } else {
-                        out.push_str("   ");
+                        out.push_str("       ");
                     }
                 }
             }
             out.push('\n');
 
-            // Linha de células (se não for após a última linha)
+            // Linhas de conteúdo das células (3 linhas de altura por célula)
             if vr < 4 {
+                // Linha 1: Letra da peça no cantinho (apenas se for o anchor da peça)
                 for c in 0..7 {
                     if v_wall[vr][c] {
                         out.push('│');
                     } else {
                         out.push(' ');
                     }
+                    if let Some((id, p_idx)) = piece_at[vr][c] {
+                        if anchors[p_idx] == Some((vr, c)) {
+                            out.push(id);
+                            out.push_str("      ");
+                        } else {
+                            out.push_str("       ");
+                        }
+                    } else {
+                        out.push_str("       ");
+                    }
+                }
+                if v_wall[vr][7] {
+                    out.push('│');
+                } else {
                     out.push(' ');
-                    out.push(char_at[vr][c]);
+                }
+                out.push('\n');
+
+                // Linha 2: Glifo da forma geométrica perfeitamente centralizado
+                for c in 0..7 {
+                    if v_wall[vr][c] {
+                        out.push('│');
+                    } else {
+                        out.push(' ');
+                    }
+                    let glyph = BOARD[pos_to_index(vr, c)].to_glyph();
+                    out.push_str("   ");
+                    out.push(glyph);
+                    out.push_str("   ");
+                }
+                if v_wall[vr][7] {
+                    out.push('│');
+                } else {
                     out.push(' ');
+                }
+                out.push('\n');
+
+                // Linha 3: Espaçamento inferior para respiro visual
+                for &wall in v_wall[vr].iter().take(7) {
+                    if wall {
+                        out.push('│');
+                    } else {
+                        out.push(' ');
+                    }
+                    out.push_str("       ");
                 }
                 if v_wall[vr][7] {
                     out.push('│');
@@ -256,7 +347,6 @@ impl BoardSolution {
             }
         }
 
-        // Remove a quebra de linha final para compatibilidade
         if out.ends_with('\n') {
             out.pop();
         }

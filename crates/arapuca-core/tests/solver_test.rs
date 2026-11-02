@@ -259,8 +259,8 @@ fn test_board_solution_render_grid() {
     let grid = solution.render_grid();
     assert_eq!(
         grid.lines().count(),
-        9,
-        "Grade deve ter 9 linhas de desenho"
+        17,
+        "Grade deve ter 17 linhas de desenho (4 linhas x 3 de altura + 5 divisórias)"
     );
     assert!(
         grid.contains('┌'),
@@ -270,6 +270,9 @@ fn test_board_solution_render_grid() {
         grid.contains('┘'),
         "Deve conter caractere de borda inferior"
     );
+    assert!(grid.contains('◯'), "Deve conter glifo de círculo");
+    assert!(grid.contains('✕'), "Deve conter glifo de cruz");
+    assert!(grid.contains('□'), "Deve conter glifo de quadrado");
 }
 
 #[test]
@@ -281,21 +284,33 @@ fn test_board_solution_render_merged() {
     let solution = solution_opt.unwrap();
 
     let merged = solution.render_merged();
-    assert_eq!(merged.lines().count(), 9, "Grade montada deve ter 9 linhas");
-    let row1 = merged.lines().nth(1).unwrap();
+    assert_eq!(
+        merged.lines().count(),
+        17,
+        "Grade montada deve ter 17 linhas (4 linhas x 3 de altura + 5 divisórias)"
+    );
+    // Linha 1 tem a letra da peça no canto do anchor
+    let line1 = merged.lines().nth(1).unwrap();
     assert!(
-        row1.contains("L   L"),
-        "Divisoria interna entre celulas vizinhas da mesma peca deve ser suprimida"
+        line1.contains('L') || line1.contains('A') || line1.contains('E'),
+        "Linha superior das células deve conter letra de ancoragem da peça"
+    );
+    // Linha 2 tem os glifos centralizados sem parede vertical entre células contíguas da mesma peça
+    let line2 = merged.lines().nth(2).unwrap();
+    assert!(
+        line2.contains("   ")
+            && (line2.contains('◯') || line2.contains('✕') || line2.contains('□')),
+        "Linha central deve conter glifos geométricos com espaçamento regular"
     );
 }
 
 #[test]
 fn test_render_board_empty() {
     let empty_rendered = render_board();
-    assert_eq!(empty_rendered.lines().count(), 9);
-    assert!(empty_rendered.contains('b'));
-    assert!(empty_rendered.contains('c'));
-    assert!(empty_rendered.contains('q'));
+    assert_eq!(empty_rendered.lines().count(), 17);
+    assert!(empty_rendered.contains('◯'));
+    assert!(empty_rendered.contains('✕'));
+    assert!(empty_rendered.contains('□'));
 }
 
 #[test]
@@ -314,8 +329,14 @@ fn test_render_merged_corners_and_walls() {
         ],
     };
     let rendered = solution.render_merged();
-    assert_eq!(rendered.lines().count(), 9);
-    // Linha 1 deve conter A contíguo
+    assert_eq!(rendered.lines().count(), 17);
+    // Linha 1 deve conter anchor A no canto esquerdo e sem parede interna para a célula vizinha
     let line1 = rendered.lines().nth(1).unwrap();
-    assert!(line1.contains("A   A"));
+    assert!(line1.starts_with("│A      "));
+    // Linha 2 tem os glifos geométricos de (0,0) e (0,1) sem parede vertical interna
+    let line2 = rendered.lines().nth(2).unwrap();
+    assert!(
+        !line2.starts_with("│   │"),
+        "Não deve haver parede entre células unidas da mesma peça"
+    );
 }

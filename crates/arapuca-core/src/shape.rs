@@ -18,6 +18,15 @@ impl Shape {
         }
     }
 
+    /// Retorna o glifo gráfico vazado para exibição destacada no tabuleiro ('◯', '✕', '□').
+    pub const fn to_glyph(self) -> char {
+        match self {
+            Self::Circle => '◯',
+            Self::Cross => '✕',
+            Self::Square => '□',
+        }
+    }
+
     /// Cria uma forma a partir de um caractere ('b', 'c', 'q').
     pub fn from_char(c: char) -> Option<Self> {
         match c.to_ascii_lowercase() {

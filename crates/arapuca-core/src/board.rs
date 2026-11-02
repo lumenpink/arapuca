@@ -54,24 +54,39 @@ pub const fn index_to_pos(index: usize) -> (usize, usize) {
     (index / BOARD_COLS, index % BOARD_COLS)
 }
 
-/// Renderiza o tabuleiro oficial vazio em formato box-drawing exibindo as formas ('b', 'c', 'q').
+/// Renderiza o tabuleiro oficial vazio em formato box-drawing espaçoso exibindo os glifos vazados ('◯', '✕', '□').
 pub fn render_board() -> String {
     let mut out = String::new();
-    out.push_str("┌───┬───┬───┬───┬───┬───┬───┐\n");
+    out.push_str("┌───────┬───────┬───────┬───────┬───────┬───────┬───────┐\n");
     for r in 0..BOARD_ROWS {
+        // Linha 1: espaçamento
+        out.push('│');
+        for _ in 0..BOARD_COLS {
+            out.push_str("       │");
+        }
+        out.push('\n');
+
+        // Linha 2: glifo centralizado
         out.push('│');
         for c in 0..BOARD_COLS {
             let shape = BOARD[pos_to_index(r, c)];
-            out.push(' ');
-            out.push(shape.to_char());
-            out.push(' ');
-            out.push('│');
+            out.push_str("   ");
+            out.push(shape.to_glyph());
+            out.push_str("   │");
         }
         out.push('\n');
+
+        // Linha 3: espaçamento
+        out.push('│');
+        for _ in 0..BOARD_COLS {
+            out.push_str("       │");
+        }
+        out.push('\n');
+
         if r + 1 < BOARD_ROWS {
-            out.push_str("├───┼───┼───┼───┼───┼───┼───┤\n");
+            out.push_str("├───────┼───────┼───────┼───────┼───────┼───────┼───────┤\n");
         }
     }
-    out.push_str("└───┴───┴───┴───┴───┴───┴───┘");
+    out.push_str("└───────┴───────┴───────┴───────┴───────┴───────┴───────┘");
     out
 }
