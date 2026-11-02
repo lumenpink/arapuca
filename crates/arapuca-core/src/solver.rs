@@ -7,11 +7,16 @@ use crate::piece::{PIECE_IDS, PieceDef};
 #[repr(u8)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Difficulty {
-    Level1 = 1, // Passeio no Parque
-    Level2 = 2, // Na Maciota
-    Level3 = 3, // Fora da Curva
-    Level4 = 4, // Gênio
-    Level5 = 5, // Quase Impossível
+    /// Nível 1: Passeio no Parque (9 ou mais soluções)
+    Level1 = 1,
+    /// Nível 2: Na Maciota (4 a 8 soluções)
+    Level2 = 2,
+    /// Nível 3: Fora da Curva (2 a 3 soluções ou 1 solução com poucas ciladas)
+    Level3 = 3,
+    /// Nível 4: Gênio (Solução única com ciladas moderadas)
+    Level4 = 4,
+    /// Nível 5: Quase Impossível (Solução única com 15+ ciladas e 4+ triominós)
+    Level5 = 5,
 }
 
 impl Difficulty {
