@@ -282,8 +282,6 @@ fn test_board_solution_render_merged() {
 
     let merged = solution.render_merged();
     assert_eq!(merged.lines().count(), 9, "Grade montada deve ter 9 linhas");
-    // No quebra-cabeça E847B1, o topo à esquerda começa com L em (0,0), (0,1) e (1,1).
-    // Entre (0,0) e (0,1) não deve haver barra vertical '│'.
     let row1 = merged.lines().nth(1).unwrap();
     assert!(
         row1.contains("L   L"),
@@ -298,4 +296,26 @@ fn test_render_board_empty() {
     assert!(empty_rendered.contains('b'));
     assert!(empty_rendered.contains('c'));
     assert!(empty_rendered.contains('q'));
+}
+
+#[test]
+fn test_render_merged_corners_and_walls() {
+    // Monta duas peças: um dominó horizontal A em (0,0)-(0,1) e dominó vertical B em (1,0)-(2,0)
+    let solution = BoardSolution {
+        placements: vec![
+            PlacedPiece {
+                id: 'A',
+                mask: 0b11,
+            },
+            PlacedPiece {
+                id: 'B',
+                mask: (1 << 7) | (1 << 14),
+            },
+        ],
+    };
+    let rendered = solution.render_merged();
+    assert_eq!(rendered.lines().count(), 9);
+    // Linha 1 deve conter A contíguo
+    let line1 = rendered.lines().nth(1).unwrap();
+    assert!(line1.contains("A   A"));
 }
