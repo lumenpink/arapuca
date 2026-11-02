@@ -20,4 +20,6 @@ pub use piece::{
     precompute_valid_masks,
 };
 pub use shape::Shape;
-pub use solver::{BoardSolution, FastSolver, PlacedPiece, PuzzleReport, SolveStats, classify};
+pub use solver::{
+    BoardSolution, Difficulty, FastSolver, PlacedPiece, PuzzleReport, SolveStats, classify,
+};

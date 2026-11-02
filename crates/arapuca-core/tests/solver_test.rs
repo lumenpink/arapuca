@@ -1,10 +1,10 @@
 use arapuca_core::board::{BOARD_FULL_MASK, index_to_pos, pos_to_index};
 use arapuca_core::inventory::{
-    find_valid_inventories, hex_to_inventory, inventory_to_hex, SeedError,
+    SeedError, find_valid_inventories, hex_to_inventory, inventory_to_hex,
 };
-use arapuca_core::piece::{precompute_valid_masks, PIECE_CAPS, PIECE_SIZES};
+use arapuca_core::piece::{PIECE_CAPS, PIECE_SIZES, precompute_valid_masks};
 use arapuca_core::shape::Shape;
-use arapuca_core::solver::{classify, BoardSolution, Difficulty, FastSolver, PlacedPiece};
+use arapuca_core::solver::{BoardSolution, Difficulty, FastSolver, PlacedPiece, classify};
 
 #[test]
 fn test_piece_inventory_totals() {
@@ -138,13 +138,24 @@ fn test_solve_and_capture_solution() {
     // Verifica se as peças cobrem exatamente as 28 casas do tabuleiro
     let mut combined_mask = 0u32;
     for placement in &solution.placements {
-        assert_eq!(combined_mask & placement.mask, 0, "Pecas nao devem se sobrepor");
+        assert_eq!(
+            combined_mask & placement.mask,
+            0,
+            "Pecas nao devem se sobrepor"
+        );
         combined_mask |= placement.mask;
     }
-    assert_eq!(combined_mask, BOARD_FULL_MASK, "A solucao deve cobrir todas as 28 casas");
+    assert_eq!(
+        combined_mask, BOARD_FULL_MASK,
+        "A solucao deve cobrir todas as 28 casas"
+    );
 
     let rendered = solution.render_ascii();
-    assert_eq!(rendered.lines().count(), 4, "A grade ASCII deve ter 4 linhas");
+    assert_eq!(
+        rendered.lines().count(),
+        4,
+        "A grade ASCII deve ter 4 linhas"
+    );
 }
 
 #[test]
@@ -157,7 +168,10 @@ fn test_unsolvable_inventory_capture() {
     let (stats, solution_opt) = solver.solve_and_capture(&empty_inv);
 
     assert_eq!(stats.solutions, 0);
-    assert!(solution_opt.is_none(), "Inventario sem solucao nao deve gerar BoardSolution");
+    assert!(
+        solution_opt.is_none(),
+        "Inventario sem solucao nao deve gerar BoardSolution"
+    );
 }
 
 #[test]
@@ -188,17 +202,24 @@ fn test_difficulty_enum_methods() {
 
     assert_eq!(Difficulty::parse_flexible("1"), Some(Difficulty::Level1));
     assert_eq!(Difficulty::parse_flexible("5"), Some(Difficulty::Level5));
-    assert_eq!(Difficulty::parse_flexible("genio"), Some(Difficulty::Level4));
-    assert_eq!(Difficulty::parse_flexible("Quase Impossivel"), Some(Difficulty::Level5));
+    assert_eq!(
+        Difficulty::parse_flexible("genio"),
+        Some(Difficulty::Level4)
+    );
+    assert_eq!(
+        Difficulty::parse_flexible("Quase Impossivel"),
+        Some(Difficulty::Level5)
+    );
     assert_eq!(Difficulty::parse_flexible("invalido"), None);
 }
 
 #[test]
 fn test_board_solution_ascii_rendering() {
     let solution = BoardSolution {
-        placements: vec![
-            PlacedPiece { id: 'A', mask: 0b11 },
-        ],
+        placements: vec![PlacedPiece {
+            id: 'A',
+            mask: 0b11,
+        }],
     };
     let rendered = solution.render_ascii();
     let first_line = rendered.lines().next().unwrap();

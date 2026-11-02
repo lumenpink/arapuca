@@ -8,7 +8,7 @@ use arapuca_core::inventory::{
     find_valid_inventories, format_inventory, hex_to_inventory, inventory_to_hex,
 };
 use arapuca_core::piece::{PIECE_CAPS, PIECE_IDS, piece_shape_counts, precompute_valid_masks};
-use arapuca_core::solver::{FastSolver, PuzzleReport, classify};
+use arapuca_core::solver::{Difficulty, FastSolver, PuzzleReport, classify};
 
 #[derive(Parser, Debug)]
 #[command(
@@ -48,7 +48,7 @@ enum Commands {
         #[arg(short, long)]
         unique_only: bool,
 
-        /// Filtra por nível de dificuldade exato (ex: "Quase Impossivel", "Genio", "Na Maciota")
+        /// Filtra por nível de dificuldade numérico (1 a 5) ou textual (ex: 5, "Genio", "Quase Impossivel")
         #[arg(short, long)]
         level: Option<String>,
 
@@ -99,11 +99,14 @@ fn handle_solve(hex: &str, render: bool, show_stats: bool) -> ExitCode {
     let elapsed = start.elapsed();
 
     let triominos: usize = inv[6..14].iter().map(|&c| c as usize).sum();
-    let level = classify(stats.solutions, stats.dead_ends_1, triominos);
+    let difficulty_str = match classify(stats.solutions, stats.dead_ends_1, triominos) {
+        Some(d) => format!("Nível {} — {}", d.as_u8(), d.name()),
+        None => "Sem Solução".to_string(),
+    };
 
     println!("Tempo de computação: {:?}", elapsed);
     println!("Soluções encontradas : {}", stats.solutions);
-    println!("Classificação        : {}", level);
+    println!("Classificação        : {}", difficulty_str);
 
     if show_stats {
         println!("Ciladas (1 peça restante): {}", stats.dead_ends_1);
@@ -130,6 +133,20 @@ fn handle_scan(
     level_filter: Option<&str>,
     min_ciladas: Option<usize>,
 ) -> ExitCode {
+    let target_diff = match level_filter {
+        Some(s) => match Difficulty::parse_flexible(s) {
+            Some(d) => Some(d),
+            None => {
+                eprintln!(
+                    "Nível de dificuldade '{}' inválido. Use um número de 1 a 5 ou nome textual.",
+                    s
+                );
+                return ExitCode::FAILURE;
+            }
+        },
+        None => None,
+    };
+
     println!("=== Arapuca — Varredura Combinatória ===");
     let start = Instant::now();
 
@@ -158,9 +175,12 @@ fn handle_scan(
         }
 
         let triominos: usize = inv[6..14].iter().map(|&c| c as usize).sum();
-        let level = classify(stats.solutions, stats.dead_ends_1, triominos);
+        let difficulty = match classify(stats.solutions, stats.dead_ends_1, triominos) {
+            Some(d) => d,
+            None => continue,
+        };
 
-        if level_filter.is_some_and(|expected| !level.eq_ignore_ascii_case(expected)) {
+        if target_diff.is_some_and(|expected| difficulty != expected) {
             continue;
         }
 
@@ -171,7 +191,7 @@ fn handle_scan(
             solutions: stats.solutions,
             dead_ends_1: stats.dead_ends_1,
             dead_ends_2: stats.dead_ends_2,
-            level,
+            difficulty,
         });
     }
 
@@ -191,18 +211,23 @@ fn handle_scan(
     let count = sample.min(solvable.len());
     println!("\nTop {} quebra-cabeças selecionados:", count);
     println!(
-        "{:<8} | {:<25} | {:<10} | {:<5} | {:<5} | {:<16}",
+        "{:<8} | {:<25} | {:<10} | {:<5} | {:<5} | {:<20}",
         "Hash", "Peças", "Triominós", "Sol.", "Ciladas", "Nível"
     );
     println!(
-        "{:-<8}-|-{:-<25}-|-{:-<10}-|-{:-<5}-|-{:-<5}-|-{:-<16}",
+        "{:-<8}-|-{:-<25}-|-{:-<10}-|-{:-<5}-|-{:-<5}-|-{:-<20}",
         "", "", "", "", "", ""
     );
 
     for p in &solvable[..count] {
         println!(
-            "{:<8} | {:<25} | {:<10} | {:<5} | {:<5} | {:<16}",
-            p.hex, p.pieces_str, p.triominos, p.solutions, p.dead_ends_1, p.level
+            "{:<8} | {:<25} | {:<10} | {:<5} | {:<5} | {:<20}",
+            p.hex,
+            p.pieces_str,
+            p.triominos,
+            p.solutions,
+            p.dead_ends_1,
+            format!("[{}] {}", p.difficulty.as_u8(), p.difficulty.name())
         );
     }
 

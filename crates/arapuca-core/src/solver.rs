@@ -4,6 +4,71 @@ use crate::board::BOARD_FULL_MASK;
 use crate::inventory::Inventory;
 use crate::piece::{PIECE_IDS, PieceDef};
 
+#[repr(u8)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Difficulty {
+    Level1 = 1, // Passeio no Parque
+    Level2 = 2, // Na Maciota
+    Level3 = 3, // Fora da Curva
+    Level4 = 4, // Gênio
+    Level5 = 5, // Quase Impossível
+}
+
+impl Difficulty {
+    /// Converte um inteiro numérico de 1 a 5 na variante de dificuldade correspondente.
+    pub const fn from_u8(val: u8) -> Option<Self> {
+        match val {
+            1 => Some(Self::Level1),
+            2 => Some(Self::Level2),
+            3 => Some(Self::Level3),
+            4 => Some(Self::Level4),
+            5 => Some(Self::Level5),
+            _ => None,
+        }
+    }
+
+    /// Retorna o valor numérico (1 a 5).
+    pub const fn as_u8(self) -> u8 {
+        self as u8
+    }
+
+    /// Retorna o nome textual canônico da dificuldade.
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::Level1 => "Passeio no Parque",
+            Self::Level2 => "Na Maciota",
+            Self::Level3 => "Fora da Curva",
+            Self::Level4 => "Genio",
+            Self::Level5 => "Quase Impossivel",
+        }
+    }
+
+    /// Faz o parsing flexível aceitando dígitos ("1".."5") ou nomes textuais case-insensitive.
+    pub fn parse_flexible(s: &str) -> Option<Self> {
+        let trimmed = s.trim();
+        if let Ok(num) = trimmed.parse::<u8>() {
+            return Self::from_u8(num);
+        }
+        let lower = trimmed.to_lowercase();
+        match lower.as_str() {
+            "1" | "passeio no parque" | "passeio" | "facil" | "fácil" => Some(Self::Level1),
+            "2" | "na maciota" | "maciota" => Some(Self::Level2),
+            "3" | "fora da curva" | "medio" | "médio" => Some(Self::Level3),
+            "4" | "genio" | "gênio" | "dificil" | "difícil" => Some(Self::Level4),
+            "5" | "quase impossivel" | "quase impossível" | "impossivel" | "impossível" => {
+                Some(Self::Level5)
+            }
+            _ => None,
+        }
+    }
+}
+
+impl std::fmt::Display for Difficulty {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "[{}] {}", self.as_u8(), self.name())
+    }
+}
+
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SolveStats {
     pub solutions: usize,
@@ -50,7 +115,7 @@ pub struct PuzzleReport {
     pub solutions: usize,
     pub dead_ends_1: usize,
     pub dead_ends_2: usize,
-    pub level: &'static str,
+    pub difficulty: Difficulty,
 }
 
 pub struct FastSolver<'a> {
@@ -281,21 +346,21 @@ impl<'a> FastSolver<'a> {
     }
 }
 
-/// Classifica o nível de dificuldade do quebra-cabeça com base nas soluções e no índice de ciladas.
-pub fn classify(solutions: usize, dead_ends_1: usize, triominos: usize) -> &'static str {
+/// Classifica o nível de dificuldade do quebra-cabeça na escala de 1 a 5.
+pub fn classify(solutions: usize, dead_ends_1: usize, triominos: usize) -> Option<Difficulty> {
     match solutions {
-        0 => "Sem Solucao",
+        0 => None,
         1 => {
             if dead_ends_1 >= 15 && triominos >= 4 {
-                "Quase Impossivel"
+                Some(Difficulty::Level5)
             } else if dead_ends_1 >= 5 {
-                "Genio"
+                Some(Difficulty::Level4)
             } else {
-                "Fora da Curva"
+                Some(Difficulty::Level3)
             }
         }
-        2..=3 => "Fora da Curva",
-        4..=8 => "Na Maciota",
-        _ => "Passeio no Parque",
+        2..=3 => Some(Difficulty::Level3),
+        4..=8 => Some(Difficulty::Level2),
+        _ => Some(Difficulty::Level1),
     }
 }
