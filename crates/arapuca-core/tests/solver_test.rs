@@ -1,4 +1,4 @@
-use arapuca_core::board::{BOARD_CELLS, BOARD_FULL_MASK};
+use arapuca_core::board::BOARD_FULL_MASK;
 use arapuca_core::inventory::{find_valid_inventories, hex_to_inventory, inventory_to_hex};
 use arapuca_core::piece::{precompute_valid_masks, PIECE_CAPS, PIECE_SIZES};
 use arapuca_core::solver::FastSolver;
@@ -43,19 +43,13 @@ fn test_inventory_hex_roundtrip() {
 fn test_count_solutions_known_puzzle() {
     let defs = precompute_valid_masks();
     let solver = FastSolver::new(&defs);
-    let inventories = find_valid_inventories();
 
-    // Testa o primeiro inventário com solução
-    let mut found_solvable = false;
-    for inv in inventories.iter().take(20) {
-        let count = solver.count_solutions(inv);
-        let stats = solver.solve(inv);
-        assert_eq!(count, stats.solutions, "count_solutions deve ser identico a stats.solutions");
+    // Quebra-cabeça desafiador conhecido: seed E847B1
+    let inv = hex_to_inventory("E847B1").expect("Seed valida");
+    let count = solver.count_solutions(&inv);
+    let stats = solver.solve(&inv);
 
-        if count > 0 {
-            found_solvable = true;
-            break;
-        }
-    }
-    assert!(found_solvable, "Deve encontrar ao menos um quebra-cabeca viavel na amostra inicial");
+    assert_eq!(count, 1, "Quebra-cabeca E847B1 deve ter solucao unica");
+    assert_eq!(stats.solutions, 1);
+    assert_eq!(stats.dead_ends_1, 53, "E847B1 deve possuir 53 ciladas com 1 peca restante");
 }

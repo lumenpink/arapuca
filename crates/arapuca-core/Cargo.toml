@@ -1,0 +1,15 @@
+[package]
+name = "arapuca-core"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Engine de dominio e resolucao exata do jogo Cilada (Estrela)"
+
+[dependencies]
+rayon = { workspace = true, optional = true }
+
+[features]
+default = ["parallel"]
+parallel = ["dep:rayon"]

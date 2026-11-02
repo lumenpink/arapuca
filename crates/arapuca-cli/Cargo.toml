@@ -1,0 +1,16 @@
+[package]
+name = "arapuca-cli"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Interface CLI para o resolvedor do jogo Cilada"
+
+[[bin]]
+name = "arapuca"
+path = "src/main.rs"
+
+[dependencies]
+arapuca-core = { path = "../arapuca-core" }
+clap = { workspace = true }
