@@ -92,8 +92,27 @@ pub struct BoardSolution {
     pub placements: Vec<PlacedPiece>,
 }
 
+fn box_char(north: bool, south: bool, east: bool, west: bool) -> char {
+    match (north, south, east, west) {
+        (true, true, true, true) => '┼',
+        (true, true, true, false) => '├',
+        (true, true, false, true) => '┤',
+        (false, true, true, true) => '┬',
+        (true, false, true, true) => '┴',
+        (false, true, true, false) => '┌',
+        (false, true, false, true) => '┐',
+        (true, false, true, false) => '└',
+        (true, false, false, true) => '┘',
+        (true, true, false, false) => '│',
+        (false, false, true, true) => '─',
+        (true, false, false, false) | (false, true, false, false) => '│',
+        (false, false, true, false) | (false, false, false, true) => '─',
+        (false, false, false, false) => ' ',
+    }
+}
+
 impl BoardSolution {
-    /// Renderiza uma representação gráfica em ASCII com o caractere identificador de cada peça na grade 4x7.
+    /// Renderização compacta do tabuleiro (4 linhas de 7 caracteres).
     pub fn render_ascii(&self) -> String {
         let mut grid = [['.'; 7]; 4];
         for placement in &self.placements {
@@ -109,6 +128,140 @@ impl BoardSolution {
             .map(|row| row.iter().collect::<String>())
             .collect::<Vec<_>>()
             .join("\n")
+    }
+
+    /// Renderiza a grade completa com moldura box-drawing e divisórias entre todas as 28 casas.
+    pub fn render_grid(&self) -> String {
+        let mut grid = [['.'; 7]; 4];
+        for placement in &self.placements {
+            for cell_idx in 0..28 {
+                if (placement.mask & (1 << cell_idx)) != 0 {
+                    grid[cell_idx / 7][cell_idx % 7] = placement.id;
+                }
+            }
+        }
+
+        let mut out = String::new();
+        out.push_str("┌───┬───┬───┬───┬───┬───┬───┐\n");
+        for r in 0..4 {
+            out.push('│');
+            for c in 0..7 {
+                out.push(' ');
+                out.push(grid[r][c]);
+                out.push(' ');
+                out.push('│');
+            }
+            out.push('\n');
+            if r + 1 < 4 {
+                out.push_str("├───┼───┼───┼───┼───┼───┼───┤\n");
+            }
+        }
+        out.push_str("└───┴───┴───┴───┴───┴───┴───┘");
+        out
+    }
+
+    /// Renderiza o tabuleiro unificando células adjacentes que pertencem à mesma peça colocada,
+    /// suprimindo linhas internas para que as peças apareçam visualmente montadas e contíguas.
+    pub fn render_merged(&self) -> String {
+        let mut piece_at = [[None; 7]; 4];
+        let mut char_at = [['.'; 7]; 4];
+
+        for (p_idx, placement) in self.placements.iter().enumerate() {
+            for cell_idx in 0..28 {
+                if (placement.mask & (1 << cell_idx)) != 0 {
+                    let r = cell_idx / 7;
+                    let c = cell_idx % 7;
+                    piece_at[r][c] = Some(p_idx);
+                    char_at[r][c] = placement.id;
+                }
+            }
+        }
+
+        // Paredes verticais: [r][c] para r in 0..4, c in 0..=7
+        let mut v_wall = [[false; 8]; 4];
+        for r in 0..4 {
+            v_wall[r][0] = true;
+            v_wall[r][7] = true;
+            for c in 1..7 {
+                v_wall[r][c] = piece_at[r][c - 1] != piece_at[r][c];
+            }
+        }
+
+        // Paredes horizontais: [r][c] para r in 0..=4, c in 0..7
+        let mut h_wall = [[false; 7]; 5];
+        for c in 0..7 {
+            h_wall[0][c] = true;
+            h_wall[4][c] = true;
+            for r in 1..4 {
+                h_wall[r][c] = piece_at[r - 1][c] != piece_at[r][c];
+            }
+        }
+
+        let mut out = String::new();
+
+        for vr in 0..=4 {
+            // Linha de vértices e paredes horizontais
+            for vc in 0..=7 {
+                let north = if vr > 0 && vc < 8 {
+                    v_wall[vr - 1][vc]
+                } else {
+                    false
+                };
+                let south = if vr < 4 && vc < 8 {
+                    v_wall[vr][vc]
+                } else {
+                    false
+                };
+                let west = if vc > 0 && vr < 5 {
+                    h_wall[vr][vc - 1]
+                } else {
+                    false
+                };
+                let east = if vc < 7 && vr < 5 {
+                    h_wall[vr][vc]
+                } else {
+                    false
+                };
+
+                out.push(box_char(north, south, east, west));
+
+                if vc < 7 {
+                    if h_wall[vr][vc] {
+                        out.push_str("───");
+                    } else {
+                        out.push_str("   ");
+                    }
+                }
+            }
+            out.push('\n');
+
+            // Linha de células (se não for após a última linha)
+            if vr < 4 {
+                for c in 0..7 {
+                    if v_wall[vr][c] {
+                        out.push('│');
+                    } else {
+                        out.push(' ');
+                    }
+                    out.push(' ');
+                    out.push(char_at[vr][c]);
+                    out.push(' ');
+                }
+                if v_wall[vr][7] {
+                    out.push('│');
+                } else {
+                    out.push(' ');
+                }
+                out.push('\n');
+            }
+        }
+
+        // Remove a quebra de linha final para compatibilidade
+        if out.ends_with('\n') {
+            out.pop();
+        }
+
+        out
     }
 }
 

@@ -10,7 +10,7 @@ pub mod piece;
 pub mod shape;
 pub mod solver;
 
-pub use board::{BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_ROWS};
+pub use board::{BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_ROWS, render_board};
 pub use inventory::{
     Inventory, SeedError, find_valid_inventories, format_inventory, hex_to_inventory,
     inventory_to_hex,

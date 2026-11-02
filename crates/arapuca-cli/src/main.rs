@@ -4,6 +4,7 @@ use clap::{Parser, Subcommand};
 use std::process::ExitCode;
 use std::time::Instant;
 
+use arapuca_core::board::render_board;
 use arapuca_core::inventory::{
     find_valid_inventories, format_inventory, hex_to_inventory, inventory_to_hex,
 };
@@ -29,9 +30,13 @@ enum Commands {
         /// Hash hexadecimal canônica do quebra-cabeça (ex: E847B1)
         hex: String,
 
-        /// Renderiza graficamente a disposição das peças da solução na grade do tabuleiro
+        /// Renderiza graficamente a disposição das peças montadas (sem divisórias internas)
         #[arg(short, long)]
         render: bool,
+
+        /// Renderiza a grade completa com divisórias entre todas as 28 casas
+        #[arg(short, long)]
+        grid: bool,
 
         /// Exibe estatísticas analíticas de ciladas (becos sem saída com 1 ou 2 peças restantes)
         #[arg(short, long)]
@@ -62,13 +67,21 @@ enum Commands {
         /// Hash hexadecimal canônica do quebra-cabeça (ex: E847B1)
         hex: String,
     },
+
+    /// Exibe a representação gráfica do tabuleiro oficial vazio com suas formas (b, c, q)
+    Board,
 }
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
 
     match cli.command {
-        Commands::Solve { hex, render, stats } => handle_solve(&hex, render, stats),
+        Commands::Solve {
+            hex,
+            render,
+            grid,
+            stats,
+        } => handle_solve(&hex, render, grid, stats),
         Commands::Scan {
             sample,
             unique_only,
@@ -76,10 +89,11 @@ fn main() -> ExitCode {
             min_ciladas,
         } => handle_scan(sample, unique_only, level.as_deref(), min_ciladas),
         Commands::Inspect { hex } => handle_inspect(&hex),
+        Commands::Board => handle_board(),
     }
 }
 
-fn handle_solve(hex: &str, render: bool, show_stats: bool) -> ExitCode {
+fn handle_solve(hex: &str, render: bool, grid: bool, show_stats: bool) -> ExitCode {
     let inv = match hex_to_inventory(hex) {
         Ok(i) => i,
         Err(e) => {
@@ -118,10 +132,16 @@ fn handle_solve(hex: &str, render: bool, show_stats: bool) -> ExitCode {
         return ExitCode::SUCCESS;
     }
 
-    if let (true, Some(solution)) = (render, &solution_opt) {
-        println!("\n--- Disposição das Peças no Tabuleiro (4x7) ---");
-        println!("{}", solution.render_ascii());
-        println!("-----------------------------------------------");
+    if let Some(solution) = &solution_opt {
+        if grid {
+            println!("\n--- Grade Completa do Tabuleiro (4x7) ---");
+            println!("{}", solution.render_grid());
+            println!("-----------------------------------------");
+        } else if render {
+            println!("\n--- Peças Montadas no Tabuleiro (4x7) ---");
+            println!("{}", solution.render_merged());
+            println!("-----------------------------------------");
+        }
     }
 
     ExitCode::SUCCESS
@@ -292,5 +312,12 @@ fn handle_inspect(hex: &str) -> ExitCode {
         }
     }
 
+    ExitCode::SUCCESS
+}
+
+fn handle_board() -> ExitCode {
+    println!("=== Tabuleiro Oficial Cilada (Estrela) 4x7 ===");
+    println!("Formas: b = Bolinha (10) | c = Cruz (9) | q = Quadrado (9)\n");
+    println!("{}", render_board());
     ExitCode::SUCCESS
 }

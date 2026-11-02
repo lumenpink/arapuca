@@ -1,10 +1,10 @@
-use arapuca_core::board::{render_board, BOARD_FULL_MASK, index_to_pos, pos_to_index};
+use arapuca_core::board::{BOARD_FULL_MASK, index_to_pos, pos_to_index, render_board};
 use arapuca_core::inventory::{
-    find_valid_inventories, hex_to_inventory, inventory_to_hex, SeedError,
+    SeedError, find_valid_inventories, hex_to_inventory, inventory_to_hex,
 };
-use arapuca_core::piece::{precompute_valid_masks, PIECE_CAPS, PIECE_SIZES};
+use arapuca_core::piece::{PIECE_CAPS, PIECE_SIZES, precompute_valid_masks};
 use arapuca_core::shape::Shape;
-use arapuca_core::solver::{classify, BoardSolution, Difficulty, FastSolver, PlacedPiece};
+use arapuca_core::solver::{BoardSolution, Difficulty, FastSolver, PlacedPiece, classify};
 
 #[test]
 fn test_piece_inventory_totals() {
@@ -138,13 +138,24 @@ fn test_solve_and_capture_solution() {
     // Verifica se as peças cobrem exatamente as 28 casas do tabuleiro
     let mut combined_mask = 0u32;
     for placement in &solution.placements {
-        assert_eq!(combined_mask & placement.mask, 0, "Pecas nao devem se sobrepor");
+        assert_eq!(
+            combined_mask & placement.mask,
+            0,
+            "Pecas nao devem se sobrepor"
+        );
         combined_mask |= placement.mask;
     }
-    assert_eq!(combined_mask, BOARD_FULL_MASK, "A solucao deve cobrir todas as 28 casas");
+    assert_eq!(
+        combined_mask, BOARD_FULL_MASK,
+        "A solucao deve cobrir todas as 28 casas"
+    );
 
     let rendered = solution.render_ascii();
-    assert_eq!(rendered.lines().count(), 4, "A grade ASCII deve ter 4 linhas");
+    assert_eq!(
+        rendered.lines().count(),
+        4,
+        "A grade ASCII deve ter 4 linhas"
+    );
 }
 
 #[test]
@@ -246,9 +257,19 @@ fn test_board_solution_render_grid() {
     let solution = solution_opt.unwrap();
 
     let grid = solution.render_grid();
-    assert_eq!(grid.lines().count(), 9, "Grade deve ter 9 linhas de desenho");
-    assert!(grid.contains('┌'), "Deve conter caractere de borda superior");
-    assert!(grid.contains('┘'), "Deve conter caractere de borda inferior");
+    assert_eq!(
+        grid.lines().count(),
+        9,
+        "Grade deve ter 9 linhas de desenho"
+    );
+    assert!(
+        grid.contains('┌'),
+        "Deve conter caractere de borda superior"
+    );
+    assert!(
+        grid.contains('┘'),
+        "Deve conter caractere de borda inferior"
+    );
 }
 
 #[test]
@@ -264,7 +285,10 @@ fn test_board_solution_render_merged() {
     // No quebra-cabeça E847B1, o topo à esquerda começa com L em (0,0), (0,1) e (1,1).
     // Entre (0,0) e (0,1) não deve haver barra vertical '│'.
     let row1 = merged.lines().nth(1).unwrap();
-    assert!(row1.contains("L   L"), "Divisoria interna entre celulas vizinhas da mesma peca deve ser suprimida");
+    assert!(
+        row1.contains("L   L"),
+        "Divisoria interna entre celulas vizinhas da mesma peca deve ser suprimida"
+    );
 }
 
 #[test]
