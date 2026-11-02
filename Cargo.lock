@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "arapuca-cli"
-version = "0.1.0-dev.14+20261102.5167f85"
+version = "0.1.0-dev.17+20261102.b75ef26"
 dependencies = [
  "arapuca-core",
  "clap",
@@ -62,7 +62,7 @@ dependencies = [
 
 [[package]]
 name = "arapuca-core"
-version = "0.1.0-dev.14+20261102.5167f85"
+version = "0.1.0-dev.17+20261102.b75ef26"
 dependencies = [
  "rayon",
 ]
