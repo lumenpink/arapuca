@@ -4,7 +4,7 @@ use arapuca_core::inventory::{
 };
 use arapuca_core::piece::{PIECE_CAPS, PIECE_SIZES, precompute_valid_masks};
 use arapuca_core::shape::Shape;
-use arapuca_core::solver::FastSolver;
+use arapuca_core::solver::{BoardSolution, FastSolver, PlacedPiece, classify};
 
 #[test]
 fn test_piece_inventory_totals() {
@@ -156,4 +156,47 @@ fn test_solve_and_capture_solution() {
         4,
         "A grade ASCII deve ter 4 linhas"
     );
+}
+
+#[test]
+fn test_unsolvable_inventory_capture() {
+    let defs = precompute_valid_masks();
+    let solver = FastSolver::new(&defs);
+
+    // Inventário vazio não cobre o tabuleiro
+    let empty_inv = [0u8; 14];
+    let (stats, solution_opt) = solver.solve_and_capture(&empty_inv);
+
+    assert_eq!(stats.solutions, 0);
+    assert!(
+        solution_opt.is_none(),
+        "Inventario sem solucao nao deve gerar BoardSolution"
+    );
+}
+
+#[test]
+fn test_difficulty_classification_matrix() {
+    assert_eq!(classify(0, 0, 0), "Sem Solucao");
+    assert_eq!(classify(1, 15, 4), "Quase Impossivel");
+    assert_eq!(classify(1, 14, 4), "Genio");
+    assert_eq!(classify(1, 5, 2), "Genio");
+    assert_eq!(classify(1, 4, 2), "Fora da Curva");
+    assert_eq!(classify(2, 0, 0), "Fora da Curva");
+    assert_eq!(classify(3, 0, 0), "Fora da Curva");
+    assert_eq!(classify(5, 0, 0), "Na Maciota");
+    assert_eq!(classify(10, 0, 0), "Passeio no Parque");
+}
+
+#[test]
+fn test_board_solution_ascii_rendering() {
+    let solution = BoardSolution {
+        placements: vec![PlacedPiece {
+            id: 'A',
+            mask: 0b11,
+        }],
+    };
+    let rendered = solution.render_ascii();
+    let first_line = rendered.lines().next().unwrap();
+    assert_eq!(&first_line[0..2], "AA");
+    assert_eq!(&first_line[2..7], ".....");
 }
