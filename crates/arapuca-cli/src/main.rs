@@ -115,12 +115,10 @@ fn handle_solve(hex: &str, render: bool, show_stats: bool) -> ExitCode {
         return ExitCode::SUCCESS;
     }
 
-    if render {
-        if let Some(solution) = solution_opt {
-            println!("\n--- Disposição das Peças no Tabuleiro (4x7) ---");
-            println!("{}", solution.render_ascii());
-            println!("-----------------------------------------------");
-        }
+    if let (true, Some(solution)) = (render, &solution_opt) {
+        println!("\n--- Disposição das Peças no Tabuleiro (4x7) ---");
+        println!("{}", solution.render_ascii());
+        println!("-----------------------------------------------");
     }
 
     ExitCode::SUCCESS
@@ -155,19 +153,15 @@ fn handle_scan(
             continue;
         }
 
-        if let Some(min_c) = min_ciladas {
-            if stats.dead_ends_1 < min_c {
-                continue;
-            }
+        if min_ciladas.is_some_and(|min_c| stats.dead_ends_1 < min_c) {
+            continue;
         }
 
         let triominos: usize = inv[6..14].iter().map(|&c| c as usize).sum();
         let level = classify(stats.solutions, stats.dead_ends_1, triominos);
 
-        if let Some(expected_level) = level_filter {
-            if !level.eq_ignore_ascii_case(expected_level) {
-                continue;
-            }
+        if level_filter.is_some_and(|expected| !level.eq_ignore_ascii_case(expected)) {
+            continue;
         }
 
         solvable.push(PuzzleReport {
