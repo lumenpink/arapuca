@@ -8,6 +8,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] - 2026-11-02
 
 ### Features
+- **cli:** implementar subcomandos solve scan inspect (ref #2 - ph5)
+- estruturar workspace e calcular solucoes (closes #1 - ph9)
+- **core:** implementar workspace modular e solver (ref #1 - ph5)
+
+### Refactoring
+- **cli:** simplificar condicionais com is_some_and (ref #2 - ph6)
+- **core:** otimizar tipos e conformidade clippy (ref #1 - ph6)
+
+### Documentation
+- **cli:** especificar subcomandos solve scan e inspect (ref #2 - ph3)
+- **core:** especificar workspace e engine do solver (ref #1 - ph3)
+
+### Testing
+- **core:** eliminar mutantes em render e matriz niveis (ref #2 - ph7)
+- **core:** adicionar testes para captura de solucao (ref #2 - ph4)
+- **core:** validar cobertura de mutacao e erros (ref #1 - ph7)
+- **core:** adicionar testes de calculo e inventario (ref #1 - ph4)
+
+## [0.2.0] - 2026-11-02
+
+### Features
 - **core:** implementar workspace modular e solver (ref #1 - ph5)
 
 ### Refactoring
