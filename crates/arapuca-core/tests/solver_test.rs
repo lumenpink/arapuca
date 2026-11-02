@@ -1,6 +1,9 @@
-use arapuca_core::board::BOARD_FULL_MASK;
-use arapuca_core::inventory::{find_valid_inventories, hex_to_inventory, inventory_to_hex};
+use arapuca_core::board::{BOARD_FULL_MASK, index_to_pos, pos_to_index};
+use arapuca_core::inventory::{
+    SeedError, find_valid_inventories, hex_to_inventory, inventory_to_hex,
+};
 use arapuca_core::piece::{PIECE_CAPS, PIECE_SIZES, precompute_valid_masks};
+use arapuca_core::shape::Shape;
 use arapuca_core::solver::FastSolver;
 
 #[test]
@@ -87,4 +90,36 @@ fn test_count_solutions_known_puzzle() {
         stats.dead_ends_1, 53,
         "E847B1 deve possuir 53 ciladas com 1 peca restante"
     );
+}
+
+#[test]
+fn test_shape_conversions() {
+    assert_eq!(Shape::Circle.to_char(), 'b');
+    assert_eq!(Shape::Cross.to_char(), 'c');
+    assert_eq!(Shape::Square.to_char(), 'q');
+
+    assert_eq!(Shape::from_char('B'), Some(Shape::Circle));
+    assert_eq!(Shape::from_char('c'), Some(Shape::Cross));
+    assert_eq!(Shape::from_char('Q'), Some(Shape::Square));
+    assert_eq!(Shape::from_char('x'), None);
+}
+
+#[test]
+fn test_board_coordinate_conversion() {
+    for r in 0..4 {
+        for c in 0..7 {
+            let idx = pos_to_index(r, c);
+            assert_eq!(index_to_pos(idx), (r, c));
+        }
+    }
+}
+
+#[test]
+fn test_seed_errors() {
+    assert_eq!(hex_to_inventory("ABC"), Err(SeedError::InvalidLength));
+    assert_eq!(
+        hex_to_inventory("ZZZZZZ"),
+        Err(SeedError::InvalidHexCharacter)
+    );
+    assert_eq!(hex_to_inventory("1000000"), Err(SeedError::InvalidLength));
 }
