@@ -1,0 +1,8 @@
+[package]
+name = "arapuca"
+version = "0.0.2-dev.2+20261102.a279d90"
+edition = "2024"
+
+[dependencies]
+rayon = "1.10"
+
