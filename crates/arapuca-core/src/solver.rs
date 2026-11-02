@@ -143,11 +143,11 @@ impl BoardSolution {
 
         let mut out = String::new();
         out.push_str("┌───┬───┬───┬───┬───┬───┬───┐\n");
-        for r in 0..4 {
+        for (r, row) in grid.iter().enumerate() {
             out.push('│');
-            for c in 0..7 {
+            for &ch in row {
                 out.push(' ');
-                out.push(grid[r][c]);
+                out.push(ch);
                 out.push(' ');
                 out.push('│');
             }
