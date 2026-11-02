@@ -1,8 +1,8 @@
 use arapuca_core::board::{BOARD_FULL_MASK, index_to_pos, pos_to_index};
 use arapuca_core::inventory::{
-    SeedError, find_valid_inventories, hex_to_inventory, inventory_to_hex,
+    find_valid_inventories, hex_to_inventory, inventory_to_hex, SeedError,
 };
-use arapuca_core::piece::{PIECE_CAPS, PIECE_SIZES, precompute_valid_masks};
+use arapuca_core::piece::{precompute_valid_masks, PIECE_CAPS, PIECE_SIZES};
 use arapuca_core::shape::Shape;
 use arapuca_core::solver::FastSolver;
 
@@ -122,4 +122,27 @@ fn test_seed_errors() {
         Err(SeedError::InvalidHexCharacter)
     );
     assert_eq!(hex_to_inventory("1000000"), Err(SeedError::InvalidLength));
+}
+
+#[test]
+fn test_solve_and_capture_solution() {
+    let defs = precompute_valid_masks();
+    let solver = FastSolver::new(&defs);
+
+    let inv = hex_to_inventory("E847B1").expect("Seed valida");
+    let (stats, solution_opt) = solver.solve_and_capture(&inv);
+
+    assert_eq!(stats.solutions, 1);
+    let solution = solution_opt.expect("Deveria capturar uma solucao valida");
+
+    // Verifica se as peças cobrem exatamente as 28 casas do tabuleiro
+    let mut combined_mask = 0u32;
+    for placement in &solution.placements {
+        assert_eq!(combined_mask & placement.mask, 0, "Pecas nao devem se sobrepor");
+        combined_mask |= placement.mask;
+    }
+    assert_eq!(combined_mask, BOARD_FULL_MASK, "A solucao deve cobrir todas as 28 casas");
+
+    let rendered = solution.render_ascii();
+    assert_eq!(rendered.lines().count(), 4, "A grade ASCII deve ter 4 linhas");
 }
