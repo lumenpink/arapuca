@@ -14,10 +14,34 @@ pub const BOARD_FULL_MASK: u32 = (1 << BOARD_CELLS) - 1;
 /// Linha 2: q b c b b q b
 /// Linha 3: q b c q c c b
 pub const BOARD: [Shape; BOARD_CELLS] = [
-    Shape::Circle, Shape::Circle, Shape::Cross,  Shape::Cross,  Shape::Cross,  Shape::Circle, Shape::Square,
-    Shape::Circle, Shape::Square, Shape::Square, Shape::Square, Shape::Cross,  Shape::Square, Shape::Cross,
-    Shape::Square, Shape::Circle, Shape::Cross,  Shape::Circle, Shape::Circle, Shape::Square, Shape::Circle,
-    Shape::Square, Shape::Circle, Shape::Cross,  Shape::Square, Shape::Cross,  Shape::Cross,  Shape::Circle,
+    Shape::Circle,
+    Shape::Circle,
+    Shape::Cross,
+    Shape::Cross,
+    Shape::Cross,
+    Shape::Circle,
+    Shape::Square,
+    Shape::Circle,
+    Shape::Square,
+    Shape::Square,
+    Shape::Square,
+    Shape::Cross,
+    Shape::Square,
+    Shape::Cross,
+    Shape::Square,
+    Shape::Circle,
+    Shape::Cross,
+    Shape::Circle,
+    Shape::Circle,
+    Shape::Square,
+    Shape::Circle,
+    Shape::Square,
+    Shape::Circle,
+    Shape::Cross,
+    Shape::Square,
+    Shape::Cross,
+    Shape::Cross,
+    Shape::Circle,
 ];
 
 /// Converte coordenadas (linha, coluna) em índice linear `0..28`.

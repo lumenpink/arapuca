@@ -1,6 +1,6 @@
 //! Gestão de inventários de peças, busca combinatória e codificação/decodificação de seeds.
 
-use crate::piece::{piece_shape_counts, ShapeCount, PIECE_CAPS, PIECE_IDS, PIECE_SIZES};
+use crate::piece::{PIECE_CAPS, PIECE_IDS, PIECE_SIZES, ShapeCount, piece_shape_counts};
 
 pub type Inventory = [u8; 14];
 
@@ -23,6 +23,14 @@ impl std::fmt::Display for SeedError {
 
 impl std::error::Error for SeedError {}
 
+#[derive(Default, Clone, Copy)]
+struct ShapeAccumulator {
+    cells: u8,
+    circles: u8,
+    crosses: u8,
+    squares: u8,
+}
+
 /// Busca combinatória de subconjuntos de peças que preenchem exatamente 28 células
 /// e respeitam o somatório de formas do tabuleiro (10 bolinhas, 9 cruzes, 9 quadrados).
 pub fn find_valid_inventories() -> Vec<Inventory> {
@@ -32,16 +40,13 @@ pub fn find_valid_inventories() -> Vec<Inventory> {
 
     fn search(
         idx: usize,
-        current_cells: u8,
-        cur_b: u8,
-        cur_c: u8,
-        cur_q: u8,
+        acc: ShapeAccumulator,
         current: &mut Inventory,
         shape_counts: &[ShapeCount; 14],
         results: &mut Vec<Inventory>,
     ) {
         if idx == 14 {
-            if current_cells == 28 && cur_b == 10 && cur_c == 9 && cur_q == 9 {
+            if acc.cells == 28 && acc.circles == 10 && acc.crosses == 9 && acc.squares == 9 {
                 results.push(*current);
             }
             return;
@@ -52,20 +57,32 @@ pub fn find_valid_inventories() -> Vec<Inventory> {
         let sc = shape_counts[idx];
 
         for count in 0..=cap {
-            let next_cells = current_cells + count * sz;
-            let next_b = cur_b + count * sc.circles;
-            let next_c = cur_c + count * sc.crosses;
-            let next_q = cur_q + count * sc.squares;
+            let next_acc = ShapeAccumulator {
+                cells: acc.cells + count * sz,
+                circles: acc.circles + count * sc.circles,
+                crosses: acc.crosses + count * sc.crosses,
+                squares: acc.squares + count * sc.squares,
+            };
 
-            if next_cells <= 28 && next_b <= 10 && next_c <= 9 && next_q <= 9 {
+            if next_acc.cells <= 28
+                && next_acc.circles <= 10
+                && next_acc.crosses <= 9
+                && next_acc.squares <= 9
+            {
                 current[idx] = count;
-                search(idx + 1, next_cells, next_b, next_c, next_q, current, shape_counts, results);
+                search(idx + 1, next_acc, current, shape_counts, results);
                 current[idx] = 0;
             }
         }
     }
 
-    search(0, 0, 0, 0, 0, &mut current, &shape_counts, &mut results);
+    search(
+        0,
+        ShapeAccumulator::default(),
+        &mut current,
+        &shape_counts,
+        &mut results,
+    );
     results
 }
 

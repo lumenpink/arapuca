@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use arapuca_core::inventory::{find_valid_inventories, format_inventory, inventory_to_hex};
 use arapuca_core::piece::precompute_valid_masks;
-use arapuca_core::solver::{classify, FastSolver, PuzzleReport};
+use arapuca_core::solver::{FastSolver, PuzzleReport, classify};
 
 #[derive(Parser, Debug)]
 #[command(

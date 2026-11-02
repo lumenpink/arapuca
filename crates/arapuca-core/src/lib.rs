@@ -12,12 +12,12 @@ pub mod solver;
 
 pub use board::{BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_ROWS};
 pub use inventory::{
-    find_valid_inventories, format_inventory, hex_to_inventory, inventory_to_hex, Inventory,
-    SeedError,
+    Inventory, SeedError, find_valid_inventories, format_inventory, hex_to_inventory,
+    inventory_to_hex,
 };
 pub use piece::{
-    piece_shape_counts, precompute_valid_masks, PieceDef, ShapeCount, PIECE_CAPS, PIECE_IDS,
-    PIECE_SIZES,
+    PIECE_CAPS, PIECE_IDS, PIECE_SIZES, PieceDef, ShapeCount, piece_shape_counts,
+    precompute_valid_masks,
 };
 pub use shape::Shape;
-pub use solver::{classify, FastSolver, PuzzleReport, SolveStats};
+pub use solver::{FastSolver, PuzzleReport, SolveStats, classify};
