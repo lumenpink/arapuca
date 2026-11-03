@@ -9,7 +9,10 @@ fn test_cilada_json_file_exists_and_parses() {
         .expect("Raiz do repositório deve existir");
 
     let json_path = repo_root.join("data").join("cilada.json");
-    assert!(json_path.exists(), "data/cilada.json deve existir na raiz do projeto");
+    assert!(
+        json_path.exists(),
+        "data/cilada.json deve existir na raiz do projeto"
+    );
 
     let content = std::fs::read_to_string(&json_path).expect("Falha ao ler data/cilada.json");
     assert!(content.contains("\"name\": \"Cilada\""));
@@ -30,4 +33,14 @@ fn test_makefile_installs_cilada_json() {
     let content = std::fs::read_to_string(&makefile_path).expect("Falha ao ler Makefile");
     assert!(content.contains("DATADIR"));
     assert!(content.contains("cilada.json"));
+}
+
+#[test]
+fn test_game_json_fallback_and_embedded_content() {
+    use arapuca_core::game_data::{EMBEDDED_CILADA_JSON, load_game_json};
+
+    assert!(EMBEDDED_CILADA_JSON.contains("\"name\": \"Cilada\""));
+    let loaded = load_game_json(None);
+    assert!(loaded.contains("\"original_challenges\""));
+    assert!(loaded.contains("\"id\": 50"));
 }
