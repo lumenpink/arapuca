@@ -23,6 +23,21 @@ fn test_cli_pieces_subcommand() {
 }
 
 #[test]
+fn test_cli_pieces_sorting_and_reverse() {
+    let output = arapuca_cmd()
+        .args(&["pieces", "--sort-by", "valid", "--reverse"])
+        .output()
+        .expect("Falha ao executar arapuca pieces com ordenacao");
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    // Na ordenação reversa por válidas, C (12 válidas) deve aparecer antes de H (3 válidas)
+    let pos_c = stdout.find(" C ").expect("Peça C deve estar na listagem");
+    let pos_h = stdout.find(" H ").expect("Peça H deve estar na listagem");
+    assert!(pos_c < pos_h, "C deve anteceder H na ordenação decrescente por válidas");
+}
+
+#[test]
 fn test_cli_scan_markdown_format_and_footer() {
     let output = arapuca_cmd()
         .args(&["scan", "--sample", "3", "--format", "markdown"])
