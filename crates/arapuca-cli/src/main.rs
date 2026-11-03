@@ -62,6 +62,18 @@ enum Commands {
         /// Filtra desafios com número mínimo de ciladas (dead ends com 1 peça restante)
         #[arg(short = 'c', long)]
         min_ciladas: Option<usize>,
+
+        /// Campo para ordenação: solutions, ciladas, dead-ends-2, trap-index, anchor, isotropy, triominos, level, hex
+        #[arg(long, default_value = "solutions")]
+        sort_by: String,
+
+        /// Inverte a ordem de classificação
+        #[arg(long)]
+        reverse: bool,
+
+        /// Formato de saída: plain ou markdown
+        #[arg(long, default_value = "plain")]
+        format: String,
     },
 
     /// Inspeciona as peças físicas e formas geométricas de um inventário/seed
@@ -70,8 +82,19 @@ enum Commands {
         hex: String,
     },
 
-    /// Exibe a representação gráfica do tabuleiro oficial vazio com suas formas (b, c, q)
+    /// Exibe a representação gráfica do tabuleiro oficial vazio com suas formas (◯, ✕, □)
     Board,
+
+    /// Lista as 14 peças do jogo com estatísticas de posições válidas e descartadas
+    Pieces {
+        /// Campo para ordenação: id, size, raw, invalid, valid, count
+        #[arg(long, default_value = "id")]
+        sort_by: String,
+
+        /// Inverte a ordem de classificação
+        #[arg(long)]
+        reverse: bool,
+    },
 }
 
 fn main() -> ExitCode {
@@ -89,9 +112,21 @@ fn main() -> ExitCode {
             unique_only,
             level,
             min_ciladas,
-        } => handle_scan(sample, unique_only, level.as_deref(), min_ciladas),
+            sort_by,
+            reverse,
+            format,
+        } => handle_scan(
+            sample,
+            unique_only,
+            level.as_deref(),
+            min_ciladas,
+            &sort_by,
+            reverse,
+            &format,
+        ),
         Commands::Inspect { hex } => handle_inspect(&hex),
         Commands::Board => handle_board(),
+        Commands::Pieces { sort_by, reverse } => handle_pieces(&sort_by, reverse),
     }
 }
 
@@ -159,6 +194,9 @@ fn handle_scan(
     unique_only: bool,
     level_filter: Option<&str>,
     min_ciladas: Option<usize>,
+    sort_by: &str,
+    reverse: bool,
+    format: &str,
 ) -> ExitCode {
     let target_diff = match level_filter {
         Some(s) => match Difficulty::parse_flexible(s) {
@@ -174,15 +212,19 @@ fn handle_scan(
         None => None,
     };
 
-    println!("=== Arapuca — Varredura Combinatória ===");
+    if !format.eq_ignore_ascii_case("markdown") {
+        println!("=== Arapuca — Varredura Combinatória ===");
+    }
     let start = Instant::now();
 
     let defs = precompute_valid_masks();
     let inventories = find_valid_inventories();
-    println!(
-        "Subconjuntos de peças compatíveis com as formas do tabuleiro: {}",
-        inventories.len()
-    );
+    if !format.eq_ignore_ascii_case("markdown") {
+        println!(
+            "Subconjuntos de peças compatíveis com as formas do tabuleiro: {}",
+            inventories.len()
+        );
+    }
 
     let solver = FastSolver::new(&defs);
     let mut solvable: Vec<PuzzleReport> = Vec::new();
@@ -228,39 +270,266 @@ fn handle_scan(
         });
     }
 
-    println!("Varredura concluída em {:?}.\n", start.elapsed());
+    match sort_by.to_lowercase().as_str() {
+        "ciladas" | "dead-ends-1" | "f1" => {
+            solvable.sort_by(|a, b| b.dead_ends_1.cmp(&a.dead_ends_1));
+        }
+        "dead-ends-2" | "f2" => {
+            solvable.sort_by(|a, b| b.dead_ends_2.cmp(&a.dead_ends_2));
+        }
+        "trap-index" | "ia" => {
+            solvable.sort_by(|a, b| {
+                b.trap_index
+                    .partial_cmp(&a.trap_index)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+        }
+        "anchor" | "anchor-min" | "amin" => {
+            solvable.sort_by_key(|a| a.anchor_min);
+        }
+        "isotropy" | "iiso" => {
+            solvable.sort_by(|a, b| {
+                b.isotropy_mean
+                    .partial_cmp(&a.isotropy_mean)
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+        }
+        "triominos" => {
+            solvable.sort_by_key(|a| a.triominos);
+        }
+        "level" => {
+            solvable.sort_by_key(|a| a.difficulty.as_u8());
+        }
+        "hex" => {
+            solvable.sort_by(|a, b| a.hex.cmp(&b.hex));
+        }
+        _ => {
+            solvable.sort_by(|a, b| {
+                a.solutions
+                    .cmp(&b.solutions)
+                    .then(b.dead_ends_1.cmp(&a.dead_ends_1))
+            });
+        }
+    }
 
-    solvable.sort_by(|a, b| {
-        a.solutions
-            .cmp(&b.solutions)
-            .then(b.dead_ends_1.cmp(&a.dead_ends_1))
-    });
-
-    println!(
-        "Total de quebra-cabeças correspondentes: {}",
-        solvable.len()
-    );
+    if reverse {
+        solvable.reverse();
+    }
 
     let count = sample.min(solvable.len());
-    println!("\nTop {} quebra-cabeças selecionados:", count);
+
+    if format.eq_ignore_ascii_case("markdown") {
+        println!("### Arapuca — Varredura Combinatória");
+        println!(
+            "Total de quebra-cabeças viáveis encontrados: {} (amostra de {})\n",
+            solvable.len(),
+            count
+        );
+        println!(
+            "| Hash | Peças | Triominós | Sol. | Ciladas ($F_1$) | Ciladas ($F_2$) | Índice Arapuca ($I_A$) | Âncora ($A_{{\\min}}$) | Isotropia ($I_{{iso}}$) | Nível |"
+        );
+        println!("|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|");
+
+        for p in &solvable[..count] {
+            println!(
+                "| `{}` | {} | {} | {} | {} | {} | {:.1} | {} | {:.2} | [{}] {} |",
+                p.hex,
+                p.pieces_str,
+                p.triominos,
+                p.solutions,
+                p.dead_ends_1,
+                p.dead_ends_2,
+                p.trap_index,
+                p.anchor_min,
+                p.isotropy_mean,
+                p.difficulty.as_u8(),
+                p.difficulty.name()
+            );
+        }
+
+        println!("\n### Glossário das Métricas Analíticas");
+        println!(
+            "- **Sol. ($N_{{sol}}$)**: Quantidade de soluções completas válidas no tabuleiro."
+        );
+        println!(
+            "- **Ciladas Críticas ($F_1$)**: Estados onde faltava apenas 1 peça (25–26 casas preenchidas) sem saída."
+        );
+        println!(
+            "- **Ciladas Profundas ($F_2$)**: Estados onde faltavam 2 peças (22–24 casas preenchidas) sem saída."
+        );
+        println!(
+            "- **Índice Arapuca ($I_A$)**: Ponderação combinatória de frustração ($I_A = F_1 + 0.3 \\cdot F_2$)."
+        );
+        println!(
+            "- **Fator Âncora ($A_{{\\min}}$)**: Menor quantidade de posições de qualquer peça no tabuleiro vazio ($A_{{\\min}} \\le 3$: super-âncora; $A_{{\\min}} \\ge 7$: isotropia total)."
+        );
+        println!(
+            "- **Isotropia Média ($I_{{iso}}$)**: Média de opções de posicionamento entre as peças do conjunto."
+        );
+        println!("\n### Régua de Dificuldade Calibrada (5 Níveis)");
+        println!(
+            "- **[1] Passeio no Parque**: $N_{{sol}} \\ge 8$ ou ($N_{{sol}} \\ge 4 \\land F_1 \\le 2 \\land T \\le 2$)"
+        );
+        println!(
+            "- **[2] Na Maciota**: ($N_{{sol}} \\in [4, 7] \\land F_1 \\le 5$) ou ($N_{{sol}} \\in [2, 3] \\land A_{{\\min}} \\le 4$)"
+        );
+        println!(
+            "- **[3] Fora da Curva**: ($N_{{sol}} \\in [2, 3] \\land A_{{\\min}} \\ge 5$) ou ($N_{{sol}} = 1 \\land F_1 < 5$)"
+        );
+        println!(
+            "- **[4] Gênio**: $N_{{sol}} = 1$, $F_1 \\in [5, 14]$, $T \\ge 2$, ou ($F_1 \\ge 3 \\land A_{{\\min}} \\ge 6$)"
+        );
+        println!(
+            "- **[5] Quase Impossível**: $N_{{sol}} = 1$, $F_1 \\ge 15$, $T \\ge 4$ e $A_{{\\min}} \\ge 4$"
+        );
+    } else {
+        println!("Varredura concluída em {:?}.\n", start.elapsed());
+        println!(
+            "Total de quebra-cabeças correspondentes: {}",
+            solvable.len()
+        );
+
+        let pieces_width = solvable[..count]
+            .iter()
+            .map(|p| p.pieces_str.len())
+            .max()
+            .unwrap_or(25)
+            .max(5);
+
+        println!("\nTop {} quebra-cabeças selecionados:", count);
+        println!(
+            "{:<8} | {:<pw$} | {:<9} | {:<5} | {:<7} | {:<7} | {:<7} | {:<6} | {:<20}",
+            "Hash",
+            "Peças",
+            "Triominós",
+            "Sol.",
+            "Cil. F1",
+            "Cil. F2",
+            "Índ. IA",
+            "Âncora",
+            "Nível",
+            pw = pieces_width
+        );
+        println!(
+            "{:-<8}-|-{:-<pw$}-|-{:-<9}-|-{:-<5}-|-{:-<7}-|-{:-<7}-|-{:-<7}-|-{:-<6}-|-{:-<20}",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            pw = pieces_width
+        );
+
+        for p in &solvable[..count] {
+            println!(
+                "{:<8} | {:<pw$} | {:<9} | {:<5} | {:<7} | {:<7} | {:<7.1} | {:<6} | {:<20}",
+                p.hex,
+                p.pieces_str,
+                p.triominos,
+                p.solutions,
+                p.dead_ends_1,
+                p.dead_ends_2,
+                p.trap_index,
+                p.anchor_min,
+                format!("[{}] {}", p.difficulty.as_u8(), p.difficulty.name()),
+                pw = pieces_width
+            );
+        }
+    }
+
+    ExitCode::SUCCESS
+}
+
+fn handle_pieces(sort_by: &str, reverse: bool) -> ExitCode {
+    let defs = precompute_valid_masks();
+
+    struct PieceRow {
+        id: char,
+        kind: &'static str,
+        size: usize,
+        shapes: &'static str,
+        raw: usize,
+        invalid: usize,
+        valid: usize,
+        count: u8,
+    }
+
+    let shape_strs = [
+        "◯ - ✕",         // A
+        "□ - ✕",         // B
+        "◯ - □",         // C
+        "✕ - ✕",         // D
+        "□ - □",         // E
+        "◯ - ◯",         // F
+        "◯ - □ - □ (L)", // G
+        "◯ - ✕ - □ (L)", // H
+        "□ - ◯ - ✕ (L)", // I
+        "✕ - ✕ - □ (L)", // J
+        "◯ - ◯ - □ (L)", // K
+        "□ - ◯ - ◯ (L)", // L
+        "□ - ✕ - ◯ (L)", // M
+        "✕ - □ - ◯ (L)", // N
+    ];
+
+    let mut rows: Vec<PieceRow> = defs
+        .iter()
+        .enumerate()
+        .map(|(i, d)| {
+            let id = PIECE_IDS[i];
+            let size = if i < 6 { 2 } else { 3 };
+            let kind = if i < 6 {
+                "Dominó (2)"
+            } else {
+                "Triominó (3)"
+            };
+            let raw = d.raw_masks.len();
+            let valid = d.valid_masks.len();
+            let invalid = raw.saturating_sub(valid);
+            let count = PIECE_CAPS[i];
+            PieceRow {
+                id,
+                kind,
+                size,
+                shapes: shape_strs[i],
+                raw,
+                invalid,
+                valid,
+                count,
+            }
+        })
+        .collect();
+
+    match sort_by.to_lowercase().as_str() {
+        "size" => rows.sort_by_key(|r| r.size),
+        "raw" => rows.sort_by_key(|r| r.raw),
+        "invalid" => rows.sort_by_key(|r| r.invalid),
+        "valid" => rows.sort_by_key(|r| r.valid),
+        "count" => rows.sort_by_key(|r| r.count),
+        _ => rows.sort_by_key(|r| r.id),
+    }
+
+    if reverse {
+        rows.reverse();
+    }
+
+    println!("=== Inventário Físico e Topológico das Peças Cilada (24 peças) ===");
     println!(
-        "{:<8} | {:<25} | {:<10} | {:<5} | {:<5} | {:<20}",
-        "Hash", "Peças", "Triominós", "Sol.", "Ciladas", "Nível"
+        "{:<4} | {:<14} | {:<16} | {:<8} | {:<12} | {:<8} | {:<5}",
+        "Peça", "Tipo", "Formas", "Brutas", "Ilhas Órfãs", "Válidas", "Qtd."
     );
     println!(
-        "{:-<8}-|-{:-<25}-|-{:-<10}-|-{:-<5}-|-{:-<5}-|-{:-<20}",
-        "", "", "", "", "", ""
+        "{:-<4}-|-{:-<14}-|-{:-<16}-|-{:-<8}-|-{:-<12}-|-{:-<8}-|-{:-<5}",
+        "", "", "", "", "", "", ""
     );
 
-    for p in &solvable[..count] {
+    for r in &rows {
         println!(
-            "{:<8} | {:<25} | {:<10} | {:<5} | {:<5} | {:<20}",
-            p.hex,
-            p.pieces_str,
-            p.triominos,
-            p.solutions,
-            p.dead_ends_1,
-            format!("[{}] {}", p.difficulty.as_u8(), p.difficulty.name())
+            " {:<3} | {:<14} | {:<16} | {:<8} | {:<12} | {:<8} | {:<5}",
+            r.id, r.kind, r.shapes, r.raw, r.invalid, r.valid, r.count
         );
     }
 
