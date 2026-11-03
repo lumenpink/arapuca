@@ -98,3 +98,24 @@ fn test_makefile_uninstall_and_clean_dry_run() {
     let clean_out = String::from_utf8_lossy(&clean.stdout);
     assert!(clean_out.contains("cargo clean"));
 }
+
+#[test]
+fn test_makefile_custom_prefix_override() {
+    let manifest_dir = env!("CARGO_MANIFEST_DIR");
+    let repo_root = Path::new(manifest_dir)
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("Raiz do repositório deve existir");
+
+    let output = std::process::Command::new("make")
+        .arg("-n")
+        .arg("install")
+        .arg("PREFIX=/opt/custom")
+        .current_dir(repo_root)
+        .output()
+        .expect("Falha ao invocar make com PREFIX customizado");
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("/opt/custom/bin/arapuca"));
+}
