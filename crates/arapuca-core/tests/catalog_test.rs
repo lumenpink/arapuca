@@ -18,9 +18,7 @@ fn test_load_all_50_original_challenges() {
     assert_eq!(ch1.id, 1);
     assert_eq!(
         ch1.pieces,
-        vec![
-            "A", "A", "B", "C", "D", "D", "E", "F", "G", "I", "K", "N"
-        ]
+        vec!["A", "A", "B", "C", "D", "D", "E", "F", "G", "I", "K", "N"]
     );
 
     let inv = ch1.to_inventory();
@@ -30,10 +28,7 @@ fn test_load_all_50_original_challenges() {
     let piece_defs = precompute_valid_masks();
     let solver = FastSolver::new(&piece_defs);
     let stats = solver.solve(&inv);
-    assert!(
-        stats.solutions >= 1,
-        "Desafio 1 original deve ter solucao"
-    );
+    assert!(stats.solutions >= 1, "Desafio 1 original deve ter solucao");
 }
 
 #[test]
@@ -53,7 +48,8 @@ fn test_catalog_entry_json_schema() {
     assert!((1..=5).contains(&entry.difficulty_rank));
     assert_eq!(entry.inventory.len(), 14);
 
-    let json_str = serde_json::to_string_pretty(entry).expect("Serializacao para JSON deve funcionar");
+    let json_str =
+        serde_json::to_string_pretty(entry).expect("Serializacao para JSON deve funcionar");
     assert!(json_str.contains("\"id\":"));
     assert!(json_str.contains("\"hex\":"));
     assert!(json_str.contains("\"difficulty_rank\":"));

@@ -1,13 +1,11 @@
 //! Catálogo canônico de quebra-cabeças e desafios históricos originais do Cilada.
 
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
-use serde::{Deserialize, Serialize};
 
 use crate::game_data::load_game_json;
-use crate::inventory::{
-    Inventory, find_valid_inventories, format_inventory, inventory_to_hex,
-};
+use crate::inventory::{Inventory, find_valid_inventories, format_inventory, inventory_to_hex};
 use crate::piece::{PIECE_IDS, PieceDef};
 use crate::solver::{
     Difficulty, FastSolver, classify, compute_anchoring_metrics, compute_trap_index,
@@ -23,10 +21,10 @@ impl OriginalChallenge {
     pub fn to_inventory(&self) -> Inventory {
         let mut inv = [0u8; 14];
         for p in &self.pieces {
-            if let Some(ch) = p.chars().next() {
-                if let Some(idx) = PIECE_IDS.iter().position(|&c| c == ch) {
-                    inv[idx] += 1;
-                }
+            if let Some(ch) = p.chars().next()
+                && let Some(idx) = PIECE_IDS.iter().position(|&c| c == ch)
+            {
+                inv[idx] += 1;
             }
         }
         inv
@@ -154,7 +152,9 @@ pub fn build_original_catalog(
     let mut entries = Vec::new();
     for ch in &orig_challenges {
         let inv = ch.to_inventory();
-        if let Some(mut entry) = build_catalog_entry(ch.id, &inv, &solver, piece_defs, &orig_challenges) {
+        if let Some(mut entry) =
+            build_catalog_entry(ch.id, &inv, &solver, piece_defs, &orig_challenges)
+        {
             entry.id = ch.id;
             entry.name = format!("#{:03}", ch.id);
             entry.original_challenge_id = Some(ch.id);
@@ -183,8 +183,8 @@ pub fn build_canonical_catalog(
     // Ordenação canônica determinística:
     // Puzzles originais têm prioridade (#001 a #050 por ID original),
     // seguidos pelos demais por soluções ascendente, trap_index descendente, e hex ascendente.
-    entries.sort_by(|a, b| {
-        match (a.original_challenge_id, b.original_challenge_id) {
+    entries.sort_by(
+        |a, b| match (a.original_challenge_id, b.original_challenge_id) {
             (Some(id_a), Some(id_b)) => id_a.cmp(&id_b),
             (Some(_), None) => std::cmp::Ordering::Less,
             (None, Some(_)) => std::cmp::Ordering::Greater,
@@ -199,8 +199,8 @@ pub fn build_canonical_catalog(
                         .unwrap_or(std::cmp::Ordering::Equal)
                 })
                 .then_with(|| a.hex.cmp(&b.hex)),
-        }
-    });
+        },
+    );
 
     for (idx, entry) in entries.iter_mut().enumerate() {
         entry.id = idx + 1;

@@ -145,15 +145,7 @@ fn main() -> ExitCode {
             grid,
             stats,
             format,
-        } => handle_solve(
-            hex.as_deref(),
-            challenge,
-            id,
-            render,
-            grid,
-            stats,
-            &format,
-        ),
+        } => handle_solve(hex.as_deref(), challenge, id, render, grid, stats, &format),
         Commands::Scan {
             sample,
             unique_only,
@@ -204,7 +196,10 @@ fn handle_solve(
                 (i, h, Some(format!("Desafio Original #{}", cid)))
             }
             None => {
-                eprintln!("Desafio original #{} não encontrado (válidos: 1 a 50).", cid);
+                eprintln!(
+                    "Desafio original #{} não encontrado (válidos: 1 a 50).",
+                    cid
+                );
                 return ExitCode::FAILURE;
             }
         }
@@ -212,14 +207,21 @@ fn handle_solve(
         let catalog = build_canonical_catalog(&defs, None);
         match catalog.into_iter().find(|e| e.id == pid) {
             Some(entry) => match hex_to_inventory(&entry.hex) {
-                Ok(i) => (i, entry.hex.clone(), Some(format!("Quebra-Cabeça Canônico #{}", pid))),
+                Ok(i) => (
+                    i,
+                    entry.hex.clone(),
+                    Some(format!("Quebra-Cabeça Canônico #{}", pid)),
+                ),
                 Err(_) => {
                     eprintln!("Erro interno ao recuperar inventário do ID #{}.", pid);
                     return ExitCode::FAILURE;
                 }
             },
             None => {
-                eprintln!("Quebra-cabeça com ID #{} não encontrado no catálogo (válidos: 1 a 508).", pid);
+                eprintln!(
+                    "Quebra-cabeça com ID #{} não encontrado no catálogo (válidos: 1 a 508).",
+                    pid
+                );
                 return ExitCode::FAILURE;
             }
         }
@@ -255,7 +257,10 @@ fn handle_solve(
     }
 
     if let Some(label) = challenge_label {
-        println!("=== Arapuca — Resolução do Quebra-Cabeça [{}] ({}) ===", hex, label);
+        println!(
+            "=== Arapuca — Resolução do Quebra-Cabeça [{}] ({}) ===",
+            hex, label
+        );
     } else {
         println!("=== Arapuca — Resolução do Quebra-Cabeça [{}] ===", hex);
     }
@@ -445,7 +450,9 @@ fn handle_scan(
         let mut entries: Vec<CatalogEntry> = Vec::new();
         for (pos, &idx) in selected_indices.iter().enumerate() {
             let inv = &raw_invs[idx];
-            if let Some(mut entry) = build_catalog_entry(pos + 1, inv, &solver, &defs, &orig_challenges) {
+            if let Some(mut entry) =
+                build_catalog_entry(pos + 1, inv, &solver, &defs, &orig_challenges)
+            {
                 entry.id = pos + 1;
                 entry.name = format!("#{:03}", entry.id);
                 entries.push(entry);
@@ -473,9 +480,7 @@ fn handle_scan(
         println!(
             "| Hash | Peças | Triominós | Soluções | Ciladas F1 | Ciladas F2 | Índice IA | Âncora | Nível |"
         );
-        println!(
-            "|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---|"
-        );
+        println!("|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---|");
 
         for &idx in selected_indices {
             let p = &solvable[idx];
@@ -496,12 +501,24 @@ fn handle_scan(
 
         println!("\n---\n");
         println!("### Glossário das Métricas Analíticas e Régua de Dificuldade\n");
-        println!("* **Soluções ($N_{{sol}}$):** Quantidade exata de coberturas perfeitas possíveis.");
-        println!("* **Ciladas Críticas ($F_1$):** Becos sem saída onde o jogador trava faltando exatamente 1 peça (25 ou 26 casas preenchidas).");
-        println!("* **Ciladas Profundas ($F_2$):** Becos sem saída onde o jogador trava faltando 2 peças (22 a 24 casas preenchidas).");
-        println!("* **Índice de Arapuca ($I_A$):** Potencial de armadilha ponderado ($I_A = F_1 + 0.3 \\times F_2$).");
-        println!("* **Fator Âncora ($A_{{\\min}}$):** Mínimo de posições válidas de qualquer peça no tabuleiro vazio. Peças com menor $A_{{\\min}}$ ancoram a dedução.");
-        println!("* **Níveis:** [1] Passeio no Parque, [2] Na Maciota, [3] Fora da Curva, [4] Gênio, [5] Quase Impossível.");
+        println!(
+            "* **Soluções ($N_{{sol}}$):** Quantidade exata de coberturas perfeitas possíveis."
+        );
+        println!(
+            "* **Ciladas Críticas ($F_1$):** Becos sem saída onde o jogador trava faltando exatamente 1 peça (25 ou 26 casas preenchidas)."
+        );
+        println!(
+            "* **Ciladas Profundas ($F_2$):** Becos sem saída onde o jogador trava faltando 2 peças (22 a 24 casas preenchidas)."
+        );
+        println!(
+            "* **Índice de Arapuca ($I_A$):** Potencial de armadilha ponderado ($I_A = F_1 + 0.3 \\times F_2$)."
+        );
+        println!(
+            "* **Fator Âncora ($A_{{\\min}}$):** Mínimo de posições válidas de qualquer peça no tabuleiro vazio. Peças com menor $A_{{\\min}}$ ancoram a dedução."
+        );
+        println!(
+            "* **Níveis:** [1] Passeio no Parque, [2] Na Maciota, [3] Fora da Curva, [4] Gênio, [5] Quase Impossível."
+        );
     } else {
         println!(
             "Quebra-cabeças viáveis encontrados : {} (em {:?})",
@@ -593,9 +610,7 @@ fn handle_catalog(original: bool, sort_by: &str, reverse: bool, format: &str) ->
                 .unwrap_or(std::cmp::Ordering::Equal)
         }),
         "triominos" | "t" => catalog.sort_by_key(|e| std::cmp::Reverse(e.metrics.triominos)),
-        "level" | "difficulty" => {
-            catalog.sort_by_key(|e| std::cmp::Reverse(e.difficulty_rank))
-        }
+        "level" | "difficulty" => catalog.sort_by_key(|e| std::cmp::Reverse(e.difficulty_rank)),
         "hex" | "seed" => catalog.sort_by(|a, b| a.hex.cmp(&b.hex)),
         _ => {
             if original {
@@ -662,12 +677,24 @@ fn handle_catalog(original: bool, sort_by: &str, reverse: bool, format: &str) ->
 
         println!("\n---\n");
         println!("### Métricas Analíticas e Régua de Dificuldade\n");
-        println!("* **Soluções ($N_{{sol}}$):** Quantidade exata de coberturas perfeitas possíveis.");
-        println!("* **Ciladas Críticas ($F_1$):** Becos sem saída onde o jogador trava faltando exatamente 1 peça (25 ou 26 casas preenchidas).");
-        println!("* **Ciladas Profundas ($F_2$):** Becos sem saída onde o jogador trava faltando 2 peças (22 a 24 casas preenchidas).");
-        println!("* **Índice de Arapuca ($I_A$):** Potencial de armadilha ponderado ($I_A = F_1 + 0.3 \\times F_2$).");
-        println!("* **Fator Âncora ($A_{{\\min}}$):** Mínimo de posições válidas de qualquer peça no tabuleiro vazio.");
-        println!("* **Níveis:** [1] Passeio no Parque, [2] Na Maciota, [3] Fora da Curva, [4] Gênio, [5] Quase Impossível.");
+        println!(
+            "* **Soluções ($N_{{sol}}$):** Quantidade exata de coberturas perfeitas possíveis."
+        );
+        println!(
+            "* **Ciladas Críticas ($F_1$):** Becos sem saída onde o jogador trava faltando exatamente 1 peça (25 ou 26 casas preenchidas)."
+        );
+        println!(
+            "* **Ciladas Profundas ($F_2$):** Becos sem saída onde o jogador trava faltando 2 peças (22 a 24 casas preenchidas)."
+        );
+        println!(
+            "* **Índice de Arapuca ($I_A$):** Potencial de armadilha ponderado ($I_A = F_1 + 0.3 \\times F_2$)."
+        );
+        println!(
+            "* **Fator Âncora ($A_{{\\min}}$):** Mínimo de posições válidas de qualquer peça no tabuleiro vazio."
+        );
+        println!(
+            "* **Níveis:** [1] Passeio no Parque, [2] Na Maciota, [3] Fora da Curva, [4] Gênio, [5] Quase Impossível."
+        );
     } else {
         println!("=== {} ===", title);
         println!("Total de itens listados: {}\n", catalog.len());
@@ -681,12 +708,32 @@ fn handle_catalog(original: bool, sort_by: &str, reverse: bool, format: &str) ->
 
         println!(
             "{:<5} | {:<5} | {:<8} | {:<pw$} | {:<9} | {:<5} | {:<7} | {:<7} | {:<7} | {:<6} | {:<20}",
-            "ID", "Orig.", "Hash", "Peças", "Triominós", "Sol.", "Cil. F1", "Cil. F2", "Índ. IA", "Âncora", "Nível",
+            "ID",
+            "Orig.",
+            "Hash",
+            "Peças",
+            "Triominós",
+            "Sol.",
+            "Cil. F1",
+            "Cil. F2",
+            "Índ. IA",
+            "Âncora",
+            "Nível",
             pw = pieces_width
         );
         println!(
             "{:-<5}-|-{:-<5}-|-{:-<8}-|-{:-<pw$}-|-{:-<9}-|-{:-<5}-|-{:-<7}-|-{:-<7}-|-{:-<7}-|-{:-<6}-|-{:-<20}",
-            "", "", "", "", "", "", "", "", "", "", "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
             pw = pieces_width
         );
 
