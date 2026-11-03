@@ -272,10 +272,10 @@ fn handle_scan(
 
     match sort_by.to_lowercase().as_str() {
         "ciladas" | "dead-ends-1" | "f1" => {
-            solvable.sort_by(|a, b| b.dead_ends_1.cmp(&a.dead_ends_1));
+            solvable.sort_by_key(|a| std::cmp::Reverse(a.dead_ends_1));
         }
         "dead-ends-2" | "f2" => {
-            solvable.sort_by(|a, b| b.dead_ends_2.cmp(&a.dead_ends_2));
+            solvable.sort_by_key(|a| std::cmp::Reverse(a.dead_ends_2));
         }
         "trap-index" | "ia" => {
             solvable.sort_by(|a, b| {
@@ -301,7 +301,7 @@ fn handle_scan(
             solvable.sort_by_key(|a| a.difficulty.as_u8());
         }
         "hex" => {
-            solvable.sort_by(|a, b| a.hex.cmp(&b.hex));
+            solvable.sort_by_key(|a| a.hex.clone());
         }
         _ => {
             solvable.sort_by(|a, b| {

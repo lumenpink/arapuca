@@ -25,7 +25,7 @@ fn test_cli_pieces_subcommand() {
 #[test]
 fn test_cli_pieces_sorting_and_reverse() {
     let output = arapuca_cmd()
-        .args(&["pieces", "--sort-by", "valid", "--reverse"])
+        .args(["pieces", "--sort-by", "valid", "--reverse"])
         .output()
         .expect("Falha ao executar arapuca pieces com ordenacao");
 
@@ -43,7 +43,7 @@ fn test_cli_pieces_sorting_and_reverse() {
 #[test]
 fn test_cli_scan_markdown_format_and_footer() {
     let output = arapuca_cmd()
-        .args(&["scan", "--sample", "3", "--format", "markdown"])
+        .args(["scan", "--sample", "3", "--format", "markdown"])
         .output()
         .expect("Falha ao executar arapuca scan --format markdown");
 
@@ -59,7 +59,7 @@ fn test_cli_scan_markdown_format_and_footer() {
 #[test]
 fn test_cli_scan_sorting_by_trap_index() {
     let output = arapuca_cmd()
-        .args(&["scan", "--sample", "2", "--sort-by", "trap-index"])
+        .args(["scan", "--sample", "2", "--sort-by", "trap-index"])
         .output()
         .expect("Falha ao executar arapuca scan por trap-index");
 
