@@ -44,3 +44,22 @@ fn test_game_json_fallback_and_embedded_content() {
     assert!(loaded.contains("\"original_challenges\""));
     assert!(loaded.contains("\"id\": 50"));
 }
+
+#[test]
+fn test_custom_game_path_resolution() {
+    use arapuca_core::game_data::resolve_game_data_path;
+
+    let manifest_dir = env!("CARGO_MANIFEST_DIR");
+    let repo_root = Path::new(manifest_dir)
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("Raiz do repositório deve existir");
+    let target = repo_root.join("data").join("cilada.json");
+
+    let valid = resolve_game_data_path(Some(&target));
+    assert!(valid.is_some());
+
+    let invalid =
+        resolve_game_data_path(Some(Path::new("caminho_totalmente_inexistente_12345.json")));
+    assert!(invalid.is_none());
+}
