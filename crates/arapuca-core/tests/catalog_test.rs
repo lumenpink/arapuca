@@ -81,3 +81,22 @@ fn test_all_50_original_challenges_present_in_canonical_catalog() {
         );
     }
 }
+
+#[test]
+fn test_original_challenge_boundary_lookups() {
+    assert!(get_original_challenge(0, None).is_none());
+    assert!(get_original_challenge(51, None).is_none());
+    assert!(get_original_challenge(100, None).is_none());
+    assert!(get_original_challenge(50, None).is_some());
+}
+
+#[test]
+fn test_canonical_catalog_strict_id_sequence() {
+    let piece_defs = precompute_valid_masks();
+    let catalog = build_canonical_catalog(&piece_defs, None);
+    assert_eq!(catalog.len(), 508);
+    for (i, entry) in catalog.iter().enumerate() {
+        assert_eq!(entry.id, i + 1);
+        assert_eq!(entry.name, format!("#{:03}", i + 1));
+    }
+}
