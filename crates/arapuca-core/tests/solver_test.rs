@@ -4,7 +4,10 @@ use arapuca_core::inventory::{
 };
 use arapuca_core::piece::{PIECE_CAPS, PIECE_SIZES, precompute_valid_masks};
 use arapuca_core::shape::Shape;
-use arapuca_core::solver::{BoardSolution, Difficulty, FastSolver, PlacedPiece, classify};
+use arapuca_core::solver::{
+    BoardSolution, Difficulty, FastSolver, PlacedPiece, classify, compute_anchoring_metrics,
+    compute_trap_index,
+};
 
 #[test]
 fn test_piece_inventory_totals() {
@@ -339,4 +342,37 @@ fn test_render_merged_corners_and_walls() {
         !line2.starts_with("│   │"),
         "Não deve haver parede entre células unidas da mesma peça"
     );
+}
+
+#[test]
+fn test_topological_island_pruning() {
+    let defs = precompute_valid_masks();
+    let get_masks = |id: char| -> usize {
+        defs.iter()
+            .find(|d| d.id == id)
+            .map(|d| d.valid_masks.len())
+            .unwrap_or(0)
+    };
+
+    // Validações formais da Seção 2.3:
+    assert_eq!(get_masks('H'), 12, "Peça H deve ter 12 posições válidas");
+    assert_eq!(get_masks('I'), 8, "Peça I deve ter 8 posições válidas");
+    assert_eq!(get_masks('K'), 3, "Peça K deve ter 3 posições válidas");
+    assert_eq!(get_masks('N'), 5, "Peça N deve ter 5 posições válidas");
+}
+
+#[test]
+fn test_anchor_and_isotropy_metrics() {
+    let defs = precompute_valid_masks();
+    let inv = hex_to_inventory("E847B1").unwrap();
+    let (anchor_min, isotropy_mean) = compute_anchoring_metrics(&defs, &inv);
+
+    assert!(anchor_min > 0, "anchor_min deve ser positivo");
+    assert!(isotropy_mean >= anchor_min as f64);
+}
+
+#[test]
+fn test_trap_index_calculation() {
+    let ia = compute_trap_index(18, 52);
+    assert!((ia - 33.6).abs() < 1e-4, "Trap index deve ser 18 + 0.3 * 52 = 33.6");
 }
