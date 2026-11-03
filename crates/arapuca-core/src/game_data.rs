@@ -12,10 +12,8 @@ pub const EMBEDDED_CILADA_JSON: &str = include_str!("../../../data/cilada.json")
 /// 4. XDG Config (`$XDG_CONFIG_HOME/arapuca/cilada.json` ou `~/.config/arapuca/cilada.json`)
 /// 5. XDG Data (`$XDG_DATA_HOME/arapuca/cilada.json` ou `~/.local/share/arapuca/cilada.json`, `/usr/share/arapuca/cilada.json`)
 pub fn resolve_game_data_path(custom: Option<&Path>) -> Option<PathBuf> {
-    if let Some(p) = custom {
-        if p.exists() {
-            return Some(p.to_path_buf());
-        }
+    if let Some(p) = custom.filter(|p| p.exists()) {
+        return Some(p.to_path_buf());
     }
 
     if let Ok(env_path) = std::env::var("ARAPUCA_GAME_PATH") {
@@ -85,10 +83,10 @@ pub fn resolve_game_data_path(custom: Option<&Path>) -> Option<PathBuf> {
 
 /// Carrega o conteúdo JSON da definição do jogo com fallback interno resiliente embutido.
 pub fn load_game_json(custom: Option<&Path>) -> String {
-    if let Some(path) = resolve_game_data_path(custom) {
-        if let Ok(content) = std::fs::read_to_string(path) {
-            return content;
-        }
+    if let Some(content) =
+        resolve_game_data_path(custom).and_then(|path| std::fs::read_to_string(path).ok())
+    {
+        return content;
     }
     EMBEDDED_CILADA_JSON.to_string()
 }
