@@ -32,6 +32,16 @@ fn test_technical_specification_file_integrity() {
     assert!(content.contains("**#001**"));
     assert!(content.contains("**#050**"));
 
+    // Valida seções de CLI e subcomandos
+    assert!(content.contains("arapuca solve"));
+    assert!(content.contains("arapuca scan"));
+    assert!(content.contains("arapuca inspect"));
+    assert!(content.contains("arapuca board"));
+    assert!(content.contains("arapuca pieces"));
+
     // Valida que o tamanho do documento é substantivo (> 5000 bytes)
-    assert!(content.len() > 5000, "Documento de especificação deve ser detalhado e completo");
+    assert!(
+        content.len() > 5000,
+        "Documento de especificação deve ser detalhado e completo"
+    );
 }
