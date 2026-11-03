@@ -355,7 +355,7 @@ impl BoardSolution {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct PuzzleReport {
     pub hex: String,
     pub pieces_str: String,
@@ -363,6 +363,9 @@ pub struct PuzzleReport {
     pub solutions: usize,
     pub dead_ends_1: usize,
     pub dead_ends_2: usize,
+    pub trap_index: f64,
+    pub anchor_min: usize,
+    pub isotropy_mean: f64,
     pub difficulty: Difficulty,
 }
 
@@ -594,21 +597,85 @@ impl<'a> FastSolver<'a> {
     }
 }
 
-/// Classifica o nível de dificuldade do quebra-cabeça na escala de 1 a 5.
-pub fn classify(solutions: usize, dead_ends_1: usize, triominos: usize) -> Option<Difficulty> {
-    match solutions {
-        0 => None,
-        1 => {
-            if dead_ends_1 >= 15 && triominos >= 4 {
-                Some(Difficulty::Level5)
-            } else if dead_ends_1 >= 5 {
-                Some(Difficulty::Level4)
-            } else {
-                Some(Difficulty::Level3)
+/// Calcula o fator âncora (mínimo de opções) e a isotropia média para o inventário ativo.
+pub fn compute_anchoring_metrics(piece_defs: &[PieceDef], inv: &Inventory) -> (usize, f64) {
+    let mut min_options = usize::MAX;
+    let mut total_options = 0;
+    let mut active_count = 0;
+
+    for (p_idx, &count) in inv.iter().enumerate() {
+        if count > 0 {
+            let options = piece_defs[p_idx].valid_masks.len();
+            if options < min_options {
+                min_options = options;
             }
+            total_options += options * (count as usize);
+            active_count += count as usize;
         }
-        2..=3 => Some(Difficulty::Level3),
-        4..=8 => Some(Difficulty::Level2),
-        _ => Some(Difficulty::Level1),
+    }
+
+    if active_count == 0 {
+        (0, 0.0)
+    } else {
+        (min_options, total_options as f64 / active_count as f64)
+    }
+}
+
+/// Calcula o Índice de Arapuca (I_A = F_1 + 0.3 * F_2).
+pub fn compute_trap_index(dead_ends_1: usize, dead_ends_2: usize) -> f64 {
+    dead_ends_1 as f64 + 0.3 * (dead_ends_2 as f64)
+}
+
+/// Classifica o nível de dificuldade do quebra-cabeça na régua calibrada de 5 níveis.
+pub fn classify(
+    solutions: usize,
+    dead_ends_1: usize,
+    triominos: usize,
+    anchor_min: usize,
+) -> Option<Difficulty> {
+    if solutions == 0 {
+        return None;
+    }
+
+    // Nível 1 — Passeio no Parque: N_sol >= 8 ou (N_sol >= 4 com F_1 <= 2 e T <= 2)
+    if solutions >= 8 || (solutions >= 4 && dead_ends_1 <= 2 && triominos <= 2) {
+        return Some(Difficulty::Level1);
+    }
+
+    // Nível 2 — Na Maciota: (N_sol in 4..=7 com F_1 <= 5) ou (N_sol in 2..=3 com A_min <= 4)
+    if (solutions >= 4 && dead_ends_1 <= 5) || ((2..=3).contains(&solutions) && anchor_min <= 4) {
+        return Some(Difficulty::Level2);
+    }
+
+    // Nível 3 — Fora da Curva: (N_sol in 2..=3 com A_min >= 5) ou (N_sol == 1 com F_1 < 5)
+    if ((2..=3).contains(&solutions) && anchor_min >= 5) || (solutions == 1 && dead_ends_1 < 5) {
+        return Some(Difficulty::Level3);
+    }
+
+    // Nível 5 — Quase Impossível: N_sol == 1, F_1 >= 15, T >= 4 e A_min >= 4 (sem super-âncoras)
+    if solutions == 1 && dead_ends_1 >= 15 && triominos >= 4 && anchor_min >= 4 {
+        return Some(Difficulty::Level5);
+    }
+
+    // Nível 4 — Gênio: N_sol == 1, F_1 in 5..=14, T >= 2 OU F_1 >= 3 com A_min >= 6
+    if solutions == 1 && (dead_ends_1 >= 5 || (dead_ends_1 >= 3 && anchor_min >= 6)) {
+        return Some(Difficulty::Level4);
+    }
+
+    // Fallbacks consistentes por severidade de ciladas
+    if solutions == 1 {
+        if dead_ends_1 >= 15 {
+            Some(Difficulty::Level5)
+        } else if dead_ends_1 >= 5 {
+            Some(Difficulty::Level4)
+        } else {
+            Some(Difficulty::Level3)
+        }
+    } else if solutions <= 3 {
+        Some(Difficulty::Level3)
+    } else if solutions <= 7 {
+        Some(Difficulty::Level2)
+    } else {
+        Some(Difficulty::Level1)
     }
 }

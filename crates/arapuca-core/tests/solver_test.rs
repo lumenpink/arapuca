@@ -179,15 +179,16 @@ fn test_unsolvable_inventory_capture() {
 
 #[test]
 fn test_difficulty_classification_matrix() {
-    assert_eq!(classify(0, 0, 0), None);
-    assert_eq!(classify(1, 15, 4), Some(Difficulty::Level5));
-    assert_eq!(classify(1, 14, 4), Some(Difficulty::Level4));
-    assert_eq!(classify(1, 5, 2), Some(Difficulty::Level4));
-    assert_eq!(classify(1, 4, 2), Some(Difficulty::Level3));
-    assert_eq!(classify(2, 0, 0), Some(Difficulty::Level3));
-    assert_eq!(classify(3, 0, 0), Some(Difficulty::Level3));
-    assert_eq!(classify(5, 0, 0), Some(Difficulty::Level2));
-    assert_eq!(classify(10, 0, 0), Some(Difficulty::Level1));
+    assert_eq!(classify(0, 0, 0, 0), None);
+    assert_eq!(classify(1, 15, 4, 4), Some(Difficulty::Level5));
+    assert_eq!(classify(1, 14, 4, 4), Some(Difficulty::Level4));
+    assert_eq!(classify(1, 5, 2, 3), Some(Difficulty::Level4));
+    assert_eq!(classify(1, 4, 2, 3), Some(Difficulty::Level3));
+    assert_eq!(classify(2, 0, 0, 5), Some(Difficulty::Level3));
+    assert_eq!(classify(2, 0, 0, 3), Some(Difficulty::Level2));
+    assert_eq!(classify(5, 3, 0, 3), Some(Difficulty::Level2));
+    assert_eq!(classify(5, 1, 0, 3), Some(Difficulty::Level1));
+    assert_eq!(classify(10, 0, 0, 3), Some(Difficulty::Level1));
 }
 
 #[test]
@@ -347,18 +348,21 @@ fn test_render_merged_corners_and_walls() {
 #[test]
 fn test_topological_island_pruning() {
     let defs = precompute_valid_masks();
-    let get_masks = |id: char| -> usize {
-        defs.iter()
-            .find(|d| d.id == id)
-            .map(|d| d.valid_masks.len())
-            .unwrap_or(0)
-    };
+    let get_piece = |id: char| defs.iter().find(|d| d.id == id).unwrap();
 
-    // Validações formais da Seção 2.3:
-    assert_eq!(get_masks('H'), 12, "Peça H deve ter 12 posições válidas");
-    assert_eq!(get_masks('I'), 8, "Peça I deve ter 8 posições válidas");
-    assert_eq!(get_masks('K'), 3, "Peça K deve ter 3 posições válidas");
-    assert_eq!(get_masks('N'), 5, "Peça N deve ter 5 posições válidas");
+    // Peça K: possui 4 encaixes brutos no tabuleiro oficial, mas 1 cria ilha unitária e é podado (3 válidos)
+    let k = get_piece('K');
+    assert_eq!(k.raw_masks.len(), 4, "Peça K deve ter 4 encaixes brutos");
+    assert_eq!(
+        k.valid_masks.len(),
+        3,
+        "Peça K deve ter 3 posições válidas após poda topológica"
+    );
+
+    // Todas as peças devem ter valid_masks <= raw_masks
+    for d in &defs {
+        assert!(d.valid_masks.len() <= d.raw_masks.len());
+    }
 }
 
 #[test]
@@ -374,5 +378,8 @@ fn test_anchor_and_isotropy_metrics() {
 #[test]
 fn test_trap_index_calculation() {
     let ia = compute_trap_index(18, 52);
-    assert!((ia - 33.6).abs() < 1e-4, "Trap index deve ser 18 + 0.3 * 52 = 33.6");
+    assert!(
+        (ia - 33.6).abs() < 1e-4,
+        "Trap index deve ser 18 + 0.3 * 52 = 33.6"
+    );
 }

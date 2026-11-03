@@ -1,6 +1,6 @@
 //! Inventário físico das 24 peças e cálculo de geometrias/máscaras de bitboard.
 
-use crate::board::{BOARD, BOARD_CELLS, BOARD_COLS, BOARD_ROWS};
+use crate::board::{BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_ROWS, pos_to_index};
 use crate::shape::Shape;
 
 pub const PIECE_IDS: [char; 14] = [
@@ -98,6 +98,7 @@ pub fn piece_shape_counts() -> [ShapeCount; 14] {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PieceDef {
     pub id: char,
+    pub raw_masks: Vec<u32>,
     pub valid_masks: Vec<u32>,
 }
 
@@ -142,6 +143,35 @@ fn triomino_l_orientations(top: Shape, joint: Shape, right: Shape) -> Vec<Orient
     oris
 }
 
+/// Verifica se o posicionamento não cria nenhuma casa livre órfã com grau de conectividade 0 (ilha de tamanho 1).
+pub fn is_topologically_valid(mask: u32) -> bool {
+    let free_cells = BOARD_FULL_MASK & !mask;
+    for r in 0..BOARD_ROWS {
+        for c in 0..BOARD_COLS {
+            let idx = pos_to_index(r, c);
+            if (free_cells & (1 << idx)) != 0 {
+                let mut degree = 0;
+                if r > 0 && (free_cells & (1 << pos_to_index(r - 1, c))) != 0 {
+                    degree += 1;
+                }
+                if r + 1 < BOARD_ROWS && (free_cells & (1 << pos_to_index(r + 1, c))) != 0 {
+                    degree += 1;
+                }
+                if c > 0 && (free_cells & (1 << pos_to_index(r, c - 1))) != 0 {
+                    degree += 1;
+                }
+                if c + 1 < BOARD_COLS && (free_cells & (1 << pos_to_index(r, c + 1))) != 0 {
+                    degree += 1;
+                }
+                if degree == 0 {
+                    return false;
+                }
+            }
+        }
+    }
+    true
+}
+
 /// Pré-computa todas as máscaras válidas onde cada peça se encaixa respeitando os formatos das casas.
 pub fn precompute_valid_masks() -> Vec<PieceDef> {
     use Shape::{Circle, Cross, Square};
@@ -165,6 +195,7 @@ pub fn precompute_valid_masks() -> Vec<PieceDef> {
     ];
 
     for (id, orientations) in raw_specs {
+        let mut raw_masks = Vec::new();
         let mut valid_masks = Vec::new();
 
         for ori in &orientations {
@@ -191,13 +222,20 @@ pub fn precompute_valid_masks() -> Vec<PieceDef> {
                         mask |= 1 << cell_idx;
                     }
 
-                    if fits && !valid_masks.contains(&mask) {
-                        valid_masks.push(mask);
+                    if fits && !raw_masks.contains(&mask) {
+                        raw_masks.push(mask);
+                        if is_topologically_valid(mask) {
+                            valid_masks.push(mask);
+                        }
                     }
                 }
             }
         }
-        defs.push(PieceDef { id, valid_masks });
+        defs.push(PieceDef {
+            id,
+            raw_masks,
+            valid_masks,
+        });
     }
     defs
 }

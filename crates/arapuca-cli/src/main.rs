@@ -9,7 +9,9 @@ use arapuca_core::inventory::{
     find_valid_inventories, format_inventory, hex_to_inventory, inventory_to_hex,
 };
 use arapuca_core::piece::{PIECE_CAPS, PIECE_IDS, piece_shape_counts, precompute_valid_masks};
-use arapuca_core::solver::{Difficulty, FastSolver, PuzzleReport, classify};
+use arapuca_core::solver::{
+    Difficulty, FastSolver, PuzzleReport, classify, compute_anchoring_metrics, compute_trap_index,
+};
 
 #[derive(Parser, Debug)]
 #[command(
@@ -113,7 +115,9 @@ fn handle_solve(hex: &str, render: bool, grid: bool, show_stats: bool) -> ExitCo
     let elapsed = start.elapsed();
 
     let triominos: usize = inv[6..14].iter().map(|&c| c as usize).sum();
-    let difficulty_str = match classify(stats.solutions, stats.dead_ends_1, triominos) {
+    let (anchor_min, isotropy_mean) = compute_anchoring_metrics(&defs, &inv);
+    let trap_index = compute_trap_index(stats.dead_ends_1, stats.dead_ends_2);
+    let difficulty_str = match classify(stats.solutions, stats.dead_ends_1, triominos, anchor_min) {
         Some(d) => format!("Nível {} — {}", d.as_u8(), d.name()),
         None => "Sem Solução".to_string(),
     };
@@ -125,6 +129,9 @@ fn handle_solve(hex: &str, render: bool, grid: bool, show_stats: bool) -> ExitCo
     if show_stats {
         println!("Ciladas (1 peça restante): {}", stats.dead_ends_1);
         println!("Ciladas (2 peças restantes): {}", stats.dead_ends_2);
+        println!("Índice de Arapuca (I_A)  : {:.1}", trap_index);
+        println!("Fator Âncora (A_min)     : {}", anchor_min);
+        println!("Isotropia Média (I_iso)  : {:.2}", isotropy_mean);
     }
 
     if stats.solutions == 0 {
@@ -195,7 +202,8 @@ fn handle_scan(
         }
 
         let triominos: usize = inv[6..14].iter().map(|&c| c as usize).sum();
-        let difficulty = match classify(stats.solutions, stats.dead_ends_1, triominos) {
+        let (anchor_min, isotropy_mean) = compute_anchoring_metrics(&defs, inv);
+        let difficulty = match classify(stats.solutions, stats.dead_ends_1, triominos, anchor_min) {
             Some(d) => d,
             None => continue,
         };
@@ -204,6 +212,8 @@ fn handle_scan(
             continue;
         }
 
+        let trap_index = compute_trap_index(stats.dead_ends_1, stats.dead_ends_2);
+
         solvable.push(PuzzleReport {
             hex: inventory_to_hex(inv),
             pieces_str: format_inventory(inv),
@@ -211,6 +221,9 @@ fn handle_scan(
             solutions: stats.solutions,
             dead_ends_1: stats.dead_ends_1,
             dead_ends_2: stats.dead_ends_2,
+            trap_index,
+            anchor_min,
+            isotropy_mean,
             difficulty,
         });
     }
