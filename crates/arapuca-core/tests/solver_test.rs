@@ -376,6 +376,20 @@ fn test_anchor_and_isotropy_metrics() {
 }
 
 #[test]
+fn test_cell_neighbors_mask_corners() {
+    use arapuca_core::piece::cell_neighbors_mask;
+
+    // Quinas devem ter exatamente 2 vizinhos ortogonais
+    assert_eq!(cell_neighbors_mask(0).count_ones(), 2);
+    assert_eq!(cell_neighbors_mask(6).count_ones(), 2);
+    assert_eq!(cell_neighbors_mask(21).count_ones(), 2);
+    assert_eq!(cell_neighbors_mask(27).count_ones(), 2);
+
+    // Célula central deve ter 4 vizinhos
+    assert_eq!(cell_neighbors_mask(8).count_ones(), 4);
+}
+
+#[test]
 fn test_trap_index_calculation() {
     let ia = compute_trap_index(18, 52);
     assert!(
