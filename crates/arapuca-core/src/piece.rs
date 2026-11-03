@@ -1,6 +1,6 @@
 //! Inventário físico das 24 peças e cálculo de geometrias/máscaras de bitboard.
 
-use crate::board::{BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_ROWS, pos_to_index};
+use crate::board::{BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_ROWS};
 use crate::shape::Shape;
 
 pub const PIECE_IDS: [char; 14] = [
@@ -143,30 +143,31 @@ fn triomino_l_orientations(top: Shape, joint: Shape, right: Shape) -> Vec<Orient
     oris
 }
 
+/// Retorna a máscara de bits dos vizinhos ortogonais de uma célula.
+pub const fn cell_neighbors_mask(idx: usize) -> u32 {
+    let (r, c) = (idx / BOARD_COLS, idx % BOARD_COLS);
+    let mut mask = 0u32;
+    if r > 0 {
+        mask |= 1 << ((r - 1) * BOARD_COLS + c);
+    }
+    if r + 1 < BOARD_ROWS {
+        mask |= 1 << ((r + 1) * BOARD_COLS + c);
+    }
+    if c > 0 {
+        mask |= 1 << (r * BOARD_COLS + (c - 1));
+    }
+    if c + 1 < BOARD_COLS {
+        mask |= 1 << (r * BOARD_COLS + (c + 1));
+    }
+    mask
+}
+
 /// Verifica se o posicionamento não cria nenhuma casa livre órfã com grau de conectividade 0 (ilha de tamanho 1).
 pub fn is_topologically_valid(mask: u32) -> bool {
     let free_cells = BOARD_FULL_MASK & !mask;
-    for r in 0..BOARD_ROWS {
-        for c in 0..BOARD_COLS {
-            let idx = pos_to_index(r, c);
-            if (free_cells & (1 << idx)) != 0 {
-                let mut degree = 0;
-                if r > 0 && (free_cells & (1 << pos_to_index(r - 1, c))) != 0 {
-                    degree += 1;
-                }
-                if r + 1 < BOARD_ROWS && (free_cells & (1 << pos_to_index(r + 1, c))) != 0 {
-                    degree += 1;
-                }
-                if c > 0 && (free_cells & (1 << pos_to_index(r, c - 1))) != 0 {
-                    degree += 1;
-                }
-                if c + 1 < BOARD_COLS && (free_cells & (1 << pos_to_index(r, c + 1))) != 0 {
-                    degree += 1;
-                }
-                if degree == 0 {
-                    return false;
-                }
-            }
+    for idx in 0..BOARD_CELLS {
+        if (free_cells & (1 << idx)) != 0 && (free_cells & cell_neighbors_mask(idx)) == 0 {
+            return false;
         }
     }
     true
