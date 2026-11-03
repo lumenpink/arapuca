@@ -45,3 +45,29 @@ fn test_technical_specification_file_integrity() {
         "Documento de especificação deve ser detalhado e completo"
     );
 }
+
+#[test]
+fn test_technical_specification_formulas_and_tables() {
+    let manifest_dir = env!("CARGO_MANIFEST_DIR");
+    let repo_root = Path::new(manifest_dir)
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("Raiz do repositório deve existir");
+
+    let doc_path = repo_root.join("docs").join("especificacao-tecnica.md");
+    let content =
+        std::fs::read_to_string(&doc_path).expect("Falha ao ler docs/especificacao-tecnica.md");
+
+    // Valida fórmulas centrais da especificação
+    assert!(content.contains("I_A = F_1 + 0.3 \\cdot F_2"));
+    assert!(content.contains("A_{\\min}"));
+    assert!(content.contains("I_{iso}"));
+    assert!(content.contains("\\text{deg}_R(c) > 0"));
+
+    // Valida os 5 níveis de dificuldade
+    assert!(content.contains("Passeio no Parque"));
+    assert!(content.contains("Na Maciota"));
+    assert!(content.contains("Fora da Curva"));
+    assert!(content.contains("Gênio"));
+    assert!(content.contains("Quase Impossível"));
+}
