@@ -194,11 +194,15 @@ O Arapuca expõe suas funcionalidades através do binário `arapuca` estruturado
 
 ### 7.1 Subcomandos Principais
 
-#### 1. `arapuca solve <SEED_HEX>`
-Resolve exatamente o quebra-cabeça representado pelo hash hexadecimal de 6 dígitos:
-* `--render`: Exibe a representação rica do tabuleiro montado em ASCII (espaçoso 7x3 com glifos vazados `◯`, `✕`, `□`, identificação da letra apenas na célula âncora e divisórias internas suprimidas).
-* `--grid`: Exibe o tabuleiro quadriculado completo com todas as 28 divisórias explícitas.
-* `--json`: Emite o resultado e as métricas no schema JSON canônico.
+#### 1. `arapuca solve [HEX]`
+Resolve exatamente o quebra-cabeça representado pelo hash hexadecimal de 6 dígitos, desafio original ou ID canônico:
+* `[HEX]`: Hash hexadecimal canônica do quebra-cabeça (ex: `E847B1`). Opcional se `--challenge` ou `--id` for fornecido.
+* `-c, --challenge <N>`: Número do desafio histórico original do Cilada (1 a 50).
+* `--id <N>`: ID canônico no catálogo completo (1 a 508).
+* `-r, --render`: Exibe a representação rica do tabuleiro montado em ASCII (espaçoso 7x3 com glifos vazados `◯`, `✕`, `□`, identificação da letra apenas na célula âncora e divisórias internas suprimidas).
+* `-g, --grid`: Exibe o tabuleiro quadriculado completo com todas as 28 divisórias explícitas.
+* `-s, --stats`: Exibe estatísticas analíticas de ciladas ($F_1$ e $F_2$, índice $I_A$, fator âncora $A_{\min}$, isotropia $I_{iso}$).
+* `--format <plain|json>`: Formato de saída (`plain` textual ou `json` canônico estruturado).
 
 #### 2. `arapuca scan`
 Varre o espaço combinatório completo (1.410 subconjuntos equilibrados $\rightarrow$ 508 quebra-cabeças viáveis):
@@ -208,24 +212,33 @@ Varre o espaço combinatório completo (1.410 subconjuntos equilibrados $\righta
 * `-c, --min-ciladas <N>`: Filtra quebra-cabeças com $F_1 \ge N$.
 * `--sort-by <CAMPO>`: Permite ordenar o ranking por qualquer métrica: `solutions` (padrão), `dead-ends-1`, `dead-ends-2`, `trap-index`, `anchor-min`, `isotropy`, `triominos`, `level`, `hex`.
 * `--reverse`: Inverte a ordem de classificação.
-* `--format <plain|markdown>`: Formato de saída:
+* `--format <plain|markdown|json>`: Formato de saída:
   * `plain` (padrão): Tabela ASCII de largura dinâmica (calculada por coluna pelo `max(len)` das peças para alinhamento perfeito).
   * `markdown`: Tabela GFM para conversão direta em PDF (via Obsidian, Pandoc ou Typst), contendo rodapé técnico explicativo das métricas ($F_1, F_2, I_A, A_{\min}, I_{iso}$) e régua de dificuldade.
+  * `json`: Array JSON de objetos `CatalogEntry` conforme o schema canônico.
 
-#### 3. `arapuca inspect <SEED_HEX>`
+#### 3. `arapuca catalog`
+Lista e exporta o catálogo canônico completo (508 puzzles) ou histórico (50 originais):
+* `-o, --original`: Exibe exclusivamente os 50 desafios históricos originais do Cilada.
+* `--sort-by <CAMPO>`: Permite ordenar por: `id` (padrão), `solutions`, `dead-ends-1`, `dead-ends-2`, `trap-index`, `anchor-min`, `isotropy`, `triominos`, `level`, `hex`.
+* `--reverse`: Inverte a ordem de classificação.
+* `--format <plain|markdown|json>`: Formatos de saída textual, markdown com rodapé analítico ou JSON estruturado.
+
+#### 4. `arapuca inspect <SEED_HEX>`
 Inspeciona as propriedades analíticas detalhadas do quebra-cabeça: total de peças, triominos, soluções, ciladas $F_1$ e $F_2$, índice $I_A$, fator âncora $A_{\min}$, coeficiente $I_{iso}$ e o nível formal.
 
-#### 4. `arapuca board`
+#### 5. `arapuca board`
 Renderiza o tabuleiro oficial $4 \times 7$ vazio com a matriz de formas vazadas (`◯`, `✕`, `□`), contagem de formatos e dimensões.
 
-#### 5. `arapuca pieces`
+#### 6. `arapuca pieces`
 Lista analiticamente as 14 peças do jogo (`A` a `N`):
 * Tipo (Dominó reto ou Triominó em L) e formas geométricas componentes.
 * Posições brutas (antes do filtro de ilha).
 * Posições inválidas (que isolam células únicas livres com $\text{deg}_R(c) = 0$).
 * Posições válidas viáveis.
 * Quantidade de peças físicas disponíveis no jogo.
-* Opção `--sort-by <coluna>` para ordenação customizada (por válidas, inválidas, ID, tamanho).
+* Opção `--sort-by <coluna>` para ordenação customizada (por `id`, `size`, `raw`, `invalid`, `valid`, `count`).
+* Opção `--reverse` para inverter a ordenação.
 
 ---
 
@@ -285,3 +298,62 @@ Cada registro de quebra-cabeça exportado no catálogo obedece ao seguinte schem
   }
 }
 ```
+
+---
+
+## 10. Catálogo dos 50 Desafios Históricos Originais do Cilada
+
+Abaixo consta a catalogação analítica completa dos 50 desafios históricos originais do manual do jogo, correlacionados aos índices matemáticos e régua formal de dificuldade do Arapuca:
+
+| ID | Orig. | Hash | Peças | Triominós | Soluções | Ciladas F1 | Ciladas F2 | Índice IA | Âncora | Nível |
+| :---: | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| #001 | #01 | `955C93` | 2A 1B 1C 2D 1E 1F 1G 1I 1K 1N | 4 | 2 | 13 | 53 | 28.9 | 3 | [2] Na Maciota |
+| #002 | #02 | `59DC91` | 1A 1B 1C 2D 1E 2F 1G 1J 1K 1M | 4 | 3 | 6 | 10 | 9.0 | 3 | [2] Na Maciota |
+| #003 | #03 | `CCD591` | 1A 1B 2C 1D 1E 2F 1I 1J 1M 1N | 4 | 9 | 53 | 117 | 88.1 | 4 | [1] Passeio no Parque |
+| #004 | #04 | `D4FC11` | 1A 1B 2D 2E 2F 1I 1K 1M 1N | 4 | 2 | 5 | 10 | 8.0 | 3 | [2] Na Maciota |
+| #005 | #05 | `5CD4B1` | 1A 2B 1C 1D 1E 2F 1I 1J 1K 1M | 4 | 7 | 29 | 33 | 38.9 | 3 | [2] Na Maciota |
+| #006 | #06 | `5C47B1` | 1A 2B 3C 1D 1F 1I 1J 1K 1M | 4 | 4 | 40 | 127 | 78.1 | 3 | [2] Na Maciota |
+| #007 | #07 | `18DFB1` | 1A 2B 3C 2D 1E 2F 1J 1K | 2 | 25 | 31 | 80 | 55.0 | 3 | [1] Passeio no Parque |
+| #008 | #08 | `B20FB1` | 1A 2B 3C 2D 1H 1K 1L 1N | 4 | 2 | 0 | 20 | 6.0 | 3 | [2] Na Maciota |
+| #009 | #09 | `22DDF1` | 1A 3B 2C 2D 1E 2F 1H 1L | 2 | 5 | 4 | 42 | 16.6 | 3 | [2] Na Maciota |
+| #010 | #10 | `A0DDF1` | 1A 3B 2C 2D 1E 2F 1L 1N | 2 | 9 | 17 | 59 | 34.7 | 3 | [1] Passeio no Parque |
+| #011 | #11 | `05CFF1` | 1A 3B 3C 2D 2F 1G 1I | 2 | 20 | 24 | 85 | 49.5 | 4 | [1] Passeio no Parque |
+| #012 | #12 | `4DD493` | 2A 1B 1C 1D 1E 2F 1G 1I 1J 1M | 4 | 2 | 17 | 22 | 23.6 | 4 | [2] Na Maciota |
+| #013 | #13 | `D15C93` | 2A 1B 1C 2D 1E 1F 1G 1K 1M 1N | 4 | 6 | 33 | 64 | 52.2 | 3 | [2] Na Maciota |
+| #014 | #14 | `0FD493` | 2A 1B 1C 1D 1E 2F 1G 1H 1I 1J | 4 | 5 | 9 | 25 | 16.5 | 3 | [2] Na Maciota |
+| #015 | #15 | `C9D493` | 2A 1B 1C 1D 1E 2F 1G 1J 1M 1N | 4 | 5 | 33 | 35 | 43.5 | 4 | [2] Na Maciota |
+| #016 | #16 | `5C5593` | 2A 1B 2C 1D 1E 1F 1I 1J 1K 1M | 4 | 10 | 13 | 115 | 47.5 | 3 | [1] Passeio no Parque |
+| #017 | #17 | `82FD93` | 2A 1B 2C 2D 2E 2F 1H 1N | 2 | 6 | 25 | 78 | 48.4 | 3 | [2] Na Maciota |
+| #018 | #18 | `270F93` | 2A 1B 3C 2D 1G 1H 1I 1L | 4 | 1 | 1 | 3 | 1.9 | 3 | [3] Fora da Curva |
+| #019 | #19 | `1D45B3` | 2A 2B 2C 1D 1F 1G 1I 1J 1K | 4 | 4 | 16 | 67 | 36.1 | 3 | [2] Na Maciota |
+| #020 | #20 | `A945B3` | 2A 2B 2C 1D 1F 1G 1J 1L 1N | 4 | 5 | 4 | 77 | 27.1 | 3 | [2] Na Maciota |
+| #021 | #21 | `0CD7B3` | 2A 2B 3C 1D 1E 2F 1I 1J | 2 | 30 | 53 | 170 | 104.0 | 4 | [1] Passeio no Parque |
+| #022 | #22 | `88D7B3` | 2A 2B 3C 1D 1E 2F 1J 1N | 2 | 49 | 70 | 162 | 118.6 | 4 | [1] Passeio no Parque |
+| #023 | #23 | `7807B3` | 2A 2B 3C 1D 1J 1K 1L 1M | 4 | 1 | 9 | 47 | 23.1 | 3 | [4] Genio |
+| #024 | #24 | `125FB3` | 2A 2B 3C 2D 1E 1F 1H 1K | 2 | 12 | 18 | 88 | 44.4 | 3 | [1] Passeio no Parque |
+| #025 | #25 | `0CD7B3` | 2A 2B 3C 1D 1E 2F 1I 1J | 2 | 30 | 53 | 170 | 104.0 | 4 | [1] Passeio no Parque |
+| #026 | #26 | `DD4033` | 2A 2B 1F 1G 1I 1J 1K 1M 1N | 6 | 3 | 14 | 3 | 14.9 | 3 | [2] Na Maciota |
+| #027 | #27 | `C9C0F3` | 2A 3B 1C 2F 1G 1J 1M 1N | 4 | 8 | 8 | 6 | 9.8 | 4 | [1] Passeio no Parque |
+| #028 | #28 | `214FF3` | 2A 3B 3C 2D 1F 1G 1L | 2 | 8 | 3 | 60 | 21.0 | 3 | [1] Passeio no Parque |
+| #029 | #29 | `0CF597` | 3A 1B 2C 1D 2E 2F 1I 1J | 2 | 18 | 14 | 63 | 32.9 | 4 | [1] Passeio no Parque |
+| #030 | #30 | `0AF597` | 3A 1B 2C 1D 2E 2F 1H 1J | 2 | 4 | 17 | 49 | 31.7 | 3 | [2] Na Maciota |
+| #031 | #31 | `81FC97` | 3A 1B 1C 2D 2E 2F 1G 1N | 2 | 3 | 7 | 34 | 17.2 | 4 | [2] Na Maciota |
+| #032 | #32 | `507D97` | 3A 1B 2C 2D 2E 1F 1K 1M | 2 | 6 | 4 | 48 | 18.4 | 3 | [2] Na Maciota |
+| #033 | #33 | `D850B7` | 3A 2B 1C 1E 1F 1J 1K 1M 1N | 4 | 14 | 26 | 51 | 41.3 | 3 | [1] Passeio no Parque |
+| #034 | #34 | `C9D037` | 3A 2B 1E 2F 1G 1J 1M 1N | 4 | 4 | 4 | 3 | 4.9 | 4 | [2] Na Maciota |
+| #035 | #35 | `0347F7` | 3A 3B 3C 1D 1F 1G 1H | 2 | 8 | 14 | 6 | 15.8 | 3 | [1] Passeio no Parque |
+| #036 | #36 | `0CD1F7` | 3A 3B 2C 1E 2F 1I 1J | 2 | 26 | 20 | 45 | 33.5 | 4 | [1] Passeio no Parque |
+| #037 | #37 | `C55497` | 3A 1B 1C 1D 1E 1F 1G 1I 1M 1N | 4 | 5 | 6 | 14 | 10.2 | 4 | [2] Na Maciota |
+| #038 | #38 | `227D97` | 3A 1B 2C 2D 2E 1F 1H 1L | 2 | 2 | 0 | 10 | 3.0 | 3 | [2] Na Maciota |
+| #039 | #39 | `2D0797` | 3A 1B 3C 1D 1G 1I 1J 1L | 4 | 2 | 1 | 1 | 1.3 | 3 | [2] Na Maciota |
+| #040 | #40 | `5C50B7` | 3A 2B 1C 1E 1F 1I 1J 1K 1M | 4 | 11 | 12 | 26 | 19.8 | 3 | [1] Passeio no Parque |
+| #041 | #41 | `00FFB7` | 3A 2B 3C 2D 2E 2F | 0 | 42 | 5 | 71 | 26.3 | 4 | [1] Passeio no Parque |
+| #042 | #42 | `5305B7` | 3A 2B 2C 1D 1G 1H 1K 1M | 4 | 11 | 15 | 9 | 17.7 | 3 | [1] Passeio no Parque |
+| #043 | #43 | `0555BF` | 4A 2B 2C 1D 1E 1F 1G 1I | 2 | 19 | 14 | 2 | 14.6 | 4 | [1] Passeio no Parque |
+| #044 | #44 | `AC1787` | 3A 3C 1D 1E 1I 1J 1L 1N | 4 | 2 | 0 | 8 | 2.4 | 3 | [2] Na Maciota |
+| #045 | #45 | `AC03B7` | 3A 2B 3C 1I 1J 1L 1N | 4 | 6 | 0 | 19 | 5.7 | 3 | [2] Na Maciota |
+| #046 | #46 | `42759F` | 4A 1B 2C 1D 2E 1F 1H 1M | 2 | 6 | 10 | 14 | 14.2 | 3 | [2] Na Maciota |
+| #047 | #47 | `44759F` | 4A 1B 2C 1D 2E 1F 1I 1M | 2 | 11 | 14 | 18 | 19.4 | 4 | [1] Passeio no Parque |
+| #048 | #48 | `0943FF` | 4A 3B 3C 1F 1G 1J | 2 | 8 | 4 | 6 | 5.8 | 4 | [1] Passeio no Parque |
+| #049 | #49 | `00F5FF` | 4A 3B 2C 1D 2E 2F | 0 | 38 | 0 | 26 | 7.8 | 4 | [1] Passeio no Parque |
+| #050 | #50 | `F0DC70` | 3B 2D 1E 2F 1K 1L 1M 1N | 4 | 2 | 0 | 0 | 0.0 | 3 | [2] Na Maciota |

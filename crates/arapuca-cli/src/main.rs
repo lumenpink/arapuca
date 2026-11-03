@@ -5,6 +5,10 @@ use std::process::ExitCode;
 use std::time::Instant;
 
 use arapuca_core::board::render_board;
+use arapuca_core::catalog::{
+    CatalogEntry, build_canonical_catalog, build_catalog_entry, build_original_catalog,
+    get_original_challenge, load_original_challenges,
+};
 use arapuca_core::inventory::{
     find_valid_inventories, format_inventory, hex_to_inventory, inventory_to_hex,
 };
@@ -27,10 +31,19 @@ struct Cli {
 
 #[derive(Subcommand, Debug)]
 enum Commands {
-    /// Resolve um quebra-cabeça específico a partir de sua hash hexadecimal de 6 dígitos
+    /// Resolve um quebra-cabeça específico a partir de sua hash hexadecimal, desafio original ou ID canônico
     Solve {
         /// Hash hexadecimal canônica do quebra-cabeça (ex: E847B1)
-        hex: String,
+        #[arg(required_unless_present_any = ["challenge", "id"])]
+        hex: Option<String>,
+
+        /// Número do desafio histórico original do Cilada (1 a 50)
+        #[arg(short = 'c', long)]
+        challenge: Option<usize>,
+
+        /// ID canônico no catálogo completo (1 a 508)
+        #[arg(long)]
+        id: Option<usize>,
 
         /// Renderiza graficamente a disposição das peças montadas (sem divisórias internas)
         #[arg(short, long)]
@@ -43,6 +56,10 @@ enum Commands {
         /// Exibe estatísticas analíticas de ciladas (becos sem saída com 1 ou 2 peças restantes)
         #[arg(short, long)]
         stats: bool,
+
+        /// Formato de saída: plain ou json
+        #[arg(long, default_value = "plain")]
+        format: String,
     },
 
     /// Varre o espaço combinatório do tabuleiro buscando quebra-cabeças viáveis
@@ -71,7 +88,26 @@ enum Commands {
         #[arg(long)]
         reverse: bool,
 
-        /// Formato de saída: plain ou markdown
+        /// Formato de saída: plain, markdown ou json
+        #[arg(long, default_value = "plain")]
+        format: String,
+    },
+
+    /// Lista e exporta o catálogo canônico completo (508 puzzles) ou histórico (50 originais)
+    Catalog {
+        /// Exibe exclusivamente os 50 desafios históricos originais
+        #[arg(short, long)]
+        original: bool,
+
+        /// Campo para ordenação: id, solutions, dead-ends-1, dead-ends-2, trap-index, anchor, isotropy, triominos, level, hex
+        #[arg(long, default_value = "id")]
+        sort_by: String,
+
+        /// Inverte a ordem de classificação
+        #[arg(long)]
+        reverse: bool,
+
+        /// Formato de saída: plain, markdown ou json
         #[arg(long, default_value = "plain")]
         format: String,
     },
@@ -103,10 +139,21 @@ fn main() -> ExitCode {
     match cli.command {
         Commands::Solve {
             hex,
+            challenge,
+            id,
             render,
             grid,
             stats,
-        } => handle_solve(&hex, render, grid, stats),
+            format,
+        } => handle_solve(
+            hex.as_deref(),
+            challenge,
+            id,
+            render,
+            grid,
+            stats,
+            &format,
+        ),
         Commands::Scan {
             sample,
             unique_only,
@@ -124,28 +171,97 @@ fn main() -> ExitCode {
             reverse,
             &format,
         ),
+        Commands::Catalog {
+            original,
+            sort_by,
+            reverse,
+            format,
+        } => handle_catalog(original, &sort_by, reverse, &format),
         Commands::Inspect { hex } => handle_inspect(&hex),
         Commands::Board => handle_board(),
         Commands::Pieces { sort_by, reverse } => handle_pieces(&sort_by, reverse),
     }
 }
 
-fn handle_solve(hex: &str, render: bool, grid: bool, show_stats: bool) -> ExitCode {
-    let inv = match hex_to_inventory(hex) {
-        Ok(i) => i,
-        Err(e) => {
-            eprintln!("Erro ao decodificar seed '{}': {}", hex, e);
-            return ExitCode::FAILURE;
+fn handle_solve(
+    hex_opt: Option<&str>,
+    challenge_opt: Option<usize>,
+    id_opt: Option<usize>,
+    render: bool,
+    grid: bool,
+    show_stats: bool,
+    format: &str,
+) -> ExitCode {
+    let defs = precompute_valid_masks();
+    let solver = FastSolver::new(&defs);
+    let orig_challenges = load_original_challenges(None);
+
+    let (inv, hex, challenge_label) = if let Some(cid) = challenge_opt {
+        match get_original_challenge(cid, None) {
+            Some(ch) => {
+                let i = ch.to_inventory();
+                let h = inventory_to_hex(&i);
+                (i, h, Some(format!("Desafio Original #{}", cid)))
+            }
+            None => {
+                eprintln!("Desafio original #{} não encontrado (válidos: 1 a 50).", cid);
+                return ExitCode::FAILURE;
+            }
         }
+    } else if let Some(pid) = id_opt {
+        let catalog = build_canonical_catalog(&defs, None);
+        match catalog.into_iter().find(|e| e.id == pid) {
+            Some(entry) => match hex_to_inventory(&entry.hex) {
+                Ok(i) => (i, entry.hex.clone(), Some(format!("Quebra-Cabeça Canônico #{}", pid))),
+                Err(_) => {
+                    eprintln!("Erro interno ao recuperar inventário do ID #{}.", pid);
+                    return ExitCode::FAILURE;
+                }
+            },
+            None => {
+                eprintln!("Quebra-cabeça com ID #{} não encontrado no catálogo (válidos: 1 a 508).", pid);
+                return ExitCode::FAILURE;
+            }
+        }
+    } else if let Some(hex_str) = hex_opt {
+        match hex_to_inventory(hex_str) {
+            Ok(i) => (i, hex_str.trim().to_uppercase(), None),
+            Err(e) => {
+                eprintln!("Erro ao decodificar seed '{}': {}", hex_str, e);
+                return ExitCode::FAILURE;
+            }
+        }
+    } else {
+        eprintln!("Informe a hash hexadecimal, --challenge <N> ou --id <N>.");
+        return ExitCode::FAILURE;
     };
 
-    println!("=== Arapuca — Resolução do Quebra-Cabeça [{}] ===", hex);
+    if format.eq_ignore_ascii_case("json") {
+        if let Some(entry) = build_catalog_entry(0, &inv, &solver, &defs, &orig_challenges) {
+            match serde_json::to_string_pretty(&entry) {
+                Ok(json) => {
+                    println!("{}", json);
+                    return ExitCode::SUCCESS;
+                }
+                Err(e) => {
+                    eprintln!("Erro ao gerar JSON: {}", e);
+                    return ExitCode::FAILURE;
+                }
+            }
+        } else {
+            eprintln!("Quebra-cabeça não possui solução viável.");
+            return ExitCode::FAILURE;
+        }
+    }
+
+    if let Some(label) = challenge_label {
+        println!("=== Arapuca — Resolução do Quebra-Cabeça [{}] ({}) ===", hex, label);
+    } else {
+        println!("=== Arapuca — Resolução do Quebra-Cabeça [{}] ===", hex);
+    }
     println!("Composição de Peças: {}", format_inventory(&inv));
 
     let start = Instant::now();
-    let defs = precompute_valid_masks();
-    let solver = FastSolver::new(&defs);
-
     let (stats, solution_opt) = solver.solve_and_capture(&inv);
     let elapsed = start.elapsed();
 
@@ -212,14 +328,17 @@ fn handle_scan(
         None => None,
     };
 
-    if !format.eq_ignore_ascii_case("markdown") {
+    let is_json = format.eq_ignore_ascii_case("json");
+    let is_markdown = format.eq_ignore_ascii_case("markdown");
+
+    if !is_markdown && !is_json {
         println!("=== Arapuca — Varredura Combinatória ===");
     }
     let start = Instant::now();
 
     let defs = precompute_valid_masks();
     let inventories = find_valid_inventories();
-    if !format.eq_ignore_ascii_case("markdown") {
+    if !is_markdown && !is_json {
         println!(
             "Subconjuntos de peças compatíveis com as formas do tabuleiro: {}",
             inventories.len()
@@ -227,7 +346,9 @@ fn handle_scan(
     }
 
     let solver = FastSolver::new(&defs);
+    let orig_challenges = load_original_challenges(None);
     let mut solvable: Vec<PuzzleReport> = Vec::new();
+    let mut raw_invs: Vec<arapuca_core::inventory::Inventory> = Vec::new();
 
     for inv in &inventories {
         let stats = solver.solve(inv);
@@ -268,71 +389,98 @@ fn handle_scan(
             isotropy_mean,
             difficulty,
         });
+        raw_invs.push(*inv);
     }
 
+    // Ordenação com sincronização entre solvable e raw_invs
+    let mut indices: Vec<usize> = (0..solvable.len()).collect();
     match sort_by.to_lowercase().as_str() {
         "ciladas" | "dead-ends-1" | "f1" => {
-            solvable.sort_by_key(|a| std::cmp::Reverse(a.dead_ends_1));
+            indices.sort_by_key(|&i| std::cmp::Reverse(solvable[i].dead_ends_1));
         }
         "dead-ends-2" | "f2" => {
-            solvable.sort_by_key(|a| std::cmp::Reverse(a.dead_ends_2));
+            indices.sort_by_key(|&i| std::cmp::Reverse(solvable[i].dead_ends_2));
         }
         "trap-index" | "ia" => {
-            solvable.sort_by(|a, b| {
-                b.trap_index
-                    .partial_cmp(&a.trap_index)
+            indices.sort_by(|&a, &b| {
+                solvable[b]
+                    .trap_index
+                    .partial_cmp(&solvable[a].trap_index)
                     .unwrap_or(std::cmp::Ordering::Equal)
             });
         }
         "anchor" | "anchor-min" | "amin" => {
-            solvable.sort_by_key(|a| a.anchor_min);
+            indices.sort_by_key(|&i| solvable[i].anchor_min);
         }
-        "isotropy" | "iiso" => {
-            solvable.sort_by(|a, b| {
-                b.isotropy_mean
-                    .partial_cmp(&a.isotropy_mean)
+        "isotropy" | "isotropy-mean" | "iiso" => {
+            indices.sort_by(|&a, &b| {
+                solvable[a]
+                    .isotropy_mean
+                    .partial_cmp(&solvable[b].isotropy_mean)
                     .unwrap_or(std::cmp::Ordering::Equal)
             });
         }
-        "triominos" => {
-            solvable.sort_by_key(|a| a.triominos);
+        "triominos" | "t" => {
+            indices.sort_by_key(|&i| std::cmp::Reverse(solvable[i].triominos));
         }
-        "level" => {
-            solvable.sort_by_key(|a| a.difficulty.as_u8());
+        "level" | "difficulty" => {
+            indices.sort_by_key(|&i| std::cmp::Reverse(solvable[i].difficulty.as_u8()));
         }
-        "hex" => {
-            solvable.sort_by_key(|a| a.hex.clone());
+        "hex" | "seed" => {
+            indices.sort_by(|&a, &b| solvable[a].hex.cmp(&solvable[b].hex));
         }
         _ => {
-            solvable.sort_by(|a, b| {
-                a.solutions
-                    .cmp(&b.solutions)
-                    .then(b.dead_ends_1.cmp(&a.dead_ends_1))
-            });
+            indices.sort_by_key(|&i| solvable[i].solutions);
         }
     }
 
     if reverse {
-        solvable.reverse();
+        indices.reverse();
     }
 
-    let count = sample.min(solvable.len());
+    let count = sample.min(indices.len());
+    let selected_indices = &indices[..count];
 
-    if format.eq_ignore_ascii_case("markdown") {
-        println!("### Arapuca — Varredura Combinatória");
+    if is_json {
+        let mut entries: Vec<CatalogEntry> = Vec::new();
+        for (pos, &idx) in selected_indices.iter().enumerate() {
+            let inv = &raw_invs[idx];
+            if let Some(mut entry) = build_catalog_entry(pos + 1, inv, &solver, &defs, &orig_challenges) {
+                entry.id = pos + 1;
+                entry.name = format!("#{:03}", entry.id);
+                entries.push(entry);
+            }
+        }
+        match serde_json::to_string_pretty(&entries) {
+            Ok(json) => println!("{}", json),
+            Err(e) => {
+                eprintln!("Erro ao serializar JSON: {}", e);
+                return ExitCode::FAILURE;
+            }
+        }
+        return ExitCode::SUCCESS;
+    }
+
+    let elapsed = start.elapsed();
+
+    if is_markdown {
+        println!("# Catálogo de Quebra-Cabeças Cilada (Arapuca)\n");
         println!(
-            "Total de quebra-cabeças viáveis encontrados: {} (amostra de {})\n",
+            "**Total de Quebra-Cabeças Encontrados:** {} | **Amostra Exibida:** {}\n",
             solvable.len(),
             count
         );
         println!(
-            "| Hash | Peças | Triominós | Sol. | Ciladas ($F_1$) | Ciladas ($F_2$) | Índice Arapuca ($I_A$) | Âncora ($A_{{\\min}}$) | Isotropia ($I_{{iso}}$) | Nível |"
+            "| Hash | Peças | Triominós | Soluções | Ciladas F1 | Ciladas F2 | Índice IA | Âncora | Nível |"
         );
-        println!("|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---|");
+        println!(
+            "|:---|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---|"
+        );
 
-        for p in &solvable[..count] {
+        for &idx in selected_indices {
+            let p = &solvable[idx];
             println!(
-                "| `{}` | {} | {} | {} | {} | {} | {:.1} | {} | {:.2} | [{}] {} |",
+                "| `{}` | {} | {} | {} | {} | {} | {:.1} | {} | [{}] {} |",
                 p.hex,
                 p.pieces_str,
                 p.triominos,
@@ -341,62 +489,34 @@ fn handle_scan(
                 p.dead_ends_2,
                 p.trap_index,
                 p.anchor_min,
-                p.isotropy_mean,
                 p.difficulty.as_u8(),
                 p.difficulty.name()
             );
         }
 
-        println!("\n### Glossário das Métricas Analíticas");
-        println!(
-            "- **Sol. ($N_{{sol}}$)**: Quantidade de soluções completas válidas no tabuleiro."
-        );
-        println!(
-            "- **Ciladas Críticas ($F_1$)**: Estados onde faltava apenas 1 peça (25–26 casas preenchidas) sem saída."
-        );
-        println!(
-            "- **Ciladas Profundas ($F_2$)**: Estados onde faltavam 2 peças (22–24 casas preenchidas) sem saída."
-        );
-        println!(
-            "- **Índice Arapuca ($I_A$)**: Ponderação combinatória de frustração ($I_A = F_1 + 0.3 \\cdot F_2$)."
-        );
-        println!(
-            "- **Fator Âncora ($A_{{\\min}}$)**: Menor quantidade de posições de qualquer peça no tabuleiro vazio ($A_{{\\min}} \\le 3$: super-âncora; $A_{{\\min}} \\ge 7$: isotropia total)."
-        );
-        println!(
-            "- **Isotropia Média ($I_{{iso}}$)**: Média de opções de posicionamento entre as peças do conjunto."
-        );
-        println!("\n### Régua de Dificuldade Calibrada (5 Níveis)");
-        println!(
-            "- **[1] Passeio no Parque**: $N_{{sol}} \\ge 8$ ou ($N_{{sol}} \\ge 4 \\land F_1 \\le 2 \\land T \\le 2$)"
-        );
-        println!(
-            "- **[2] Na Maciota**: ($N_{{sol}} \\in [4, 7] \\land F_1 \\le 5$) ou ($N_{{sol}} \\in [2, 3] \\land A_{{\\min}} \\le 4$)"
-        );
-        println!(
-            "- **[3] Fora da Curva**: ($N_{{sol}} \\in [2, 3] \\land A_{{\\min}} \\ge 5$) ou ($N_{{sol}} = 1 \\land F_1 < 5$)"
-        );
-        println!(
-            "- **[4] Gênio**: $N_{{sol}} = 1$, $F_1 \\in [5, 14]$, $T \\ge 2$, ou ($F_1 \\ge 3 \\land A_{{\\min}} \\ge 6$)"
-        );
-        println!(
-            "- **[5] Quase Impossível**: $N_{{sol}} = 1$, $F_1 \\ge 15$, $T \\ge 4$ e $A_{{\\min}} \\ge 4$"
-        );
+        println!("\n---\n");
+        println!("### Glossário das Métricas Analíticas e Régua de Dificuldade\n");
+        println!("* **Soluções ($N_{{sol}}$):** Quantidade exata de coberturas perfeitas possíveis.");
+        println!("* **Ciladas Críticas ($F_1$):** Becos sem saída onde o jogador trava faltando exatamente 1 peça (25 ou 26 casas preenchidas).");
+        println!("* **Ciladas Profundas ($F_2$):** Becos sem saída onde o jogador trava faltando 2 peças (22 a 24 casas preenchidas).");
+        println!("* **Índice de Arapuca ($I_A$):** Potencial de armadilha ponderado ($I_A = F_1 + 0.3 \\times F_2$).");
+        println!("* **Fator Âncora ($A_{{\\min}}$):** Mínimo de posições válidas de qualquer peça no tabuleiro vazio. Peças com menor $A_{{\\min}}$ ancoram a dedução.");
+        println!("* **Níveis:** [1] Passeio no Parque, [2] Na Maciota, [3] Fora da Curva, [4] Gênio, [5] Quase Impossível.");
     } else {
-        println!("Varredura concluída em {:?}.\n", start.elapsed());
         println!(
-            "Total de quebra-cabeças correspondentes: {}",
-            solvable.len()
+            "Quebra-cabeças viáveis encontrados : {} (em {:?})",
+            solvable.len(),
+            elapsed
         );
 
-        let pieces_width = solvable[..count]
+        let pieces_width = selected_indices
             .iter()
-            .map(|p| p.pieces_str.len())
+            .map(|&i| solvable[i].pieces_str.len())
             .max()
-            .unwrap_or(25)
-            .max(5);
+            .unwrap_or(24)
+            .max("Peças".len());
 
-        println!("\nTop {} quebra-cabeças selecionados:", count);
+        println!("\nTop {} quebra-cabeças selecionados:\n", count);
         println!(
             "{:<8} | {:<pw$} | {:<9} | {:<5} | {:<7} | {:<7} | {:<7} | {:<6} | {:<20}",
             "Hash",
@@ -424,7 +544,8 @@ fn handle_scan(
             pw = pieces_width
         );
 
-        for p in &solvable[..count] {
+        for &idx in selected_indices {
+            let p = &solvable[idx];
             println!(
                 "{:<8} | {:<pw$} | {:<9} | {:<5} | {:<7} | {:<7} | {:<7.1} | {:<6} | {:<20}",
                 p.hex,
@@ -436,6 +557,157 @@ fn handle_scan(
                 p.trap_index,
                 p.anchor_min,
                 format!("[{}] {}", p.difficulty.as_u8(), p.difficulty.name()),
+                pw = pieces_width
+            );
+        }
+    }
+
+    ExitCode::SUCCESS
+}
+
+fn handle_catalog(original: bool, sort_by: &str, reverse: bool, format: &str) -> ExitCode {
+    let defs = precompute_valid_masks();
+    let mut catalog = if original {
+        build_original_catalog(&defs, None)
+    } else {
+        build_canonical_catalog(&defs, None)
+    };
+
+    match sort_by.to_lowercase().as_str() {
+        "solutions" | "sol" => catalog.sort_by_key(|e| e.metrics.solutions),
+        "dead-ends-1" | "f1" | "ciladas" => {
+            catalog.sort_by_key(|e| std::cmp::Reverse(e.metrics.dead_ends_1))
+        }
+        "dead-ends-2" | "f2" => catalog.sort_by_key(|e| std::cmp::Reverse(e.metrics.dead_ends_2)),
+        "trap-index" | "ia" => catalog.sort_by(|a, b| {
+            b.metrics
+                .trap_index
+                .partial_cmp(&a.metrics.trap_index)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        }),
+        "anchor" | "anchor-min" | "amin" => catalog.sort_by_key(|e| e.metrics.anchor_min),
+        "isotropy" | "iiso" => catalog.sort_by(|a, b| {
+            a.metrics
+                .isotropy_mean
+                .partial_cmp(&b.metrics.isotropy_mean)
+                .unwrap_or(std::cmp::Ordering::Equal)
+        }),
+        "triominos" | "t" => catalog.sort_by_key(|e| std::cmp::Reverse(e.metrics.triominos)),
+        "level" | "difficulty" => {
+            catalog.sort_by_key(|e| std::cmp::Reverse(e.difficulty_rank))
+        }
+        "hex" | "seed" => catalog.sort_by(|a, b| a.hex.cmp(&b.hex)),
+        _ => {
+            if original {
+                catalog.sort_by_key(|e| e.original_challenge_id.unwrap_or(usize::MAX));
+            } else {
+                catalog.sort_by_key(|e| e.id);
+            }
+        }
+    }
+
+    if reverse {
+        catalog.reverse();
+    }
+
+    if format.eq_ignore_ascii_case("json") {
+        match serde_json::to_string_pretty(&catalog) {
+            Ok(json) => {
+                println!("{}", json);
+                return ExitCode::SUCCESS;
+            }
+            Err(e) => {
+                eprintln!("Erro ao serializar JSON: {}", e);
+                return ExitCode::FAILURE;
+            }
+        }
+    }
+
+    let title = if original {
+        "Catálogo dos 50 Desafios Históricos Originais do Cilada"
+    } else {
+        "Catálogo Canônico dos 508 Quebra-Cabeças Cilada"
+    };
+
+    if format.eq_ignore_ascii_case("markdown") {
+        println!("# {}\n", title);
+        println!(
+            "| ID | Orig. | Hash | Peças | Triominós | Soluções | Ciladas F1 | Ciladas F2 | Índice IA | Âncora | Nível |"
+        );
+        println!(
+            "| :---: | :---: | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |"
+        );
+
+        for e in &catalog {
+            let orig_str = e
+                .original_challenge_id
+                .map(|id| format!("#{:02}", id))
+                .unwrap_or_else(|| "-".to_string());
+            println!(
+                "| {} | {} | `{}` | {} | {} | {} | {} | {} | {:.1} | {} | [{}] {} |",
+                e.name,
+                orig_str,
+                e.hex,
+                e.pieces_summary,
+                e.metrics.triominos,
+                e.metrics.solutions,
+                e.metrics.dead_ends_1,
+                e.metrics.dead_ends_2,
+                e.metrics.trap_index,
+                e.metrics.anchor_min,
+                e.difficulty_rank,
+                e.level
+            );
+        }
+
+        println!("\n---\n");
+        println!("### Métricas Analíticas e Régua de Dificuldade\n");
+        println!("* **Soluções ($N_{{sol}}$):** Quantidade exata de coberturas perfeitas possíveis.");
+        println!("* **Ciladas Críticas ($F_1$):** Becos sem saída onde o jogador trava faltando exatamente 1 peça (25 ou 26 casas preenchidas).");
+        println!("* **Ciladas Profundas ($F_2$):** Becos sem saída onde o jogador trava faltando 2 peças (22 a 24 casas preenchidas).");
+        println!("* **Índice de Arapuca ($I_A$):** Potencial de armadilha ponderado ($I_A = F_1 + 0.3 \\times F_2$).");
+        println!("* **Fator Âncora ($A_{{\\min}}$):** Mínimo de posições válidas de qualquer peça no tabuleiro vazio.");
+        println!("* **Níveis:** [1] Passeio no Parque, [2] Na Maciota, [3] Fora da Curva, [4] Gênio, [5] Quase Impossível.");
+    } else {
+        println!("=== {} ===", title);
+        println!("Total de itens listados: {}\n", catalog.len());
+
+        let pieces_width = catalog
+            .iter()
+            .map(|e| e.pieces_summary.len())
+            .max()
+            .unwrap_or(24)
+            .max("Peças".len());
+
+        println!(
+            "{:<5} | {:<5} | {:<8} | {:<pw$} | {:<9} | {:<5} | {:<7} | {:<7} | {:<7} | {:<6} | {:<20}",
+            "ID", "Orig.", "Hash", "Peças", "Triominós", "Sol.", "Cil. F1", "Cil. F2", "Índ. IA", "Âncora", "Nível",
+            pw = pieces_width
+        );
+        println!(
+            "{:-<5}-|-{:-<5}-|-{:-<8}-|-{:-<pw$}-|-{:-<9}-|-{:-<5}-|-{:-<7}-|-{:-<7}-|-{:-<7}-|-{:-<6}-|-{:-<20}",
+            "", "", "", "", "", "", "", "", "", "", "",
+            pw = pieces_width
+        );
+
+        for e in &catalog {
+            let orig_str = e
+                .original_challenge_id
+                .map(|id| format!("#{:02}", id))
+                .unwrap_or_else(|| "-".to_string());
+            println!(
+                "{:<5} | {:<5} | {:<8} | {:<pw$} | {:<9} | {:<5} | {:<7} | {:<7} | {:<7.1} | {:<6} | {:<20}",
+                e.name,
+                orig_str,
+                e.hex,
+                e.pieces_summary,
+                e.metrics.triominos,
+                e.metrics.solutions,
+                e.metrics.dead_ends_1,
+                e.metrics.dead_ends_2,
+                e.metrics.trap_index,
+                e.metrics.anchor_min,
+                format!("[{}] {}", e.difficulty_rank, e.level),
                 pw = pieces_width
             );
         }

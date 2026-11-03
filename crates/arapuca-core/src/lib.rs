@@ -5,6 +5,7 @@
 //! de contagem de soluções e análise de ciladas (dead ends).
 
 pub mod board;
+pub mod catalog;
 pub mod game_data;
 pub mod inventory;
 pub mod piece;

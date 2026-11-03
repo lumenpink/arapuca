@@ -9,6 +9,8 @@ description = "Engine de dominio e resolucao exata do jogo Cilada (Estrela)"
 
 [dependencies]
 rayon = { workspace = true, optional = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
 
 [features]
 default = ["parallel"]
