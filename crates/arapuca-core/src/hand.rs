@@ -25,6 +25,8 @@ pub enum HandSizeError {
 }
 
 /// Valida se o número de peças $K$ está estritamente dentro da faixa permitida.
+///
+/// Retorna `true` se $K$ pertencer ao intervalo ergonômico [6, 12] (ou [7, 14] no modo vintage).
 pub const fn is_valid_hand_size(k: usize, is_vintage: bool) -> bool {
     let (min, max) = if is_vintage {
         (VIN_MIN_HAND, VIN_MAX_HAND)
