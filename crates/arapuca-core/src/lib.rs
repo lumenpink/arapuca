@@ -6,6 +6,7 @@
 
 pub mod board;
 pub mod can;
+pub mod can_day;
 pub mod catalog;
 pub mod clone_symmetry;
 pub mod face_partition;
@@ -31,8 +32,9 @@ pub use board::{
 };
 pub use can::{
     CAN_ACTIVE_CELLS, CAN_ACTIVE_MASK, CAN_CELLS, CAN_COLS, CAN_OBSTACLES, CAN_OBSTACLES_COORDS,
-    CAN_OBSTACLES_MASK, CAN_PIECES, CAN_ROWS, CanBoard, CanPieceDef, CanShape,
+    CAN_OBSTACLES_MASK, CAN_PIECES, CAN_ROWS, CanBoard, CanPieceDef, CanShape, cell_idx,
 };
+pub use can_day::{CanDayError, can_day_id_from_date, days_since_epoch, resolve_can_day};
 pub use catalog::{
     CatalogEntry, CatalogMetrics, build_canonical_catalog, build_catalog_entry,
     build_original_catalog, build_vin_catalog, get_original_challenge, load_original_challenges,

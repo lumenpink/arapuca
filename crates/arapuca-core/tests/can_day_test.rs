@@ -1,6 +1,4 @@
-use arapuca_core::can_day::{
-    CanDayError, can_day_id_from_date, days_since_epoch, resolve_can_day,
-};
+use arapuca_core::can_day::{CanDayError, can_day_id_from_date, days_since_epoch, resolve_can_day};
 
 #[test]
 fn test_days_since_epoch_calculation() {
@@ -35,6 +33,10 @@ fn test_resolve_can_day_identifier() {
 
     let id = resolve_can_day("CAN#DAY:2026-11-04", total_puzzles).expect("Data válida");
     assert_eq!(id, can_day_id_from_date(2026, 11, 4, total_puzzles));
+
+    // CAN#DAY sem sufixo resolve a data atual do sistema
+    let current_id = resolve_can_day("CAN#DAY", total_puzzles).expect("Data atual válida");
+    assert!((1..=total_puzzles).contains(&current_id));
 
     // Erros de sintaxe ou valores fora de faixa
     assert!(matches!(
