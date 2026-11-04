@@ -28,6 +28,15 @@ pub enum Symbol {
 }
 
 impl Symbol {
+    /// Alias para a Estrela (E).
+    pub const E: Self = Self::Star;
+    /// Alias para o Trevo (T).
+    pub const T: Self = Self::Clover;
+    /// Alias para o Círculo (C).
+    pub const C: Self = Self::Circle;
+    /// Alias para o Losango (L).
+    pub const L: Self = Self::Diamond;
+
     /// Converte o símbolo para o caractere alfabético canônico maiúsculo ('E', 'T', 'C', 'L').
     pub const fn to_char(self) -> char {
         match self {

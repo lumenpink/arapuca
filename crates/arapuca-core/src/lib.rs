@@ -5,6 +5,7 @@
 //! de contagem de soluções e análise de ciladas (dead ends).
 
 pub mod board;
+pub mod can;
 pub mod catalog;
 pub mod clone_symmetry;
 pub mod face_partition;
@@ -27,6 +28,10 @@ pub mod symmetry;
 pub use board::{
     BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_FULL_MASK_U64, BOARD_ROWS,
     BoardTopology, render_board,
+};
+pub use can::{
+    CAN_ACTIVE_CELLS, CAN_ACTIVE_MASK, CAN_CELLS, CAN_COLS, CAN_OBSTACLES, CAN_OBSTACLES_COORDS,
+    CAN_OBSTACLES_MASK, CAN_PIECES, CAN_ROWS, CanBoard, CanPieceDef, CanShape,
 };
 pub use catalog::{
     CatalogEntry, CatalogMetrics, build_canonical_catalog, build_catalog_entry,

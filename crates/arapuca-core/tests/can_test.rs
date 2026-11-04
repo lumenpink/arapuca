@@ -1,8 +1,7 @@
 use arapuca_core::can::{
     CAN_ACTIVE_CELLS, CAN_ACTIVE_MASK, CAN_CELLS, CAN_COLS, CAN_OBSTACLES, CAN_OBSTACLES_MASK,
-    CAN_PIECES, CAN_ROWS, CanBoard,
+    CAN_PIECES, CAN_ROWS, CanBoard, CanShape,
 };
-use arapuca_core::shape::Shape;
 use arapuca_core::symbol::Symbol;
 
 #[test]
@@ -46,36 +45,49 @@ fn test_can_board_symbol_distribution() {
         }
     }
 
-    assert_eq!(e_count, 11, "Grade CAN deve conter exatamente 11 Estrelas (E)");
-    assert_eq!(t_count, 11, "Grade CAN deve conter exatamente 11 Trevos (T)");
-    assert_eq!(c_count, 10, "Grade CAN deve conter exatamente 10 Círculos (C)");
+    assert_eq!(
+        e_count, 11,
+        "Grade CAN deve conter exatamente 11 Estrelas (E)"
+    );
+    assert_eq!(
+        t_count, 11,
+        "Grade CAN deve conter exatamente 11 Trevos (T)"
+    );
+    assert_eq!(
+        c_count, 10,
+        "Grade CAN deve conter exatamente 10 Círculos (C)"
+    );
 }
 
 #[test]
 fn test_can_20_official_pieces() {
-    assert_eq!(CAN_PIECES.len(), 20, "Modo CAN deve ter exatamente 20 peças oficiais");
+    assert_eq!(
+        CAN_PIECES.len(),
+        20,
+        "Modo CAN deve ter exatamente 20 peças oficiais"
+    );
 
     let expected_shapes = [
-        ("L01", Shape::L),
-        ("L02", Shape::L),
-        ("L03", Shape::L),
-        ("L04", Shape::L),
-        ("L05", Shape::L),
-        ("L06", Shape::L),
-        ("Z01", Shape::Z),
-        ("Z02", Shape::Z),
-        ("Z03", Shape::Z),
-        ("Z04", Shape::Z),
-        ("T01", Shape::T),
-        ("T02", Shape::T),
-        ("T03", Shape::T),
-        ("T04", Shape::T),
-        ("I01", Shape::I),
-        ("I02", Shape::I),
-        ("I03", Shape::I),
-        ("O01", Shape::O),
-        ("O02", Shape::O),
-        ("O03", Shape::O),
+        ("L01", CanShape::L),
+        ("L02", CanShape::L),
+        ("L03", CanShape::L),
+        ("L04", CanShape::L),
+        ("L05", CanShape::L),
+        ("L06", CanShape::L),
+        ("Z01", CanShape::Z),
+        ("Z02", CanShape::Z),
+        ("Z03", CanShape::Z),
+        ("Z04", CanShape::Z),
+        ("T01", CanShape::T),
+        ("T02", CanShape::T),
+        ("T03", CanShape::T),
+        ("T04", CanShape::T),
+        ("I01", CanShape::I),
+        ("I02", CanShape::I),
+        ("I03", CanShape::I),
+        ("O01", CanShape::O),
+        ("O02", CanShape::O),
+        ("O03", CanShape::O),
     ];
 
     for (i, piece) in CAN_PIECES.iter().enumerate() {
