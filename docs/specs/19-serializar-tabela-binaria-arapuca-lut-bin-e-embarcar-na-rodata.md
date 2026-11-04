@@ -32,3 +32,9 @@ Essa abordagem garante:
 - Acesso indexado em $O(1)$ sem alocação dinâmica.
 - Arquivo `data/arapuca_lut.bin` gerado e embarcado na `.rodata`.
 - Testes unitários com roundtrip de serialização e consulta em $O(1)$.
+
+### 4. Laudo de Resolução (Fase 9)
+- **Status:** Concluído com sucesso.
+- **Implementações:** Formato `ALUT` com `serialize_lut_binary`, `TopologyLut` com lookup em $O(1)$ sem alocação, e arquivo `data/arapuca_lut.bin` gerado e embarcado na `.rodata` via `include_bytes!`.
+- **Validações:** Suíte `tests/lut_test.rs` executada com 100% de sucesso validando roundtrip, truncamento, magic bytes e carregamento embutido; clippy e formatação aprovados.
+
