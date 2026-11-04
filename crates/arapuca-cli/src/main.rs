@@ -980,11 +980,11 @@ fn handle_board(namespace: &str) -> ExitCode {
 }
 
 fn handle_export(target: ExportTarget) -> ExitCode {
+    use arapuca_cad::CadParams;
+    use arapuca_cad::PieceFaceSide;
     use arapuca_cad::export_male_board_svg;
     use arapuca_cad::export_piece_lamina_dxf;
     use arapuca_cad::generate_tactile_pin_stl;
-    use arapuca_cad::CadParams;
-    use arapuca_cad::PieceFaceSide;
     use arapuca_core::can::{CAN_PIECES, CanBoard};
     use arapuca_core::symbol::Symbol;
     use std::fs;
@@ -1057,7 +1057,10 @@ fn handle_export(target: ExportTarget) -> ExitCode {
                 eprintln!("Erro ao gravar arquivo STL '{}': {}", out, e);
                 return ExitCode::FAILURE;
             }
-            println!("Pino macho {} exportado com sucesso em STL: {}", symbol, out);
+            println!(
+                "Pino macho {} exportado com sucesso em STL: {}",
+                symbol, out
+            );
         }
     }
 
