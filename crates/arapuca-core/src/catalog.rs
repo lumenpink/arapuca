@@ -6,6 +6,7 @@ use std::path::Path;
 
 use crate::game_data::load_game_json;
 use crate::inventory::{Inventory, find_valid_inventories, format_inventory, inventory_to_hex};
+use crate::metrics::calculate_evil_score;
 use crate::piece::{PIECE_IDS, PieceDef};
 use crate::solver::{
     Difficulty, FastSolver, classify, compute_anchoring_metrics, compute_trap_index,
@@ -41,6 +42,8 @@ pub struct CatalogMetrics {
     pub trap_index: f64,
     pub anchor_min: usize,
     pub isotropy_mean: f64,
+    #[serde(default)]
+    pub evil_score: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -55,6 +58,13 @@ pub struct CatalogEntry {
     pub metrics: CatalogMetrics,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub original_challenge_id: Option<usize>,
+}
+
+impl CatalogEntry {
+    /// Identificador no namespace VIN (formato VIN#{:03}).
+    pub fn vin_id(&self) -> String {
+        format!("VIN#{:03}", self.id)
+    }
 }
 
 #[derive(Deserialize)]
@@ -109,6 +119,12 @@ pub fn build_catalog_entry(
 
     let (anchor_min, isotropy_mean) = compute_anchoring_metrics(piece_defs, inv);
     let trap_index = compute_trap_index(stats.dead_ends_1, stats.dead_ends_2);
+    let evil_score = calculate_evil_score(
+        (stats.dead_ends_1 * 121 + stats.dead_ends_2 * 100) as u64,
+        stats.dead_ends_1,
+        stats.solutions,
+        anchor_min,
+    );
     let diff = classify(stats.solutions, stats.dead_ends_1, triominos, anchor_min)
         .unwrap_or(Difficulty::Level1);
 
@@ -136,6 +152,7 @@ pub fn build_catalog_entry(
             trap_index: (trap_index * 10.0).round() / 10.0,
             anchor_min,
             isotropy_mean: (isotropy_mean * 100.0).round() / 100.0,
+            evil_score: (evil_score * 100.0).round() / 100.0,
         },
         original_challenge_id,
     })
@@ -205,6 +222,44 @@ pub fn build_canonical_catalog(
     for (idx, entry) in entries.iter_mut().enumerate() {
         entry.id = idx + 1;
         entry.name = format!("#{:03}", entry.id);
+    }
+
+    entries
+}
+
+/// Constrói o catálogo oficial do namespace VIN (Modo Vintage / Clássico).
+/// - VIN#001 a VIN#050: 50 desafios originais pela ordem histórica de publicação (1..=50).
+/// - VIN#051 a VIN#508: 458 desafios remanescentes ordenados monotonicamente por S_M crescente.
+pub fn build_vin_catalog(piece_defs: &[PieceDef], custom_path: Option<&Path>) -> Vec<CatalogEntry> {
+    let orig_challenges = load_original_challenges(custom_path);
+    let inventories = find_valid_inventories();
+    let solver = FastSolver::new(piece_defs);
+
+    let mut entries = Vec::new();
+    for inv in &inventories {
+        if let Some(entry) = build_catalog_entry(0, inv, &solver, piece_defs, &orig_challenges) {
+            entries.push(entry);
+        }
+    }
+
+    entries.sort_by(
+        |a, b| match (a.original_challenge_id, b.original_challenge_id) {
+            (Some(id_a), Some(id_b)) => id_a.cmp(&id_b),
+            (Some(_), None) => std::cmp::Ordering::Less,
+            (None, Some(_)) => std::cmp::Ordering::Greater,
+            (None, None) => a
+                .metrics
+                .evil_score
+                .partial_cmp(&b.metrics.evil_score)
+                .unwrap_or(std::cmp::Ordering::Equal)
+                .then_with(|| b.metrics.solutions.cmp(&a.metrics.solutions))
+                .then_with(|| a.hex.cmp(&b.hex)),
+        },
+    );
+
+    for (idx, entry) in entries.iter_mut().enumerate() {
+        entry.id = idx + 1;
+        entry.name = format!("VIN#{:03}", entry.id);
     }
 
     entries

@@ -28,6 +28,10 @@ pub use board::{
     BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_FULL_MASK_U64, BOARD_ROWS,
     BoardTopology, render_board,
 };
+pub use catalog::{
+    CatalogEntry, CatalogMetrics, build_canonical_catalog, build_catalog_entry,
+    build_original_catalog, build_vin_catalog, get_original_challenge, load_original_challenges,
+};
 pub use clone_symmetry::CloneSymmetryBreaker;
 pub use face_partition::{
     FaceAssignment, PieceFaceMasks, compute_piece_face_masks, find_valid_face_assignments,

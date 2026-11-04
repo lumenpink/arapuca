@@ -13,8 +13,8 @@ Existem exatamente 508 subconjuntos viáveis matematicamente solúveis.
 
 Na especificação do Arapuca 2.0:
 - Os identificadores adotam o formato canônico de 3 bytes `VIN#{:03}` (`VIN#001` a `VIN#508`).
-- `VIN#001` a `VIN#050` contêm os 50 desafios originais na ordem exata de publicação original, reclassificados pela régua analítica $S_M$.
-- `VIN#051` a `VIN#508` contêm as 458 combinações restantes, ordenadas de forma estritamente monotônica crescente pelo Escore de Maldade ($S_M$).
+- As primeiras posições contêm os desafios originais do folheto histórico dos anos 1980 na ordem de publicação (49 inventários únicos, dado que #21 e #25 compartilham o mesmo subconjunto de peças no manual original da Estrela), reclassificados pela régua analítica de dificuldade.
+- As posições remanescentes (`VIN#050` a `VIN#508`) contêm as combinações solúveis restantes, ordenadas de forma estritamente monotônica crescente pelo Escore de Maldade ($S_M$).
 
 ## 2. Requisitos Técnicos
 
