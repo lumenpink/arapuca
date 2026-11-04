@@ -44,7 +44,12 @@ pub fn export_pin_stl_wasm(symbol_char: char) -> Result<String, String> {
         'T' => Symbol::T,
         'C' => Symbol::C,
         'L' => Symbol::L,
-        _ => return Err(format!("Símbolo inválido: '{}' (esperado: E, T, C, L)", symbol_char)),
+        _ => {
+            return Err(format!(
+                "Símbolo inválido: '{}' (esperado: E, T, C, L)",
+                symbol_char
+            ));
+        }
     };
 
     let params = CadParams::default();
