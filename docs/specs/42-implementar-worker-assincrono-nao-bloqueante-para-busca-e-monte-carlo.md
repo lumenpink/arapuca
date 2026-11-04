@@ -1,7 +1,7 @@
 # Spec: Implementar Worker Assíncrono Não-Bloqueante para Busca e Monte Carlo
 
 - **Ticket:** #42
-- **Status:** Em Especificação
+- **Status:** Concluído
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
