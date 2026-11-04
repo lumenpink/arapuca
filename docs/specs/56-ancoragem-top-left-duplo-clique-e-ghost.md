@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #56
 
 **Título:** feat(site): ancoragem top-left, duplo clique e ghost  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #56  
 **Contexto:** Refinamento ergonômico da interação com o tabuleiro e peças físicas no site `site/index.html`:
 1. Fim de qualquer seleção indesejada ao clicar em casas vazias do tabuleiro.
