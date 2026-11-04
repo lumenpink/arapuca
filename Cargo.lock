@@ -54,7 +54,7 @@ dependencies = [
 
 [[package]]
 name = "arapuca-cli"
-version = "1.1.0-dev.75+20261104.6c1cc2c"
+version = "1.1.0-dev.80+20261104.ceb66ce"
 dependencies = [
  "arapuca-core",
  "clap",
@@ -64,7 +64,7 @@ dependencies = [
 
 [[package]]
 name = "arapuca-core"
-version = "1.1.0-dev.75+20261104.6c1cc2c"
+version = "1.1.0-dev.80+20261104.ceb66ce"
 dependencies = [
  "rayon",
  "serde",
@@ -73,7 +73,7 @@ dependencies = [
 
 [[package]]
 name = "arapuca-gen-lut"
-version = "1.1.0-dev.75+20261104.6c1cc2c"
+version = "1.1.0-dev.80+20261104.ceb66ce"
 dependencies = [
  "arapuca-core",
  "clap",

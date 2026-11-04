@@ -52,6 +52,8 @@ pub use shape::Shape;
 pub use solver::{
     BoardSolution, Difficulty, FastSolver, PlacedPiece, PuzzleReport, SolveStats, classify,
 };
-pub use stack_solver::{MAX_HAND_PIECES, MAX_MASKS_PER_PIECE, StackExactCoverSolver, StackPieceMasks};
+pub use stack_solver::{
+    MAX_HAND_PIECES, MAX_MASKS_PER_PIECE, StackExactCoverSolver, StackPieceMasks,
+};
 pub use symbol::{Symbol, SymbolCounts};
 pub use symmetry::{SymmetryFilters, is_achiral, is_chiral, is_isotropic, is_straight};
