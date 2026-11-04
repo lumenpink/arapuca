@@ -1,7 +1,7 @@
 # Spec: Criar Crate arapuca-wasm Compilável para wasm32-unknown-unknown
 
 - **Ticket:** #40
-- **Status:** Em Especificação
+- **Status:** Concluído
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
