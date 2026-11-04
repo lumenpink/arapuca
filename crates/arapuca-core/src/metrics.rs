@@ -2,6 +2,8 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::solver::Difficulty;
+
 /// Métricas coletadas durante a busca exaustiva de soluções.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SearchMetrics {
@@ -65,4 +67,46 @@ pub fn calculate_evil_score(
     let anchor_factor = ((anchor_min as f64) + 1.0).ln();
 
     (numerator / denominator) * anchor_factor
+}
+
+/// Classifica o desafio em um dos 5 níveis comerciais com base em sua posição de rank relativo.
+/// - P00..P25: Nível 1 (Passeio no Parque)
+/// - P25..P60: Nível 2 (Na Maciota)
+/// - P60..P85: Nível 3 (Fora da Curva)
+/// - P85..P99: Nível 4 (Gênio)
+/// - P99..P100: Nível 5 (Quase Impossível — Top 1%)
+pub fn classify_by_percentile(rank: usize, total: usize) -> Difficulty {
+    if total == 0 {
+        return Difficulty::Level1;
+    }
+    let p = (rank as f64) / (total as f64);
+    if p < 0.25 {
+        Difficulty::Level1
+    } else if p < 0.60 {
+        Difficulty::Level2
+    } else if p < 0.85 {
+        Difficulty::Level3
+    } else if p < 0.99 {
+        Difficulty::Level4
+    } else {
+        Difficulty::Level5
+    }
+}
+
+/// Atribui os níveis comerciais aos escores de maldade fornecidos preservando a ordem original.
+pub fn assign_percentile_difficulties(evil_scores: &[f64]) -> Vec<Difficulty> {
+    let n = evil_scores.len();
+    if n == 0 {
+        return Vec::new();
+    }
+
+    let mut indexed: Vec<(usize, f64)> = evil_scores.iter().copied().enumerate().collect();
+    indexed.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(core::cmp::Ordering::Equal));
+
+    let mut result = vec![Difficulty::Level1; n];
+    for (rank, &(orig_idx, _)) in indexed.iter().enumerate() {
+        result[orig_idx] = classify_by_percentile(rank, n);
+    }
+
+    result
 }
