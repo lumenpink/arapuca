@@ -74,3 +74,24 @@ fn test_site_touch_auto_snap_and_unified_pieces() {
     assert!(content.contains("freePlacement") || content.contains("allowTentativePlacement"));
     assert!(content.contains("touch-ghost"));
 }
+
+#[test]
+fn test_site_top_left_anchoring_and_dblclick_removal() {
+    let manifest_dir = env!("CARGO_MANIFEST_DIR");
+    let workspace_root = Path::new(manifest_dir)
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("Raiz do workspace não encontrada");
+
+    let html_path = workspace_root.join("site/index.html");
+    let content = fs::read_to_string(&html_path).expect("Falha ao ler site/index.html");
+
+    // Verifica remoção com duplo clique / duplo toque
+    assert!(content.contains("dblclick") || content.contains("doubleTap"));
+    // Verifica cálculo de proximidade tolerante para área de drop
+    assert!(content.contains("findNearestBoardCell") || content.contains("nearestCellSnap"));
+    // Verifica toque longo para destravar fantasma
+    assert!(content.contains("longPressTimer") || content.contains("pressTimeout"));
+    // Verifica ancoragem determinística no bloco superior-esquerdo
+    assert!(content.contains("anchorTopLeft") || content.contains("placePieceTopLeft"));
+}
