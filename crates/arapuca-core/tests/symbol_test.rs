@@ -24,7 +24,12 @@ fn test_symbol_variants_and_chars() {
 
 #[test]
 fn test_symbol_d4_symmetry() {
-    for sym in [Symbol::Star, Symbol::Clover, Symbol::Circle, Symbol::Diamond] {
+    for sym in [
+        Symbol::Star,
+        Symbol::Clover,
+        Symbol::Circle,
+        Symbol::Diamond,
+    ] {
         assert!(sym.has_d4_symmetry());
         assert!(!sym.to_glyph().is_control());
     }
