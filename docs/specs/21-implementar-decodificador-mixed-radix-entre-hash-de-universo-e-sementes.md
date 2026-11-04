@@ -30,3 +30,9 @@ Essa decomposição utiliza um sistema numérico misto (*mixed-radix* positional
 - Decomposição e recomposição mixed-radix determinísticas e sem perdas.
 - Integração harmoniosa com o tamanho de domínio $\Omega$ da rede Feistel.
 - Testes unitários com roundtrip de parâmetros e integridade de limites.
+
+### 4. Laudo de Resolução (Fase 9)
+- **Status:** Concluído com sucesso.
+- **Implementações:** `UniverseParams`, `MixedRadixCodec` e `UniverseCodec` implementados para mapeamento bijetivo entre hash, rede Feistel e parâmetros posicionais mistos.
+- **Validações:** Suíte `tests/mixed_radix_test.rs` executada com 100% de sucesso cobrindo roundtrip de parâmetros e reversibilidade com Feistel; clippy e formatação aprovados.
+
