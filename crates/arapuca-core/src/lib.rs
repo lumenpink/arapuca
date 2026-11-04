@@ -23,8 +23,8 @@ pub use inventory::{
     inventory_to_hex,
 };
 pub use piece::{
-    PIECE_CAPS, PIECE_IDS, PIECE_SIZES, PieceDef, ShapeCount, piece_shape_counts,
-    precompute_valid_masks,
+    ChiralityMode, PIECE_CAPS, PIECE_IDS, PIECE_SIZES, PieceDef, PieceFace, PieceOrientation,
+    PolyominoPiece, ShapeCount, piece_shape_counts, precompute_valid_masks,
 };
 pub use shape::Shape;
 pub use solver::{
