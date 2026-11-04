@@ -1100,7 +1100,10 @@ fn handle_day(date_opt: Option<&str>, render: bool, format: &str) -> ExitCode {
     let puzzle_id = match resolve_can_day(&target_input, total_can_puzzles) {
         Ok(id) => id,
         Err(e) => {
-            eprintln!("Erro ao resolver desafio diário '{}': {:?}", target_input, e);
+            eprintln!(
+                "Erro ao resolver desafio diário '{}': {:?}",
+                target_input, e
+            );
             return ExitCode::FAILURE;
         }
     };
