@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #57
 
 **Título:** feat(site): ghost 1:1 translucido e ancoragem leftmost  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #57  
 **Contexto:** Refinamento visual e cinemático do modo fantasma (*ghost*) e regra estrita de ancoragem geométrica para o clique:
 1. Fantasma com células em escala 1:1 idênticas ao tabuleiro (58px com símbolos de 32px) e efeito translúcido (transparência elegante e realce de contorno).
