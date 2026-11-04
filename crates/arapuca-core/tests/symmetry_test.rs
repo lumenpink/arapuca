@@ -1,6 +1,4 @@
-use arapuca_core::symmetry::{
-    SymmetryFilters, is_achiral, is_chiral, is_isotropic, is_straight,
-};
+use arapuca_core::symmetry::{SymmetryFilters, is_achiral, is_chiral, is_isotropic, is_straight};
 
 #[test]
 fn test_shape_symmetry_classifications() {

@@ -59,7 +59,10 @@ pub fn normalize_coords(coords: &[(i8, i8)]) -> Vec<(i8, i8)> {
     }
     let min_r = coords.iter().map(|(r, _)| *r).min().unwrap();
     let min_c = coords.iter().map(|(_, c)| *c).min().unwrap();
-    let mut normalized: Vec<(i8, i8)> = coords.iter().map(|&(r, c)| (r - min_r, c - min_c)).collect();
+    let mut normalized: Vec<(i8, i8)> = coords
+        .iter()
+        .map(|&(r, c)| (r - min_r, c - min_c))
+        .collect();
     normalized.sort_unstable();
     normalized
 }
