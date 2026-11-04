@@ -173,6 +173,7 @@ pub struct MonteCarloSampleResult {
 }
 
 /// Processa as métricas de busca da amostragem determinística gerando o sumário estatístico.
+/// Amostra representativa para classificação rápida (< 20ms) de universos procedurais.
 pub fn evaluate_monte_carlo_sample(
     results: &[SearchMetrics],
     evil_scores: &[f64],
