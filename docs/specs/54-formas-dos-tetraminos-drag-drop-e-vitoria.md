@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #54
 
 **Título:** feat(site): formas dos tetraminos, drag-drop e vitoria  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #54  
 **Contexto:** Refinamento da interface web `site/index.html` para proporcionar experiência tátil e lúdica completa na resolução do Arapuca:
 1. Formatos geométricos fiéis para cada tetraminó (`I`, `O`, `L`, `Z`, `T`) conforme coordenadas canônicas em vez de caixas uniformes quadradas.
