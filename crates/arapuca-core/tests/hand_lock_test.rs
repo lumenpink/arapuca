@@ -24,13 +24,25 @@ fn test_modern_hand_size_validation() {
 
     // Menor que 6
     assert!(!is_valid_hand_size(5, false));
-    assert_eq!(validate_hand_size(5, false), Err(HandSizeError::TooSmall(5)));
-    assert_eq!(validate_hand_size(0, false), Err(HandSizeError::TooSmall(0)));
+    assert_eq!(
+        validate_hand_size(5, false),
+        Err(HandSizeError::TooSmall(5))
+    );
+    assert_eq!(
+        validate_hand_size(0, false),
+        Err(HandSizeError::TooSmall(0))
+    );
 
     // Maior que 12
     assert!(!is_valid_hand_size(13, false));
-    assert_eq!(validate_hand_size(13, false), Err(HandSizeError::TooLarge(13)));
-    assert_eq!(validate_hand_size(20, false), Err(HandSizeError::TooLarge(20)));
+    assert_eq!(
+        validate_hand_size(13, false),
+        Err(HandSizeError::TooLarge(13))
+    );
+    assert_eq!(
+        validate_hand_size(20, false),
+        Err(HandSizeError::TooLarge(20))
+    );
 }
 
 #[test]
@@ -45,5 +57,8 @@ fn test_vintage_hand_size_validation() {
     assert_eq!(validate_hand_size(6, true), Err(HandSizeError::TooSmall(6)));
 
     assert!(!is_valid_hand_size(15, true));
-    assert_eq!(validate_hand_size(15, true), Err(HandSizeError::TooLarge(15)));
+    assert_eq!(
+        validate_hand_size(15, true),
+        Err(HandSizeError::TooLarge(15))
+    );
 }

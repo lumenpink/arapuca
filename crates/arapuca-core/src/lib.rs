@@ -13,6 +13,7 @@ pub mod face_partition;
 pub mod feistel;
 pub mod game_data;
 pub mod gen_id;
+pub mod hand;
 pub mod inventory;
 pub mod lut;
 pub mod metrics;
@@ -47,6 +48,10 @@ pub use face_partition::{
 pub use feistel::FeistelPermutation;
 pub use game_data::{EMBEDDED_CILADA_JSON, load_game_json, resolve_game_data_path};
 pub use gen_id::{GenIdentifier, GenParseError, generate_gen_id, parse_gen_id};
+pub use hand::{
+    HandSizeError, MAX_COGNITIVE_HAND, MIN_COGNITIVE_HAND, VIN_MAX_HAND, VIN_MIN_HAND,
+    is_valid_hand_size, validate_hand_size,
+};
 pub use inventory::{
     Inventory, SeedError, find_valid_inventories, format_inventory, hex_to_inventory,
     inventory_to_hex,
