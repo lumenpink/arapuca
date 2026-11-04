@@ -22,3 +22,27 @@ fn test_site_html_contains_svg_symbols_and_pieces_tray() {
     assert!(content.contains("como-jogar.html"));
     assert!(content.contains("ciencia.html"));
 }
+
+#[test]
+fn test_site_tetromino_shapes_drag_drop_and_victory() {
+    let manifest_dir = env!("CARGO_MANIFEST_DIR");
+    let workspace_root = Path::new(manifest_dir)
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("Raiz do workspace não encontrada");
+
+    let html_path = workspace_root.join("site/index.html");
+    let content = fs::read_to_string(&html_path).expect("Falha ao ler site/index.html");
+
+    // Verifica anatomia geométrica dos tetraminós canônicos (I, O, L, Z, T)
+    assert!(content.contains("TETROMINO_SHAPES"));
+    // Verifica suporte a arrastar e soltar (drag and drop)
+    assert!(content.contains("draggable=\"true\"") || content.contains("pieceCard.draggable = true"));
+    assert!(content.contains("dragover") || content.contains("handleDragOver"));
+    assert!(content.contains("drop") || content.contains("handleDrop"));
+    // Verifica layout da mesa de jogo lado a lado
+    assert!(content.contains("game-table-layout") || content.contains("game-workspace"));
+    // Verifica celebração de vitória e confetes
+    assert!(content.contains("celebrateVictory") || content.contains("triggerVictoryCelebration"));
+    assert!(content.contains("confetti"));
+}
