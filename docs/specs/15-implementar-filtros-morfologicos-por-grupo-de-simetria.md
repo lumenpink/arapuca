@@ -32,3 +32,9 @@ Na especificação do Arapuca 2.0 (Seção 4.1), para controlar a complexidade t
 - Classificação correta de poliminós retos ($1 \times s$ para $s \ge 3$), isotrópicos ($D_4$) e quirais/aquirais.
 - Filtragem fiel de tetraminós (`I4`, `O4`, `T4`, `L4`, `Z4`) conforme a tabela da Seção 4.1.
 - Testes unitários com todos os tetraminós livres.
+
+### 4. Laudo de Resolução (Fase 9)
+- **Status:** Concluído com sucesso.
+- **Implementações:** Módulo `symmetry` com classificadores `is_straight`, `is_isotropic`, `is_chiral` e struct `SymmetryFilters` implementados.
+- **Validações:** Suíte `tests/symmetry_test.rs` executada com 100% de sucesso cobrindo I2, I4, O4, T4, L4, Z4; conformidade em linters e testes legados.
+
