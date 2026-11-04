@@ -28,3 +28,9 @@ Na especificação do Arapuca 2.0 (Seção 3.3), as máscaras de obstáculos do 
 - `bipartite_delta()` calcula corretamente a disparidade de xadrez do grid jogável.
 - `satisfies_bipartite_parity()` valida a restrição de paridade e número de peças T4.
 - Testes cobrindo tabuleiros conexos, desconexos e verificação de paridade de xadrez.
+
+### 4. Laudo de Resolução (Fase 9)
+- **Status:** Concluído com sucesso.
+- **Implementações:** `is_simply_connected`, `connected_components`, `bipartite_delta` e `satisfies_bipartite_parity` implementados em `BoardTopology`.
+- **Validações:** Suíte `tests/connectivity_parity_test.rs` executada com 100% de sucesso cobrindo anéis, cortes, ilhas e invariantes de paridade com peças T4; linters e testes legados aprovados.
+
