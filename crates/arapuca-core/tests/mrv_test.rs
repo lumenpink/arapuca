@@ -1,4 +1,4 @@
-use arapuca_core::mrv::{select_mrv_cell, MrvChoice};
+use arapuca_core::mrv::{MrvChoice, select_mrv_cell};
 
 #[test]
 fn test_mrv_all_covered() {
