@@ -10,8 +10,7 @@ fn test_site_html_contains_wasm_loader_and_board_grid() {
         .expect("Raiz do workspace não encontrada");
 
     let html_path = workspace_root.join("site/index.html");
-    let content = fs::read_to_string(&html_path)
-        .expect("Falha ao ler site/index.html");
+    let content = fs::read_to_string(&html_path).expect("Falha ao ler site/index.html");
 
     // Verifica integração com o módulo Wasm
     assert!(content.contains("./pkg/arapuca_wasm.js"));
