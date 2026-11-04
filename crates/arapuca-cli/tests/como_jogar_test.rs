@@ -10,8 +10,7 @@ fn test_como_jogar_page_structure() {
         .expect("Raiz do workspace não encontrada");
 
     let page_path = workspace_root.join("site/como-jogar.html");
-    let content = fs::read_to_string(&page_path)
-        .expect("Falha ao ler site/como-jogar.html");
+    let content = fs::read_to_string(&page_path).expect("Falha ao ler site/como-jogar.html");
 
     assert!(content.contains("Como Jogar Arapuca"));
     assert!(content.contains("Regra de Ouro"));
