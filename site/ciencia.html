@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Ciência da Arapuca — Fundamentos Matemáticos e Algorítmicos</title>
+  <style>
+    :root {
+      --bg: #111115;
+      --card-bg: #191920;
+      --card-inner: #131318;
+      --border: #2e2e3a;
+      --text: #eaeaf2;
+      --text-muted: #9c9cb0;
+      --accent: #d33a2c;
+      --accent-math: #4dabf7;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Fira Code", monospace, ui-monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      padding: 36px 20px;
+      line-height: 1.75;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .paper-container {
+      width: 100%;
+      max-width: 880px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 44px 40px;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.7);
+    }
+    header {
+      margin-bottom: 32px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 24px;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: #ff9182;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link:hover { text-decoration: underline; }
+    h1 {
+      font-size: 2.3rem;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+    .meta-line {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .abstract-box {
+      background: var(--card-inner);
+      border-left: 4px solid var(--accent-math);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+    .abstract-title {
+      font-weight: bold;
+      color: var(--accent-math);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.8rem;
+    }
+    h2 {
+      font-size: 1.45rem;
+      color: #ffffff;
+      margin: 36px 0 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 6px;
+    }
+    h3 {
+      font-size: 1.15rem;
+      color: #ff9182;
+      margin: 22px 0 10px;
+    }
+    p, li {
+      color: var(--text);
+      font-size: 1.02rem;
+      margin-bottom: 16px;
+    }
+    ul, ol {
+      margin-left: 24px;
+      margin-bottom: 18px;
+    }
+    .math-block {
+      background: #121217;
+      border: 1px solid var(--border);
+      padding: 14px 20px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--accent-math);
+      margin: 18px 0;
+      overflow-x: auto;
+    }
+    footer {
+      margin-top: 48px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #777788;
+    }
+    footer a { color: #9999aa; text-decoration: none; }
+    footer a:hover { color: #ff9182; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <article class="paper-container">
+    <header>
+      <a href="index.html" class="back-link">← Voltar para o Tabuleiro do Jogo</a>
+      <h1>A Ciência da Arapuca</h1>
+      <div class="meta-line">
+        Especificação de Engenharia & Fundamentos Algorítmicos • Arapuca 2.0 • Autoria: Lumen Pink
+      </div>
+      <div class="abstract-box">
+        <div class="abstract-title">Resumo Formal</div>
+        Este artigo descreve a arquitetura matemática, morfologia geométrica diedral e os algoritmos de busca exata e caracterização do motor Arapuca 2.0. O problema do ladrilhamento mecânico sob correspondência dupla-face e restrição topológica de obstáculos é formulado como uma variante de Cobertura Exata (Exact Cover) resolvida deterministicamente em zero estado dinâmico de servidor.
+      </div>
+    </header>
+
+    <section>
+      <h2>1. Formulação do Problema (Exact Cover)</h2>
+      <p>
+        O núcleo do Arapuca modela o ladrilhamento de poliminós com correspondência de símbolos sobre um grafo de adjacência planar como um problema clássico de <strong>Cobertura Exata (Exact Cover)</strong> de Karp.
+      </p>
+      <p>
+        Dado um tabuleiro canônico de $R \times C = 40$ células com $B = 8$ obstáculos fixos assimétricos, temos exatamente $N = 32$ células ativas a serem cobertas por um subconjunto de $K = 8$ tetraminós retirados de um acervo de 20 peças:
+      </p>
+      <div class="math-block">
+        M \in \{0, 1\}^{m \times n}, \quad \text{onde } m \text{ é o espaço de posicionamentos válidos e } n = 32 + 8 = 40.
+      </div>
+      <p>
+        Cada linha de $M$ representa uma colocação espacial válida de uma peça em uma dada rotação, reflexão (face A ou face B) e translação, satisfazendo simultaneamente:
+      </p>
+      <ol>
+        <li><strong>Restrição Espacial</strong>: As 4 células do tetraminó devem residir estritamente no conjunto de células ativas (não-obstáculos).</li>
+        <li><strong>Correspondência Homomorfa de Símbolos</strong>: $\forall i \in \{1, 2, 3, 4\}, \quad \text{Símbolo}(\text{Peça}_i) = \text{Símbolo}(\text{Tabuleiro}_i)$.</li>
+        <li><strong>Unicidade da Peça</strong>: Nenhuma peça física pode ser alocada mais de uma vez.</li>
+      </ol>
+
+      <h2>2. Morfologia dos Símbolos e Grupos Diedrais D4 e D2</h2>
+      <p>
+        Para assegurar acoplamento mecânico cego e eliminar ambiguidades de rotação, os símbolos de contato satisfazem o grupo de simetria puntual ortogonal $D_4$ (invariância estrita sob rotações ortogonais de $90^\circ$ e reflexões axiais):
+      </p>
+      <ul>
+        <li><strong>Estrela (E)</strong>: Asteroide côncavo com 4 cúspides orientadas estritamente nas diagonais ($45^\circ, 135^\circ, 225^\circ, 315^\circ$).</li>
+        <li><strong>Trevo (T)</strong>: 4 lóbulos semicirculares convexos orientados nos eixos cardeais ($0^\circ, 90^\circ, 180^\circ, 270^\circ$).</li>
+        <li><strong>Círculo (C)</strong>: Geometria de curvatura constante $\kappa = 1/R$, isotrópica em rotação contínua $SO(2)$.</li>
+        <li><strong>Losango (L)</strong>: Quadrado reto rotacionado de quatro vértices simétricos.</li>
+      </ul>
+      <p>
+        Além disso, a topologia obedece à propriedade topológica de simples conectividade ($\beta_0 = 1, \beta_1 = 0$), garantindo ausência de ilhas desconexas em manufatura por corte a laser e usinagem CNC.
+      </p>
+
+      <h2>3. Podas Heurísticas e Algoritmo MRV</h2>
+      <p>
+        O resolvedor exato do Arapuca (`FastSolver` / `StackSolver`) opera em conformidade estrita com `no_std` em complexidade espacial $O(1)$, implementando um conjunto de filtros de poda antes e durante o backtracking:
+      </p>
+      <ul>
+        <li>
+          <strong>MRV (Minimum Remaining Values)</strong>: A cada passo da árvore de busca, o algoritmo seleciona a célula ainda vazia que possui o menor número de peças candidatas capazes de cobri-la, aplicando o princípio <em>Fail-First</em>.
+        </li>
+        <li>
+          <strong>Poda Modular de Componentes (Flood Fill)</strong>: Toda componente conexa residual de células vazias $C_k$ deve satisfazer a invariante de cardinalidade:
+          <div class="math-block">|C_k| \pmod 4 = 0</div>
+          Se qualquer bolsão de células isoladas possuir tamanho não-divisível por 4, o ramo da árvore é podado imediatamente.
+        </li>
+        <li>
+          <strong>Quebra Lexicográfica de Clones</strong>: Quando o inventário contém peças morfologicamente equivalentes, impõe-se ordem lexicográfica de índice para prevenir explosão combinatória redundante.
+        </li>
+      </ul>
+
+      <h2>4. Permutador Feistel e Rainbow Table Estática</h2>
+      <p>
+        Para garantir reconstrução instantânea em $O(1)$ de qualquer desafio sem armazenar bancos de dados dinâmicos, o Arapuca utiliza uma <strong>Rede Feistel de Domínio Finito</strong> combinada com decodificação <em>mixed-radix</em>:
+      </p>
+      <div class="math-block">
+        \text{FeistelPermute}(x): \quad (L_{i+1}, R_{i+1}) = (R_i, L_i \oplus F(R_i, K_i)) \pmod{\binom{20}{8}}
+      </div>
+      <p>
+        A permutação mapeia bijetivamente um identificador compacto (como `CAN#042`) para um subconjunto viável garantido, assegurando distribuição uniforme e zero colisões sobre os 125.970 subconjuntos possíveis.
+      </p>
+
+      <h2>5. O Escore de Maldade Analítico (S_M)</h2>
+      <p>
+        A dificuldade de cada desafio não é estimada subjetivamente, mas calculada pela régua analítica do <strong>Escore de Maldade ($S_M$)</strong>:
+      </p>
+      <div class="math-block">
+        S_M = \alpha \cdot F_1 + \beta \cdot F_2 + \gamma \cdot \frac{1}{A_{\min}} + \delta \cdot \sum_{d=1}^{D} w(d) \cdot N_d
+      </div>
+      <p>
+        Onde:
+      </p>
+      <ul>
+        <li>$F_1$: Frequência de becos sem saída (*dead ends*) a 1 peça do final (a clássica "cilada fatal").</li>
+        <li>$F_2$: Frequência de becos sem saída a 2 peças do final.</li>
+        <li>$A_{\min}$: Fator âncora mínimo entre todas as peças da mão ($A_{\min} = \min_{p} |\text{ValidPlacements}(p)|$).</li>
+        <li>$w(d)$: Ponderação exponencial dos nós de profundidade na árvore de backtracking.</li>
+      </ul>
+    </section>
+
+    <footer>
+      <p>Arapuca 2.0 • por <a href="https://lumen.pink" target="_blank" rel="noopener">Lumen Pink</a> • Brasil 🇧🇷 • <a href="https://gambi.2lp.in/lumen/arapuca" target="_blank" rel="noopener">Repositório Forgejo</a></p>
+    </footer>
+  </article>
+
+</body>
+</html>
