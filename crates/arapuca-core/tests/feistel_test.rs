@@ -11,11 +11,25 @@ fn test_feistel_bijection_small_domain_exhaustion() {
 
     for x in 0..omega {
         let y = feistel.permute(x);
-        assert!(y < omega, "y ({}) must be strictly within domain [0, {})", y, omega);
-        assert!(seen.insert(y), "collision detected at y = {} for x = {}", y, x);
+        assert!(
+            y < omega,
+            "y ({}) must be strictly within domain [0, {})",
+            y,
+            omega
+        );
+        assert!(
+            seen.insert(y),
+            "collision detected at y = {} for x = {}",
+            y,
+            x
+        );
 
         let recovered = feistel.invert(y);
-        assert_eq!(recovered, x, "inversion failed: got {}, expected {}", recovered, x);
+        assert_eq!(
+            recovered, x,
+            "inversion failed: got {}, expected {}",
+            recovered, x
+        );
     }
 
     assert_eq!(seen.len(), omega as usize);
