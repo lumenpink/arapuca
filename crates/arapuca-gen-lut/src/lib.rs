@@ -1,5 +1,7 @@
 //! Biblioteca de geração e mineração combinatória para o Arapuca 2.0.
 
+pub mod dihedral;
+
 /// Gera todas as combinações de `k` bits ativos em um universo de `n` bits em ordem lexicográfica.
 pub fn comb_bits(n: u32, k: u32) -> Vec<u64> {
     if k == 0 {
