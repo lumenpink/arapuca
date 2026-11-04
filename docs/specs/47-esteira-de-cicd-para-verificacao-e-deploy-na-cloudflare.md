@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #47
 
 **Título:** feat(ci): esteira de CI/CD para verificação e deploy na Cloudflare  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #47  
 **Contexto:** Automação contínua no Forgejo Actions (`.forgejo/workflows/ci.yml`) contemplando compilação do núcleo Rust, verificação estrita de conformidade GOST, build do pacote WebAssembly (`arapuca-wasm`) e deploy dos assets estáticos na Cloudflare via Wrangler.
 
