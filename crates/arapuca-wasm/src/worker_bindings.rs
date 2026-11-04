@@ -16,6 +16,7 @@ pub struct WasmMonteCarloReport {
     pub genome_class: String,
 }
 
+/// Estrutura serializada para retorno de resolução universal de identificador.
 #[derive(Serialize, Deserialize)]
 pub struct WasmResolvedIdentifier {
     pub raw: String,
