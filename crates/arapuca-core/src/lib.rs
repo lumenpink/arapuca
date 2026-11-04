@@ -13,6 +13,7 @@ pub mod inventory;
 pub mod lut;
 pub mod mining;
 pub mod mixed_radix;
+pub mod mrv;
 pub mod piece;
 pub mod pruning;
 pub mod shape;
@@ -36,6 +37,7 @@ pub use inventory::{
 pub use lut::{EMBEDDED_LUT_BYTES, LutError, TopologyLut, serialize_lut_binary};
 pub use mining::{PiecePermissiveness, compute_face_valid_masks, evaluate_piece_candidate};
 pub use mixed_radix::{MixedRadixCodec, UniverseCodec, UniverseParams};
+pub use mrv::{MrvChoice, select_mrv_cell};
 pub use piece::{
     ChiralityMode, PIECE_CAPS, PIECE_IDS, PIECE_SIZES, PieceDef, PieceFace, PieceOrientation,
     PolyominoPiece, ShapeCount, piece_shape_counts, precompute_valid_masks,
