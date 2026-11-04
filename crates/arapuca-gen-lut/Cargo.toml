@@ -1,0 +1,14 @@
+[package]
+name = "arapuca-gen-lut"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Gerador offline e minerador da Rainbow Table de topologias do Arapuca 2.0"
+
+[dependencies]
+arapuca-core = { path = "../arapuca-core" }
+clap = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
