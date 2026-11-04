@@ -6,6 +6,7 @@
 
 pub mod board;
 pub mod catalog;
+pub mod clone_symmetry;
 pub mod face_partition;
 pub mod feistel;
 pub mod game_data;
@@ -25,6 +26,7 @@ pub use board::{
     BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_FULL_MASK_U64, BOARD_ROWS,
     BoardTopology, render_board,
 };
+pub use clone_symmetry::CloneSymmetryBreaker;
 pub use face_partition::{
     FaceAssignment, PieceFaceMasks, compute_piece_face_masks, find_valid_face_assignments,
 };

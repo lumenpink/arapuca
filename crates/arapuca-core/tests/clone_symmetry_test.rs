@@ -36,7 +36,7 @@ fn test_clone_lexicographic_ordering() {
 
     // Inversão: Se peça 1 foi colocada primeiro em 0b1100 (tz = 2),
     // peça 0 só pode ser colocada em posição com tz < 2 (ex.: 0b0011 com tz = 0)
-    let mut placed_rev = [None, Some(0b1100)];
+    let placed_rev = [None, Some(0b1100)];
     assert!(breaker.is_valid_placement(0, 0b0011, &placed_rev));
     assert!(!breaker.is_valid_placement(0, 0b1100_0000, &placed_rev)); // tz = 6 > 2 -> Inválido
 }
