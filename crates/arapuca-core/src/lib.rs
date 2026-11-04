@@ -41,7 +41,7 @@ pub use piece::{
     PolyominoPiece, ShapeCount, piece_shape_counts, precompute_valid_masks,
 };
 pub use pruning::{
-    is_residual_valid, not_col0_mask, not_col_last_mask, prune_placement_by_modular_flood_fill,
+    is_residual_valid, not_col_last_mask, not_col0_mask, prune_placement_by_modular_flood_fill,
 };
 pub use shape::Shape;
 pub use solver::{

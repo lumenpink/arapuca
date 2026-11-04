@@ -50,7 +50,6 @@ fn test_prune_placement_helper() {
     // Célula 0 isolada por colocação em bit 1 e bit 4
     let piece = (1u64 << 1) | (1u64 << 4) | (1u64 << 5) | (1u64 << 2);
     // O resíduo terá o bit 0 isolado (tamanho 1 < min 4)
-    let should_prune =
-        prune_placement_by_modular_flood_fill(placed, piece, playable, 4, 4, 4, 4);
+    let should_prune = prune_placement_by_modular_flood_fill(placed, piece, playable, 4, 4, 4, 4);
     assert!(should_prune);
 }
