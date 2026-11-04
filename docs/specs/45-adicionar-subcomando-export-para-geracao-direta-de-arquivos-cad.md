@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #45
 
 **Título:** feat(cli): adicionar subcomando export para geração direta de arquivos CAD  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #45  
 **Contexto:** Subcomando CLI `arapuca export` para gerar arquivos de manufatura digital (SVG para laser, DXF para fresa CNC/CAD e STL 3D para impressão FDM).
 
