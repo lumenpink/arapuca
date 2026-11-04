@@ -12,6 +12,7 @@ pub mod clone_symmetry;
 pub mod face_partition;
 pub mod feistel;
 pub mod game_data;
+pub mod gen_id;
 pub mod inventory;
 pub mod lut;
 pub mod metrics;
@@ -45,6 +46,7 @@ pub use face_partition::{
 };
 pub use feistel::FeistelPermutation;
 pub use game_data::{EMBEDDED_CILADA_JSON, load_game_json, resolve_game_data_path};
+pub use gen_id::{GenIdentifier, GenParseError, generate_gen_id, parse_gen_id};
 pub use inventory::{
     Inventory, SeedError, find_valid_inventories, format_inventory, hex_to_inventory,
     inventory_to_hex,

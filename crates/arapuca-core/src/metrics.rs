@@ -126,6 +126,34 @@ pub enum GenomeClass {
 }
 
 impl GenomeClass {
+    pub const A: Self = Self::ClassA;
+    pub const B: Self = Self::ClassB;
+    pub const C: Self = Self::ClassC;
+    pub const S: Self = Self::ClassS;
+
+    /// Retorna o caractere maiúsculo identificador da classe ('A', 'B', 'C', 'S').
+    pub const fn as_char(self) -> char {
+        match self {
+            Self::ClassA => 'A',
+            Self::ClassB => 'B',
+            Self::ClassC => 'C',
+            Self::ClassS => 'S',
+        }
+    }
+
+    /// Converte um caractere ('A', 'B', 'C', 'S') na classe correspondente.
+    pub fn from_char(c: char) -> Option<Self> {
+        match c.to_ascii_uppercase() {
+            'A' => Some(Self::ClassA),
+            'B' => Some(Self::ClassB),
+            'C' => Some(Self::ClassC),
+            'S' => Some(Self::ClassS),
+            _ => None,
+        }
+    }
+}
+
+impl GenomeClass {
     /// Retorna o caractere identificador da classe ('A', 'B', 'C', 'S').
     pub const fn code(self) -> char {
         match self {
