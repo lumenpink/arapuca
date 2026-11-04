@@ -1,6 +1,8 @@
 //! Parâmetros dimensionais e tolerâncias canônicas de manufatura digital.
 
 /// Parâmetros dimensionais de manufatura CAD (Laser 2D e Impressão 3D FDM).
+///
+/// Define a geometria canônica de 20 mm por célula e compensações de corte passante.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CadParams {
     /// Passo da grade ($P_{\text{cell}}$) em milímetros (padrão 20.0 mm).
