@@ -1,7 +1,7 @@
 # Spec: Aplicar Trava de Tamanho da Mão Cognitiva entre 6 e 12 Peças
 
 - **Ticket:** #35
-- **Status:** Em Especificação
+- **Status:** Concluído
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
