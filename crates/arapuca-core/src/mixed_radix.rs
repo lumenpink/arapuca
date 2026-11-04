@@ -38,10 +38,7 @@ impl MixedRadixCodec {
 
     /// Retorna o espaço combinatório total Omega = produto das bases mistas.
     pub const fn omega(&self) -> u64 {
-        (self.b_topo as u64)
-            * (self.b_sym as u64)
-            * (self.b_piece as u64)
-            * (self.b_filter as u64)
+        (self.b_topo as u64) * (self.b_sym as u64) * (self.b_piece as u64) * (self.b_filter as u64)
     }
 
     /// Codifica os parâmetros em um inteiro escalar Y no intervalo [0, Omega - 1].
@@ -51,7 +48,8 @@ impl MixedRadixCodec {
         let piece = (params.piece_seed % self.b_piece) as u64;
         let filter = (params.filter_flags % self.b_filter) as u64;
 
-        topo + (self.b_topo as u64) * (sym + (self.b_sym as u64) * (piece + (self.b_piece as u64) * filter))
+        topo + (self.b_topo as u64)
+            * (sym + (self.b_sym as u64) * (piece + (self.b_piece as u64) * filter))
     }
 
     /// Decompõe um inteiro escalar Y no intervalo [0, Omega - 1] nos parâmetros de universo.

@@ -29,8 +29,8 @@ pub use inventory::{
     inventory_to_hex,
 };
 pub use lut::{EMBEDDED_LUT_BYTES, LutError, TopologyLut, serialize_lut_binary};
-pub use mixed_radix::{MixedRadixCodec, UniverseCodec, UniverseParams};
 pub use mining::{PiecePermissiveness, compute_face_valid_masks, evaluate_piece_candidate};
+pub use mixed_radix::{MixedRadixCodec, UniverseCodec, UniverseParams};
 pub use piece::{
     ChiralityMode, PIECE_CAPS, PIECE_IDS, PIECE_SIZES, PieceDef, PieceFace, PieceOrientation,
     PolyominoPiece, ShapeCount, piece_shape_counts, precompute_valid_masks,
