@@ -94,6 +94,7 @@ pub fn classify_by_percentile(rank: usize, total: usize) -> Difficulty {
 }
 
 /// Atribui os níveis comerciais aos escores de maldade fornecidos preservando a ordem original.
+/// Retorna um vetor de variantes `Difficulty` de tamanho idêntico ao array de entrada.
 pub fn assign_percentile_difficulties(evil_scores: &[f64]) -> Vec<Difficulty> {
     let n = evil_scores.len();
     if n == 0 {
