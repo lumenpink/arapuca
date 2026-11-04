@@ -1,7 +1,7 @@
 # Spec: Exportar Bindings Ser e Deser para Universos, Desafios e Soluções
 
 - **Ticket:** #41
-- **Status:** Em Especificação
+- **Status:** Concluído
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
