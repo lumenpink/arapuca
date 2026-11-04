@@ -1,7 +1,7 @@
 # Spec: Implementar Heurística MRV para Seleção de Células no Backtracking
 
 - **Ticket:** #24
-- **Status:** Em Especificação
+- **Status:** Concluído e Validado (Fase 9)
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
