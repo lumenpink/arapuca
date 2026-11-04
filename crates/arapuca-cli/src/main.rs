@@ -141,6 +141,21 @@ enum Commands {
         #[command(subcommand)]
         target: ExportTarget,
     },
+
+    /// Consulta, inspeciona e resolve o Desafio Diário Global CAN#DAY
+    Day {
+        /// Data específica no formato YYYY-MM-DD (default: data atual)
+        #[arg(short, long)]
+        date: Option<String>,
+
+        /// Renderiza graficamente o tabuleiro do desafio diário
+        #[arg(short, long)]
+        render: bool,
+
+        /// Formato de saída: plain ou json
+        #[arg(long, default_value = "plain")]
+        format: String,
+    },
 }
 
 #[derive(Subcommand, Debug)]
@@ -219,6 +234,11 @@ fn main() -> ExitCode {
         Commands::Board { namespace } => handle_board(&namespace),
         Commands::Pieces { sort_by, reverse } => handle_pieces(&sort_by, reverse),
         Commands::Export { target } => handle_export(target),
+        Commands::Day {
+            date,
+            render,
+            format,
+        } => handle_day(date.as_deref(), render, &format),
     }
 }
 
@@ -1061,6 +1081,50 @@ fn handle_export(target: ExportTarget) -> ExitCode {
                 "Pino macho {} exportado com sucesso em STL: {}",
                 symbol, out
             );
+        }
+    }
+
+    ExitCode::SUCCESS
+}
+
+fn handle_day(date_opt: Option<&str>, render: bool, format: &str) -> ExitCode {
+    use arapuca_core::can_day::resolve_can_day;
+    use serde_json::json;
+
+    let target_input = match date_opt {
+        Some(d) => format!("CAN#DAY:{}", d),
+        None => "CAN#DAY".to_string(),
+    };
+
+    let total_can_puzzles = 4096;
+    let puzzle_id = match resolve_can_day(&target_input, total_can_puzzles) {
+        Ok(id) => id,
+        Err(e) => {
+            eprintln!("Erro ao resolver desafio diário '{}': {:?}", target_input, e);
+            return ExitCode::FAILURE;
+        }
+    };
+
+    let identifier = format!("CAN#{:03}", puzzle_id);
+
+    if format == "json" {
+        let out = json!({
+            "identifier": "CAN#DAY",
+            "date": date_opt,
+            "canonical_target": identifier,
+            "puzzle_id": puzzle_id,
+        });
+        println!("{}", serde_json::to_string_pretty(&out).unwrap_or_default());
+    } else {
+        println!("=== Desafio Diário Global Arapuca 2.0 (CAN#DAY) ===");
+        if let Some(d) = date_opt {
+            println!("Data: {}", d);
+        } else {
+            println!("Data: Hoje (UTC)");
+        }
+        println!("Desafio Canônico Associado: {}", identifier);
+        if render {
+            println!("\n{}", arapuca_cli::render::render_canonical_board());
         }
     }
 
