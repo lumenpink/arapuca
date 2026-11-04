@@ -10,8 +10,8 @@ fn test_ci_workflow_has_test_and_deploy_jobs() {
         .expect("Raiz do workspace não encontrada");
 
     let workflow_path = workspace_root.join(".forgejo/workflows/ci.yml");
-    let content = fs::read_to_string(&workflow_path)
-        .expect("Falha ao ler .forgejo/workflows/ci.yml");
+    let content =
+        fs::read_to_string(&workflow_path).expect("Falha ao ler .forgejo/workflows/ci.yml");
 
     assert!(content.contains("jobs:"));
     assert!(content.contains("test:"));
