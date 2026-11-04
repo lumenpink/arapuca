@@ -17,6 +17,7 @@ path = "src/main.rs"
 
 [dependencies]
 arapuca-core = { path = "../arapuca-core" }
+arapuca-cad = { path = "../arapuca-cad" }
 clap = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -135,6 +135,48 @@ enum Commands {
         #[arg(long)]
         reverse: bool,
     },
+
+    /// Exporta artefatos de manufatura digital (SVG, DXF, STL)
+    Export {
+        #[command(subcommand)]
+        target: ExportTarget,
+    },
+}
+
+#[derive(Subcommand, Debug)]
+enum ExportTarget {
+    /// Exporta o tabuleiro canônico
+    Board {
+        /// Formato do arquivo: svg, dxf
+        #[arg(short, long, default_value = "svg")]
+        format: String,
+
+        /// Caminho do arquivo de saída
+        #[arg(short, long)]
+        out: String,
+    },
+    /// Exporta uma peça específica do modo CAN
+    Piece {
+        /// Identificador da peça (ex: L01, Z02, T01, I01, O01)
+        id: String,
+
+        /// Formato do arquivo: svg, dxf, stl
+        #[arg(short, long, default_value = "stl")]
+        format: String,
+
+        /// Caminho do arquivo de saída
+        #[arg(short, long)]
+        out: String,
+    },
+    /// Exporta pino macho tátil 3D
+    Pin {
+        /// Símbolo do pino: E, T, C, L
+        symbol: char,
+
+        /// Caminho do arquivo de saída
+        #[arg(short, long)]
+        out: String,
+    },
 }
 
 fn main() -> ExitCode {
@@ -176,6 +218,7 @@ fn main() -> ExitCode {
         Commands::Inspect { hex } => handle_inspect(&hex),
         Commands::Board { namespace } => handle_board(&namespace),
         Commands::Pieces { sort_by, reverse } => handle_pieces(&sort_by, reverse),
+        Commands::Export { target } => handle_export(target),
     }
 }
 
@@ -933,5 +976,90 @@ fn handle_board(namespace: &str) -> ExitCode {
             println!("{}", arapuca_cli::render::render_canonical_board());
         }
     }
+    ExitCode::SUCCESS
+}
+
+fn handle_export(target: ExportTarget) -> ExitCode {
+    use arapuca_cad::export_male_board_svg;
+    use arapuca_cad::export_piece_lamina_dxf;
+    use arapuca_cad::generate_tactile_pin_stl;
+    use arapuca_cad::CadParams;
+    use arapuca_cad::PieceFaceSide;
+    use arapuca_core::can::{CAN_PIECES, CanBoard};
+    use arapuca_core::symbol::Symbol;
+    use std::fs;
+
+    let params = CadParams::default();
+
+    match target {
+        ExportTarget::Board { format, out } => {
+            let board = CanBoard::official();
+            match format.to_ascii_lowercase().as_str() {
+                "svg" => {
+                    let svg = export_male_board_svg(&board, &params);
+                    if let Err(e) = fs::write(&out, svg) {
+                        eprintln!("Erro ao gravar arquivo SVG '{}': {}", out, e);
+                        return ExitCode::FAILURE;
+                    }
+                    println!("Tabuleiro exportado com sucesso em SVG: {}", out);
+                }
+                other => {
+                    eprintln!(
+                        "Formato não suportado para tabuleiro: '{}' (esperado: svg)",
+                        other
+                    );
+                    return ExitCode::FAILURE;
+                }
+            }
+        }
+        ExportTarget::Piece { id, format, out } => {
+            let piece_def = match CAN_PIECES.iter().find(|p| p.id.eq_ignore_ascii_case(&id)) {
+                Some(p) => *p,
+                None => {
+                    eprintln!("Peça '{}' não encontrada no acervo CAN.", id);
+                    return ExitCode::FAILURE;
+                }
+            };
+
+            match format.to_ascii_lowercase().as_str() {
+                "dxf" => {
+                    let dxf = export_piece_lamina_dxf(&piece_def, PieceFaceSide::FaceA, &params);
+                    if let Err(e) = fs::write(&out, dxf) {
+                        eprintln!("Erro ao gravar arquivo DXF '{}': {}", out, e);
+                        return ExitCode::FAILURE;
+                    }
+                    println!("Peça {} exportada com sucesso em DXF: {}", id, out);
+                }
+                other => {
+                    eprintln!(
+                        "Formato não suportado para peça: '{}' (esperado: dxf)",
+                        other
+                    );
+                    return ExitCode::FAILURE;
+                }
+            }
+        }
+        ExportTarget::Pin { symbol, out } => {
+            let sym = match symbol.to_ascii_uppercase() {
+                'E' => Symbol::E,
+                'T' => Symbol::T,
+                'C' => Symbol::C,
+                'L' => Symbol::L,
+                other => {
+                    eprintln!("Símbolo inválido '{}' (esperado: E, T, C, L)", other);
+                    return ExitCode::FAILURE;
+                }
+            };
+
+            let mesh = generate_tactile_pin_stl(sym, &params);
+            let stl = mesh.to_ascii_stl();
+            if let Err(e) = fs::write(&out, stl) {
+                eprintln!("Erro ao gravar arquivo STL '{}': {}", out, e);
+                return ExitCode::FAILURE;
+            }
+            println!("Pino macho {} exportado com sucesso em STL: {}", symbol, out);
+        }
+    }
+
     ExitCode::SUCCESS
 }
