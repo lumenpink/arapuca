@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Arapuca — Jogo de Encaixe e Estratégia de Poliminós</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,13 +20,23 @@
       --accent-hover: #ff8573;
       --accent-glow: rgba(255, 107, 87, 0.25);
       --cell-obstacle: #131318;
+      --piece-body: #222330;
+      --piece-border: #44465d;
+      --piece-placed-body: #272836;
+      --piece-placed-border: #565873;
+      --piece-tentative-border: #e67e22;
       --success: #2ecc71;
       --error: #e74c3c;
       --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-touch-callout: none;
+    }
     body {
       background: var(--bg);
       color: var(--text);
@@ -35,13 +45,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 30px 16px 60px;
+      padding: 24px 16px 50px;
       overflow-x: hidden;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     header {
       text-align: center;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       max-width: 900px;
     }
     h1 {
@@ -56,19 +68,19 @@
     .subtitle {
       font-size: 1.05rem;
       color: var(--text-muted);
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .docs-nav {
       display: flex;
       justify-content: center;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
-      margin-top: 10px;
+      margin-top: 6px;
     }
     .docs-nav a {
       color: #9cb3d8;
       text-decoration: none;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 500;
       padding: 6px 14px;
       background: #191c26;
@@ -89,18 +101,18 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
     }
 
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 24px;
+      gap: 10px;
+      margin-bottom: 20px;
       align-items: center;
       background: var(--card-inner);
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
@@ -109,7 +121,7 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 15px;
+      padding: 9px 14px;
       font-size: 0.92rem;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -145,8 +157,8 @@
       flex-direction: row;
       align-items: flex-start;
       justify-content: center;
-      gap: 28px;
-      margin: 10px 0 24px;
+      gap: 24px;
+      margin: 10px 0 20px;
     }
     @media (max-width: 1060px) {
       .game-workspace, .game-table-layout {
@@ -164,7 +176,7 @@
 
     .board-frame {
       background: #171720;
-      padding: 16px;
+      padding: 14px;
       border-radius: 14px;
       border: 3px solid #2d2d3c;
       box-shadow: inset 0 3px 12px rgba(0,0,0,0.8), 0 10px 30px rgba(0,0,0,0.5);
@@ -172,6 +184,7 @@
     .board-grid {
       display: grid;
       gap: 6px;
+      touch-action: manipulation;
     }
     .cell {
       width: 58px;
@@ -183,7 +196,7 @@
       border-radius: 8px;
       user-select: none;
       position: relative;
-      transition: all 0.15s ease;
+      transition: background 0.12s ease, border-color 0.12s ease;
     }
     .cell-active {
       background: linear-gradient(145deg, #242430, #1b1b23);
@@ -200,10 +213,17 @@
       box-shadow: inset 0 4px 10px rgba(0,0,0,0.9);
       cursor: not-allowed;
     }
+
+    /* Peça assentada no tabuleiro (cor unificada física) */
     .cell-placed {
+      background: var(--piece-placed-body) !important;
+      border: 2px solid var(--piece-placed-border) !important;
       box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-      border-width: 2px !important;
-      border-style: solid !important;
+      cursor: pointer;
+    }
+    .cell-placed.tentative {
+      border-color: var(--piece-tentative-border) !important;
+      box-shadow: 0 0 10px rgba(230, 126, 34, 0.4);
     }
     .cell-placed-badge {
       position: absolute;
@@ -212,8 +232,8 @@
       font-size: 0.62rem;
       font-family: var(--font-mono);
       font-weight: 700;
-      color: #fff;
-      background: rgba(0,0,0,0.6);
+      color: #9cb3d8;
+      background: rgba(0,0,0,0.65);
       padding: 1px 4px;
       border-radius: 3px;
       pointer-events: none;
@@ -233,10 +253,10 @@
 
     .board-stats {
       display: flex;
-      gap: 20px;
-      margin-top: 12px;
+      gap: 16px;
+      margin-top: 10px;
       font-family: var(--font-mono);
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       color: #a3a3be;
     }
     .stat-pill {
@@ -256,7 +276,7 @@
       background: var(--card-inner);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 20px;
+      padding: 14px 18px;
       max-height: 590px;
       display: flex;
       flex-direction: column;
@@ -265,7 +285,7 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       border-bottom: 1px solid #252535;
       padding-bottom: 8px;
     }
@@ -281,7 +301,7 @@
     #pieces-tray {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       overflow-y: auto;
       padding-right: 4px;
       align-content: flex-start;
@@ -295,19 +315,20 @@
       border-radius: 4px;
     }
 
-    /* Cards e Formas Reais dos Tetraminós */
+    /* Cards das Peças (Acabamento Físico Unificado) */
     .piece-card {
-      background: #20202c;
-      border: 2px solid #36364a;
+      background: var(--piece-body);
+      border: 2px solid var(--piece-border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 8px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       cursor: grab;
-      transition: all 0.15s ease;
-      user-select: none;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      touch-action: none;
+      position: relative;
     }
     .piece-card:hover {
       border-color: #6184d8;
@@ -316,16 +337,16 @@
     }
     .piece-card.selected {
       border-color: #ff7b6b;
-      box-shadow: 0 0 14px rgba(255, 123, 107, 0.45);
+      box-shadow: 0 0 14px rgba(255, 123, 107, 0.5);
       background: #2a222f;
     }
     .piece-card.placed {
-      opacity: 0.45;
-      filter: grayscale(0.6);
+      opacity: 0.4;
+      filter: grayscale(0.7);
       cursor: pointer;
     }
     .piece-card.placed:hover {
-      opacity: 0.8;
+      opacity: 0.85;
       filter: none;
       border-color: #e74c3c;
     }
@@ -346,7 +367,7 @@
     }
     .piece-face-tag {
       color: #9cb3d8;
-      background: #151822;
+      background: #141722;
       padding: 1px 6px;
       border-radius: 4px;
       border: 1px solid #2d3348;
@@ -354,12 +375,12 @@
 
     /* Malha Poligonal Real do Tetraminó */
     .piece-shape-wrapper {
-      padding: 4px;
+      padding: 3px;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 80px;
-      min-height: 80px;
+      min-width: 78px;
+      min-height: 78px;
     }
     .tetromino-grid {
       display: grid;
@@ -372,24 +393,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid rgba(255,255,255,0.15);
+      background: var(--piece-body);
+      border: 1px solid var(--piece-border);
       box-shadow: 0 2px 4px rgba(0,0,0,0.4);
     }
     .piece-mini-cell svg {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
     }
 
     /* Controles de rotação e face */
     .piece-controls {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       margin-top: 2px;
       width: 100%;
     }
     .piece-btn-mini {
       flex: 1;
-      padding: 3px 6px;
+      padding: 3px 5px;
       font-size: 0.72rem;
       background: #2b2b3a;
       border: 1px solid #3c3c50;
@@ -400,7 +422,7 @@
       border-color: #6184d8;
     }
 
-    /* Símbolos SVG */
+    /* Símbolos SVG Coloridos */
     .sym-svg {
       width: 32px;
       height: 32px;
@@ -413,6 +435,17 @@
     .sym-diamond { fill: #e67e22; }
     .sym-obstacle { fill: #2b2b36; }
 
+    /* Ghost Touch Flutuante no Tablet/Celular */
+    #touch-ghost {
+      position: fixed;
+      pointer-events: none;
+      z-index: 10000;
+      opacity: 0.88;
+      transform: translate(-50%, -50%);
+      display: none;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.6));
+    }
+
     .status-panel {
       font-family: var(--font-mono);
       font-size: 0.88rem;
@@ -420,7 +453,7 @@
       border: 1px solid var(--border);
       padding: 12px 16px;
       border-radius: 8px;
-      margin-top: 18px;
+      margin-top: 16px;
       white-space: pre-wrap;
       line-height: 1.5;
       color: #c9c9dc;
@@ -429,10 +462,10 @@
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 18px;
+      margin-top: 16px;
     }
 
-    /* Modal e Banner de Vitória (Festinha com Confetes) */
+    /* Modal de Vitória */
     #confetti-canvas {
       position: fixed;
       top: 0;
@@ -517,6 +550,7 @@
 <body>
 
   <canvas id="confetti-canvas"></canvas>
+  <div id="touch-ghost"></div>
 
   <header>
     <h1>ARAPUCA</h1>
@@ -560,17 +594,17 @@
           <div id="board" class="board-grid"></div>
         </div>
         <div class="board-stats">
-          <span class="stat-pill" id="stat-pieces">0 / 8 peças encaixadas</span>
+          <span class="stat-pill" id="stat-pieces">0 / 8 peças assentadas</span>
           <span class="stat-pill" id="stat-cells">0 / 32 casas cobertas</span>
         </div>
       </div>
 
       <!-- Coluna da Bandeja de Peças -->
       <div class="tray-column">
-        <div class="tray-section">
+        <div class="tray-section" id="tray-container">
           <div class="tray-header">
             <div class="tray-title">Bandeja de Peças</div>
-            <div class="tray-hint">Arraste para o tabuleiro ou clique para posicionar</div>
+            <div class="tray-hint">Toque na peça e toque no tabuleiro para auto-ajuste</div>
           </div>
           <div id="pieces-tray"></div>
         </div>
@@ -618,14 +652,25 @@
 
     const boardEl = document.getElementById("board");
     const trayEl = document.getElementById("pieces-tray");
+    const trayContainerEl = document.getElementById("tray-container");
     const statusEl = document.getElementById("status");
     const statPiecesEl = document.getElementById("stat-pieces");
     const statCellsEl = document.getElementById("stat-cells");
     const victoryModal = document.getElementById("victory-modal");
+    const touchGhostEl = document.getElementById("touch-ghost");
+
+    // Desativação estrita do menu de contexto nativo nas peças e área de jogo
+    window.addEventListener("contextmenu", (e) => {
+      if (e.target.closest(".piece-card, .board-grid, .cell, #pieces-tray, .game-workspace")) {
+        e.preventDefault();
+      }
+    });
 
     let selectedPieceId = null;
-    let draggedPiece = null;
+    let activePointerPiece = null;
     let currentChallenge = "CAN#001";
+    const allowTentativePlacement = true;
+    const freePlacement = true;
 
     // Definição das formas geométricas autênticas dos Tetraminós Canônicos (L, Z, T, I, O)
     const TETROMINO_SHAPES = {
@@ -636,15 +681,16 @@
       O: [[0, 0], [0, 1], [1, 0], [1, 1]]
     };
 
+    // Paleta de acabamento físico unificado (cor homogênea, símbolos coloridos)
     const SHAPE_PALETTE = {
-      L: { bg: "#bf5a1d", border: "#e67e22", text: "#fff" },
-      Z: { bg: "#ad3123", border: "#e74c3c", text: "#fff" },
-      T: { bg: "#7d3699", border: "#9b59b6", text: "#fff" },
-      I: { bg: "#2372a8", border: "#3498db", text: "#fff" },
-      O: { bg: "#b5910b", border: "#f1c40f", text: "#fff" }
+      L: { bg: "#232432", border: "#42445b", text: "#fff" },
+      Z: { bg: "#232432", border: "#42445b", text: "#fff" },
+      T: { bg: "#232432", border: "#42445b", text: "#fff" },
+      I: { bg: "#232432", border: "#42445b", text: "#fff" },
+      O: { bg: "#232432", border: "#42445b", text: "#fff" }
     };
 
-    // Símbolos táteis vetoriais
+    // Símbolos táteis vetoriais coloridos
     const SVG_SYMBOLS = {
       E: `<svg class="sym-svg sym-star" viewBox="0 0 100 100">
             <path d="M50 8 Q50 50 8 50 Q50 50 50 92 Q50 50 92 50 Q50 50 50 8 Z"/>
@@ -693,7 +739,7 @@
       { id: "O01", shape: "O", faceA: ['E', 'E', 'T', 'C'], faceB: ['T', 'C', 'C', 'E'], activeFace: 'A', rotation: 0, placed: false }
     ];
 
-    // Estado das peças colocadas no tabuleiro: { [pieceId]: { originR, originC, cells: [{r, c, sym}] } }
+    // Estado das peças assentadas na mesa: { [pieceId]: { originR, originC, cells: [{r, c, sym, match}], tentative } }
     let boardPlacements = {};
 
     function isObstacle(r, c) {
@@ -704,13 +750,11 @@
     function getTransformedCoords(shape, face, rotation) {
       let coords = TETROMINO_SHAPES[shape].map(([r, c]) => [r, c]);
 
-      // Espelhamento na Face B (inversão horizontal)
       if (face === 'B') {
         const maxC = Math.max(...coords.map(([_, c]) => c));
         coords = coords.map(([r, c]) => [r, maxC - c]);
       }
 
-      // Rotações horárias
       if (rotation === 90) {
         coords = coords.map(([r, c]) => [c, -r]);
       } else if (rotation === 180) {
@@ -719,7 +763,6 @@
         coords = coords.map(([r, c]) => [-c, r]);
       }
 
-      // Normalização para origem (0, 0)
       const minR = Math.min(...coords.map(([r, _]) => r));
       const minC = Math.min(...coords.map(([_, c]) => c));
       coords = coords.map(([r, c]) => [r - minR, c - minC]);
@@ -730,56 +773,110 @@
       return { coords, rows, cols };
     }
 
-    // Valida se a peça pode ser encaixada em uma posição âncora (r, c)
-    function validatePlacement(piece, anchorR, anchorC) {
-      const { coords } = getTransformedCoords(piece.shape, piece.activeFace, piece.rotation);
-      const symbols = piece.activeFace === 'A' ? piece.faceA : piece.faceB;
+    // Avalia o encaixe da peça em uma posição específica
+    function evaluatePlacement(piece, anchorR, anchorC, face, rotation) {
+      const { coords } = getTransformedCoords(piece.shape, face, rotation);
+      const symbols = face === 'A' ? piece.faceA : piece.faceB;
       const targetCells = [];
+      let matchedCount = 0;
 
       for (let i = 0; i < coords.length; i++) {
         const tr = anchorR + coords[i][0];
         const tc = anchorC + coords[i][1];
 
-        // 1. Fora dos limites do tabuleiro
         if (tr < 0 || tr >= CAN_ROWS || tc < 0 || tc >= CAN_COLS) {
           return { valid: false, reason: "Fora dos limites do tabuleiro", targetCells: [] };
         }
 
-        // 2. Colisão com obstáculo fixo
         if (isObstacle(tr, tc)) {
           return { valid: false, reason: "Colide com obstáculo fixo", targetCells: [] };
         }
 
-        // 3. Colisão com outra peça já encaixada
         for (const [otherId, placement] of Object.entries(boardPlacements)) {
           if (otherId !== piece.id && placement.cells.some(cell => cell.r === tr && cell.c === tc)) {
             return { valid: false, reason: "Sobreposição com outra peça", targetCells: [] };
           }
         }
 
-        targetCells.push({ r: tr, c: tc, sym: symbols[i] });
+        const boardSym = CAN_BOARD[tr][tc];
+        const match = boardSym === symbols[i];
+        if (match) matchedCount++;
+
+        targetCells.push({ r: tr, c: tc, sym: symbols[i], match });
       }
 
-      return { valid: true, targetCells };
+      const perfect = (matchedCount === targetCells.length);
+      return {
+        valid: true,
+        perfect,
+        matchedSymbols: matchedCount,
+        targetCells
+      };
     }
 
-    // Tenta encaixar uma peça
-    function placePiece(piece, anchorR, anchorC) {
-      const res = validatePlacement(piece, anchorR, anchorC);
-      if (!res.valid) {
-        statusEl.textContent = `Encaixe não permitido: ${res.reason}.`;
+    // Auto-Ajuste Inteligente: encontra a melhor rotação e face para a casa selecionada
+    function findBestOrientation(piece, anchorR, anchorC) {
+      const rotations = [0, 90, 180, 270];
+      const faces = ['A', 'B'];
+
+      // 1. Testa a orientação atual
+      const cur = evaluatePlacement(piece, anchorR, anchorC, piece.activeFace, piece.rotation);
+      if (cur.valid && cur.perfect) {
+        return { face: piece.activeFace, rotation: piece.rotation, eval: cur };
+      }
+
+      let best = null;
+      let bestScore = -1;
+
+      // 2. Busca entre as 8 combinações de rotação e face
+      for (const face of faces) {
+        for (const rot of rotations) {
+          const ev = evaluatePlacement(piece, anchorR, anchorC, face, rot);
+          if (ev.valid) {
+            let score = ev.matchedSymbols * 10;
+            if (ev.perfect) score += 100;
+            if (face === piece.activeFace) score += 2;
+            if (rot === piece.rotation) score += 1;
+
+            if (score > bestScore) {
+              bestScore = score;
+              best = { face, rotation: rot, eval: ev };
+            }
+          }
+        }
+      }
+
+      return best;
+    }
+
+    // Assenta a peça na mesa (com auto-ajuste e persistência estilo Cilada)
+    function placePieceWithAutoSnap(piece, anchorR, anchorC) {
+      const best = findBestOrientation(piece, anchorR, anchorC);
+
+      if (!best) {
+        statusEl.textContent = `Esta casa não comporta a peça ${piece.id} nesta posição (colisão com obstáculos ou bordas).`;
         return false;
       }
+
+      // Aplica o auto-ajuste de face e rotação
+      piece.activeFace = best.face;
+      piece.rotation = best.rotation;
 
       boardPlacements[piece.id] = {
         originR: anchorR,
         originC: anchorC,
-        cells: res.targetCells
+        cells: best.eval.targetCells,
+        tentative: !best.eval.perfect
       };
       piece.placed = true;
       selectedPieceId = null;
 
-      statusEl.textContent = `Peça ${piece.id} encaixada com sucesso!`;
+      if (best.eval.perfect) {
+        statusEl.textContent = `Peça ${piece.id} auto-ajustada com precisão (Lado ${best.face}, ${best.rotation}°)!`;
+      } else {
+        statusEl.textContent = `Peça ${piece.id} assentada provisoriamente na mesa. Toque para girar ou reposicionar!`;
+      }
+
       renderBoard();
       renderTray(currentPieces);
       updateStats();
@@ -787,13 +884,13 @@
       return true;
     }
 
-    // Remove peça do tabuleiro
+    // Remove peça do tabuleiro de volta para a bandeja
     function unplacePiece(pieceId) {
       if (boardPlacements[pieceId]) {
         delete boardPlacements[pieceId];
         const p = currentPieces.find(item => item.id === pieceId);
         if (p) p.placed = false;
-        statusEl.textContent = `Peça ${pieceId} removida do tabuleiro e devolvida à bandeja.`;
+        statusEl.textContent = `Peça ${pieceId} guardada de volta na bandeja.`;
         renderBoard();
         renderTray(currentPieces);
         updateStats();
@@ -803,34 +900,33 @@
     function updateStats() {
       const placedCount = Object.keys(boardPlacements).length;
       let totalCellsCovered = 0;
+      let perfectCellsCovered = 0;
+
       for (const p of Object.values(boardPlacements)) {
         totalCellsCovered += p.cells.length;
+        if (!p.tentative) {
+          perfectCellsCovered += p.cells.filter(c => c.match).length;
+        }
       }
-      statPiecesEl.textContent = `${placedCount} / 8 peças encaixadas`;
-      statCellsEl.textContent = `${totalCellsCovered} / 32 casas cobertas`;
+      statPiecesEl.textContent = `${placedCount} / 8 peças na mesa`;
+      statCellsEl.textContent = `${totalCellsCovered} / 32 casas (${perfectCellsCovered} perfeitas)`;
     }
 
-    // Limpa realce de drag & drop
     function clearHighlights() {
       document.querySelectorAll(".cell-highlight-valid, .cell-highlight-invalid").forEach(el => {
         el.classList.remove("cell-highlight-valid", "cell-highlight-invalid");
       });
     }
 
-    // Realce no dragover
     function highlightPlacement(piece, anchorR, anchorC) {
       clearHighlights();
-      const { coords } = getTransformedCoords(piece.shape, piece.activeFace, piece.rotation);
-      const res = validatePlacement(piece, anchorR, anchorC);
+      const best = findBestOrientation(piece, anchorR, anchorC);
 
-      coords.forEach(([dr, dc]) => {
-        const tr = anchorR + dr;
-        const tc = anchorC + dc;
-        if (tr >= 0 && tr < CAN_ROWS && tc >= 0 && tc < CAN_COLS) {
-          const cellEl = document.querySelector(`.cell[data-row='${tr}'][data-col='${tc}']`);
-          if (cellEl) {
-            cellEl.classList.add(res.valid ? "cell-highlight-valid" : "cell-highlight-invalid");
-          }
+      const coords = best ? best.eval.targetCells : [];
+      coords.forEach(cell => {
+        const cellEl = document.querySelector(`.cell[data-row='${cell.r}'][data-col='${cell.c}']`);
+        if (cellEl) {
+          cellEl.classList.add(best.eval.perfect ? "cell-highlight-valid" : "cell-highlight-valid");
         }
       });
     }
@@ -839,12 +935,17 @@
       boardEl.style.gridTemplateColumns = `repeat(${CAN_COLS}, 58px)`;
       boardEl.innerHTML = "";
 
-      // Mapa rápido de células ocupadas
       const occupiedMap = {};
       for (const [pieceId, placement] of Object.entries(boardPlacements)) {
         const piece = currentPieces.find(p => p.id === pieceId);
         placement.cells.forEach(cell => {
-          occupiedMap[`${cell.r},${cell.c}`] = { pieceId, sym: cell.sym, shape: piece?.shape };
+          occupiedMap[`${cell.r},${cell.c}`] = {
+            pieceId,
+            sym: cell.sym,
+            shape: piece?.shape,
+            match: cell.match,
+            tentative: placement.tentative
+          };
         });
       }
 
@@ -863,43 +964,45 @@
             cell.innerHTML = SVG_SYMBOLS.XX;
           } else if (occupied) {
             cell.classList.add("cell-placed");
-            const palette = SHAPE_PALETTE[occupied.shape] || SHAPE_PALETTE.L;
-            cell.style.background = palette.bg;
-            cell.style.borderColor = palette.border;
+            if (occupied.tentative) cell.classList.add("tentative");
 
             cell.innerHTML = `${SVG_SYMBOLS[occupied.sym] || ""}
               <span class="cell-placed-badge">${occupied.pieceId}</span>`;
 
-            // Clique na peça colocada permite removê-la de volta à bandeja
-            cell.title = `Peça ${occupied.pieceId} encaixada. Clique para retirá-la.`;
-            cell.addEventListener("click", () => unplacePiece(occupied.pieceId));
+            // Clique na peça assentada: gira ela in loco ou permite ajustar
+            cell.title = `Peça ${occupied.pieceId} assentada. Toque para girar in loco ou clique duas vezes para guardar.`;
+            cell.addEventListener("click", () => {
+              const p = currentPieces.find(item => item.id === occupied.pieceId);
+              if (p) {
+                // Ao clicar na peça no tabuleiro, rotaciona 90 graus in-place
+                p.rotation = (p.rotation + 90) % 360;
+                placePieceWithAutoSnap(p, boardPlacements[p.id].originR, boardPlacements[p.id].originC);
+              }
+            });
           } else {
             cell.classList.add("cell-active");
             const sym = CAN_BOARD[r][c];
             cell.innerHTML = SVG_SYMBOLS[sym] || "";
 
-            // Clique direto (modo acessível)
             cell.addEventListener("click", () => handleCellClick(r, c));
           }
 
-          // Handlers de Drag & Drop
+          // HTML5 Dragover / Drop
           cell.addEventListener("dragover", (e) => {
             e.preventDefault();
-            if (draggedPiece) {
-              highlightPlacement(draggedPiece, r, c);
+            if (activePointerPiece) {
+              highlightPlacement(activePointerPiece, r, c);
             }
           });
 
-          cell.addEventListener("dragleave", () => {
-            clearHighlights();
-          });
+          cell.addEventListener("dragleave", () => clearHighlights());
 
           cell.addEventListener("drop", (e) => {
             e.preventDefault();
             clearHighlights();
-            if (draggedPiece) {
-              placePiece(draggedPiece, r, c);
-              draggedPiece = null;
+            if (activePointerPiece) {
+              placePieceWithAutoSnap(activePointerPiece, r, c);
+              activePointerPiece = null;
             }
           });
 
@@ -917,11 +1020,11 @@
         if (selectedPieceId === p.id) card.classList.add("selected");
         if (p.placed) card.classList.add("placed");
 
-        // Habilita Drag and Drop no Card
+        // Drag and Drop (Desktop)
         card.setAttribute("draggable", "true");
         card.draggable = !p.placed;
         card.addEventListener("dragstart", (e) => {
-          draggedPiece = p;
+          activePointerPiece = p;
           card.classList.add("dragging");
           e.dataTransfer.setData("text/plain", p.id);
           e.dataTransfer.effectAllowed = "move";
@@ -931,15 +1034,23 @@
           clearHighlights();
         });
 
+        // Touch & Pointer Events (Tablet e Mobile)
+        card.addEventListener("pointerdown", (e) => {
+          if (p.placed) return;
+          activePointerPiece = p;
+          selectedPieceId = p.id;
+          setupTouchGhost(e, p);
+        });
+
         // Cabeçalho do Card
         const header = document.createElement("div");
         header.className = "piece-card-header";
         header.innerHTML = `
           <span class="piece-id-tag">${p.id}</span>
-          <span class="piece-face-tag">${p.placed ? 'Encaixada' : 'Lado ' + p.activeFace}</span>
+          <span class="piece-face-tag">${p.placed ? 'Na mesa' : 'Lado ' + p.activeFace}</span>
         `;
 
-        // Área da Forma Real (Grid com coordenadas normalizadas)
+        // Área da Forma Real (Grid unificado e figuras coloridas)
         const shapeWrapper = document.createElement("div");
         shapeWrapper.className = "piece-shape-wrapper";
 
@@ -952,15 +1063,12 @@
         grid.style.height = `${rows * 25 + (rows - 1) * 3}px`;
 
         const symbols = p.activeFace === 'A' ? p.faceA : p.faceB;
-        const palette = SHAPE_PALETTE[p.shape] || SHAPE_PALETTE.L;
 
         coords.forEach(([r, c], idx) => {
           const miniCell = document.createElement("div");
           miniCell.className = `piece-mini-cell shape-${p.shape}`;
           miniCell.style.gridRowStart = r + 1;
           miniCell.style.gridColumnStart = c + 1;
-          miniCell.style.background = palette.bg;
-          miniCell.style.borderColor = palette.border;
           miniCell.innerHTML = SVG_SYMBOLS[symbols[idx]] || "";
           grid.appendChild(miniCell);
         });
@@ -973,7 +1081,6 @@
         const btnRotate = document.createElement("button");
         btnRotate.className = "piece-btn-mini";
         btnRotate.textContent = "↺ Girar";
-        btnRotate.disabled = p.placed;
         btnRotate.addEventListener("click", (e) => {
           e.stopPropagation();
           p.rotation = (p.rotation + 90) % 360;
@@ -984,7 +1091,6 @@
         const btnFlip = document.createElement("button");
         btnFlip.className = "piece-btn-mini";
         btnFlip.textContent = "⇄ Virar";
-        btnFlip.disabled = p.placed;
         btnFlip.addEventListener("click", (e) => {
           e.stopPropagation();
           p.activeFace = p.activeFace === 'A' ? 'B' : 'A';
@@ -999,7 +1105,6 @@
         card.appendChild(shapeWrapper);
         card.appendChild(controls);
 
-        // Clique no card
         card.addEventListener("click", () => {
           if (p.placed) {
             unplacePiece(p.id);
@@ -1007,7 +1112,7 @@
           }
           selectedPieceId = (selectedPieceId === p.id) ? null : p.id;
           if (selectedPieceId) {
-            statusEl.textContent = `Peça ${p.id} selecionada! Agora clique na casa do tabuleiro ou arraste para encaixar.`;
+            statusEl.textContent = `Peça ${p.id} selecionada! Agora toque em uma casa do tabuleiro para auto-ajustar.`;
           } else {
             statusEl.textContent = `Peça desmarcada.`;
           }
@@ -1018,26 +1123,119 @@
       });
     }
 
+    // Touch Ghost para Tablet/Celular
+    function setupTouchGhost(e, piece) {
+      touchGhostEl.innerHTML = "";
+      const { coords, rows, cols } = getTransformedCoords(piece.shape, piece.activeFace, piece.rotation);
+      const ghostGrid = document.createElement("div");
+      ghostGrid.className = "tetromino-grid";
+      ghostGrid.style.gridTemplateColumns = `repeat(${cols}, 28px)`;
+      ghostGrid.style.gridTemplateRows = `repeat(${rows}, 28px)`;
+
+      const symbols = piece.activeFace === 'A' ? piece.faceA : piece.faceB;
+      coords.forEach(([r, c], idx) => {
+        const cell = document.createElement("div");
+        cell.className = "piece-mini-cell";
+        cell.style.width = "28px";
+        cell.style.height = "28px";
+        cell.style.gridRowStart = r + 1;
+        cell.style.gridColumnStart = c + 1;
+        cell.innerHTML = SVG_SYMBOLS[symbols[idx]] || "";
+        ghostGrid.appendChild(cell);
+      });
+
+      touchGhostEl.appendChild(ghostGrid);
+      touchGhostEl.style.display = "block";
+      touchGhostEl.style.left = `${e.clientX}px`;
+      touchGhostEl.style.top = `${e.clientY}px`;
+
+      function onPointerMove(ev) {
+        touchGhostEl.style.left = `${ev.clientX}px`;
+        touchGhostEl.style.top = `${ev.clientY}px`;
+
+        const targetEl = document.elementFromPoint(ev.clientX, ev.clientY);
+        const cellEl = targetEl ? targetEl.closest(".cell") : null;
+        if (cellEl && cellEl.dataset.row !== undefined) {
+          highlightPlacement(piece, parseInt(cellEl.dataset.row), parseInt(cellEl.dataset.col));
+        } else {
+          clearHighlights();
+        }
+      }
+
+      function onPointerUp(ev) {
+        window.removeEventListener("pointermove", onPointerMove);
+        window.removeEventListener("pointerup", onPointerUp);
+        touchGhostEl.style.display = "none";
+        clearHighlights();
+
+        const targetEl = document.elementFromPoint(ev.clientX, ev.clientY);
+        const cellEl = targetEl ? targetEl.closest(".cell") : null;
+        const trayDropEl = targetEl ? targetEl.closest("#tray-container, #pieces-tray") : null;
+
+        if (cellEl && cellEl.dataset.row !== undefined) {
+          placePieceWithAutoSnap(piece, parseInt(cellEl.dataset.row), parseInt(cellEl.dataset.col));
+        } else if (trayDropEl) {
+          unplacePiece(piece.id);
+        }
+        activePointerPiece = null;
+      }
+
+      window.addEventListener("pointermove", onPointerMove);
+      window.addEventListener("pointerup", onPointerUp);
+    }
+
+    // Clique na célula (Tap & Auto-Snap)
     function handleCellClick(r, c) {
       if (!selectedPieceId) {
-        statusEl.textContent = `Selecione primeiro uma peça na bandeja ao lado para encaixar nesta casa (${r + 1}, ${c + 1}).`;
+        statusEl.textContent = `Toque primeiro em uma peça na bandeja ao lado para encaixar nesta casa (${r + 1}, ${c + 1}).`;
         return;
       }
       const p = currentPieces.find(item => item.id === selectedPieceId);
       if (p) {
-        placePiece(p, r, c);
+        placePieceWithAutoSnap(p, r, c);
       }
     }
 
+    // Atalhos de rotação rápida: Roda do mouse (wheel) e teclado (keydown)
+    window.addEventListener("wheel", (e) => {
+      const activePiece = activePointerPiece || (selectedPieceId ? currentPieces.find(p => p.id === selectedPieceId) : null);
+      if (activePiece && !activePiece.placed) {
+        e.preventDefault();
+        activePiece.rotation = (activePiece.rotation + (e.deltaY > 0 ? 90 : 270)) % 360;
+        statusEl.textContent = `Peça ${activePiece.id} girada para ${activePiece.rotation}°.`;
+        renderTray(currentPieces);
+      }
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      const activePiece = activePointerPiece || (selectedPieceId ? currentPieces.find(p => p.id === selectedPieceId) : null);
+      if (!activePiece || activePiece.placed) return;
+
+      if (e.key === "r" || e.key === "R" || e.key === " ") {
+        e.preventDefault();
+        activePiece.rotation = (activePiece.rotation + 90) % 360;
+        statusEl.textContent = `Peça ${activePiece.id} girada para ${activePiece.rotation}°.`;
+        renderTray(currentPieces);
+      } else if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        activePiece.activeFace = activePiece.activeFace === "A" ? "B" : "A";
+        statusEl.textContent = `Peça ${activePiece.id} virada para o Lado ${activePiece.activeFace}.`;
+        renderTray(currentPieces);
+      }
+    });
+
     // Celebração de Vitória e Confetes
     function checkVictory() {
-      const placedCount = Object.keys(boardPlacements).length;
+      const placedPiecesCount = Object.keys(boardPlacements).length;
       let totalCells = 0;
+      let perfectCells = 0;
+
       for (const p of Object.values(boardPlacements)) {
         totalCells += p.cells.length;
+        perfectCells += p.cells.filter(c => c.match).length;
       }
 
-      if (placedCount === 8 && totalCells === 32) {
+      if (placedPiecesCount === 8 && totalCells === 32 && perfectCells === 32) {
         celebrateVictory();
       }
     }
@@ -1048,19 +1246,18 @@
 
     function triggerVictoryCelebration() {
       victoryModal.classList.add("active");
-      statusEl.textContent = "🏆 PARABÉNS! Você completou o desafio Arapuca com perfeição!";
+      statusEl.textContent = "🏆 PARABÉNS! Você completou a Arapuca com perfeição absoluta!";
       startConfetti();
       playVictorySound();
     }
 
-    // Efeito Sonoro de Vitória com Web Audio API
     function playVictorySound() {
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (!AudioContext) return;
         const ctx = new AudioContext();
 
-        const notes = [261.63, 329.63, 392.00, 523.25]; // Dó, Mi, Sol, Dó maior
+        const notes = [261.63, 329.63, 392.00, 523.25];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -1080,7 +1277,6 @@
       } catch (_) {}
     }
 
-    // Gerador de Partículas de Confetes em Canvas
     let confettiAnimationId = null;
     function startConfetti() {
       const canvas = document.getElementById("confetti-canvas");
@@ -1138,7 +1334,6 @@
       update();
     }
 
-    // Fechar modal de vitória
     document.getElementById("btn-victory-close").addEventListener("click", () => {
       victoryModal.classList.remove("active");
     });
@@ -1155,6 +1350,7 @@
         p.activeFace = 'A';
       });
       selectedPieceId = null;
+      activePointerPiece = null;
       renderBoard();
       renderTray(currentPieces);
       updateStats();
