@@ -1,4 +1,4 @@
-use arapuca_core::metrics::{calculate_anchor_min, calculate_evil_score, SearchMetrics};
+use arapuca_core::metrics::{SearchMetrics, calculate_anchor_min, calculate_evil_score};
 
 #[test]
 fn test_search_metrics_recording() {
@@ -44,10 +44,10 @@ fn test_evil_score_formula() {
     assert_eq!(calculate_evil_score(100, 2, 0, 3), 0.0);
 
     // Método evil_score no SearchMetrics
-    let mut m = SearchMetrics::default();
-    m.solutions = 1;
-    m.weighted_nodes = 100;
-    m.terminal_dead_ends = 2;
+    let m = SearchMetrics {
+        solutions: 1,
+        weighted_nodes: 100,
+        terminal_dead_ends: 2,
+    };
     assert!((m.evil_score(3) - expected).abs() < 1e-5);
 }
-
