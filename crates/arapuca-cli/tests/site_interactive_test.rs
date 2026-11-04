@@ -72,4 +72,5 @@ fn test_site_touch_auto_snap_and_unified_pieces() {
     assert!(content.contains("keydown") || content.contains("wheel"));
     // Verifica mesa livre (persistência de colocação experimental de peças)
     assert!(content.contains("freePlacement") || content.contains("allowTentativePlacement"));
+    assert!(content.contains("touch-ghost"));
 }
