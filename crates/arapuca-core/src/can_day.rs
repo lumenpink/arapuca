@@ -3,6 +3,7 @@
 //! Mapeia datas do calendário gregoriano (UTC) em quebra-cabeças canônicos
 //! de forma uniforme, dispersa e reproduzível mundialmente sem servidor.
 
+/// Erros possíveis na resolução do atalho `CAN#DAY`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CanDayError {
     InvalidPrefix,
