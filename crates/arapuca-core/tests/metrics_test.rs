@@ -1,4 +1,8 @@
-use arapuca_core::metrics::{SearchMetrics, calculate_anchor_min, calculate_evil_score};
+use arapuca_core::metrics::{
+    SearchMetrics, assign_percentile_difficulties, calculate_anchor_min, calculate_evil_score,
+    classify_by_percentile,
+};
+use arapuca_core::solver::Difficulty;
 
 #[test]
 fn test_search_metrics_recording() {
@@ -50,4 +54,36 @@ fn test_evil_score_formula() {
         terminal_dead_ends: 2,
     };
     assert!((m.evil_score(3) - expected).abs() < 1e-5);
+}
+
+#[test]
+fn test_classify_by_percentile_five_levels() {
+    let total = 100;
+    assert_eq!(classify_by_percentile(0, total), Difficulty::Level1);
+    assert_eq!(classify_by_percentile(24, total), Difficulty::Level1);
+    assert_eq!(classify_by_percentile(25, total), Difficulty::Level2);
+    assert_eq!(classify_by_percentile(59, total), Difficulty::Level2);
+    assert_eq!(classify_by_percentile(60, total), Difficulty::Level3);
+    assert_eq!(classify_by_percentile(84, total), Difficulty::Level3);
+    assert_eq!(classify_by_percentile(85, total), Difficulty::Level4);
+    assert_eq!(classify_by_percentile(98, total), Difficulty::Level4);
+    assert_eq!(classify_by_percentile(99, total), Difficulty::Level5);
+}
+
+#[test]
+fn test_assign_percentile_difficulties_ordering() {
+    // 100 valores arbitrários
+    let scores: Vec<f64> = (1..=100).map(|x| x as f64 * 10.0).collect();
+    let diffs = assign_percentile_difficulties(&scores);
+
+    assert_eq!(diffs.len(), 100);
+    assert_eq!(diffs[0], Difficulty::Level1);
+    assert_eq!(diffs[24], Difficulty::Level1);
+    assert_eq!(diffs[25], Difficulty::Level2);
+    assert_eq!(diffs[59], Difficulty::Level2);
+    assert_eq!(diffs[60], Difficulty::Level3);
+    assert_eq!(diffs[84], Difficulty::Level3);
+    assert_eq!(diffs[85], Difficulty::Level4);
+    assert_eq!(diffs[98], Difficulty::Level4);
+    assert_eq!(diffs[99], Difficulty::Level5);
 }
