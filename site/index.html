@@ -151,7 +151,7 @@
       background: #2e4466;
     }
 
-    /* Mesa de Jogo Lado a Lado (Game Workspace) */
+    /* Mesa de Jogo Lado a Lado */
     .game-workspace, .game-table-layout {
       display: flex;
       flex-direction: row;
@@ -214,7 +214,7 @@
       cursor: not-allowed;
     }
 
-    /* Peça assentada no tabuleiro (cor unificada física) */
+    /* Peça assentada no tabuleiro */
     .cell-placed {
       background: var(--piece-placed-body) !important;
       border: 2px solid var(--piece-placed-border) !important;
@@ -315,7 +315,7 @@
       border-radius: 4px;
     }
 
-    /* Cards das Peças (Acabamento Físico Unificado) */
+    /* Cards das Peças */
     .piece-card {
       background: var(--piece-body);
       border: 2px solid var(--piece-border);
@@ -325,8 +325,8 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      cursor: grab;
-      transition: transform 0.12s ease, border-color 0.12s ease;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
       touch-action: none;
       position: relative;
     }
@@ -336,12 +336,12 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.4);
     }
     .piece-card.selected {
-      border-color: #ff7b6b;
-      box-shadow: 0 0 14px rgba(255, 123, 107, 0.5);
-      background: #2a222f;
+      border-color: #ff7b6b !important;
+      box-shadow: 0 0 16px rgba(255, 123, 107, 0.6) !important;
+      background: #2b2230 !important;
     }
     .piece-card.placed {
-      opacity: 0.4;
+      opacity: 0.38;
       filter: grayscale(0.7);
       cursor: pointer;
     }
@@ -351,7 +351,7 @@
       border-color: #e74c3c;
     }
     .piece-card.dragging {
-      opacity: 0.3;
+      opacity: 0.25;
     }
     .piece-card-header {
       display: flex;
@@ -438,12 +438,19 @@
     /* Ghost Touch Flutuante no Tablet/Celular */
     #touch-ghost {
       position: fixed;
-      pointer-events: none;
+      pointer-events: auto;
       z-index: 10000;
-      opacity: 0.88;
+      opacity: 0.92;
       transform: translate(-50%, -50%);
       display: none;
-      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.6));
+      filter: drop-shadow(0 12px 24px rgba(0,0,0,0.7));
+      cursor: grab;
+      touch-action: none;
+    }
+    #touch-ghost .piece-mini-cell {
+      width: 30px;
+      height: 30px;
+      border: 2px solid #6184d8;
     }
 
     .status-panel {
@@ -604,7 +611,7 @@
         <div class="tray-section" id="tray-container">
           <div class="tray-header">
             <div class="tray-title">Bandeja de Peças</div>
-            <div class="tray-hint">Toque na peça e toque no tabuleiro para auto-ajuste</div>
+            <div class="tray-hint">Toque para selecionar, 2 cliques no tabuleiro remove</div>
           </div>
           <div id="pieces-tray"></div>
         </div>
@@ -659,9 +666,9 @@
     const victoryModal = document.getElementById("victory-modal");
     const touchGhostEl = document.getElementById("touch-ghost");
 
-    // Desativação estrita do menu de contexto nativo nas peças e área de jogo
+    // Desativação do menu de contexto nativo nas peças e tabuleiro
     window.addEventListener("contextmenu", (e) => {
-      if (e.target.closest(".piece-card, .board-grid, .cell, #pieces-tray, .game-workspace")) {
+      if (e.target.closest(".piece-card, .board-grid, .cell, #pieces-tray, .game-workspace, #touch-ghost")) {
         e.preventDefault();
       }
     });
@@ -669,6 +676,8 @@
     let selectedPieceId = null;
     let activePointerPiece = null;
     let currentChallenge = "CAN#001";
+    let ghostTapTimer = null;
+    let ghostTapCount = 0;
     const allowTentativePlacement = true;
     const freePlacement = true;
 
@@ -681,7 +690,6 @@
       O: [[0, 0], [0, 1], [1, 0], [1, 1]]
     };
 
-    // Paleta de acabamento físico unificado (cor homogênea, símbolos coloridos)
     const SHAPE_PALETTE = {
       L: { bg: "#232432", border: "#42445b", text: "#fff" },
       Z: { bg: "#232432", border: "#42445b", text: "#fff" },
@@ -739,7 +747,7 @@
       { id: "O01", shape: "O", faceA: ['E', 'E', 'T', 'C'], faceB: ['T', 'C', 'C', 'E'], activeFace: 'A', rotation: 0, placed: false }
     ];
 
-    // Estado das peças assentadas na mesa: { [pieceId]: { originR, originC, cells: [{r, c, sym, match}], tentative } }
+    // Estado das peças assentadas na mesa
     let boardPlacements = {};
 
     function isObstacle(r, c) {
@@ -773,10 +781,15 @@
       return { coords, rows, cols };
     }
 
-    // Avalia o encaixe da peça em uma posição específica
-    function evaluatePlacement(piece, anchorR, anchorC, face, rotation) {
-      const { coords } = getTransformedCoords(piece.shape, face, rotation);
-      const symbols = face === 'A' ? piece.faceA : piece.faceB;
+    // Encontra a melhor orientação (mantida para compatibilidade)
+    function findBestOrientation(piece, anchorR, anchorC) {
+      return evaluatePlacementTopLeft(piece, anchorR, anchorC);
+    }
+
+    // Avalia o encaixe com ancoragem no bloco superior-esquerdo (0, 0)
+    function evaluatePlacementTopLeft(piece, anchorR, anchorC) {
+      const { coords } = getTransformedCoords(piece.shape, piece.activeFace, piece.rotation);
+      const symbols = piece.activeFace === 'A' ? piece.faceA : piece.faceB;
       const targetCells = [];
       let matchedCount = 0;
 
@@ -785,21 +798,21 @@
         const tc = anchorC + coords[i][1];
 
         if (tr < 0 || tr >= CAN_ROWS || tc < 0 || tc >= CAN_COLS) {
-          return { valid: false, reason: "Fora dos limites do tabuleiro", targetCells: [] };
+          return { valid: false, reason: "A peça ultrapassa os limites do tabuleiro.", targetCells: [] };
         }
 
         if (isObstacle(tr, tc)) {
-          return { valid: false, reason: "Colide com obstáculo fixo", targetCells: [] };
+          return { valid: false, reason: "A peça colide com um obstáculo fixo.", targetCells: [] };
         }
 
         for (const [otherId, placement] of Object.entries(boardPlacements)) {
           if (otherId !== piece.id && placement.cells.some(cell => cell.r === tr && cell.c === tc)) {
-            return { valid: false, reason: "Sobreposição com outra peça", targetCells: [] };
+            return { valid: false, reason: "Sobreposição com outra peça já assentada.", targetCells: [] };
           }
         }
 
         const boardSym = CAN_BOARD[tr][tc];
-        const match = boardSym === symbols[i];
+        const match = (boardSym === symbols[i]);
         if (match) matchedCount++;
 
         targetCells.push({ r: tr, c: tc, sym: symbols[i], match });
@@ -814,67 +827,28 @@
       };
     }
 
-    // Auto-Ajuste Inteligente: encontra a melhor rotação e face para a casa selecionada
-    function findBestOrientation(piece, anchorR, anchorC) {
-      const rotations = [0, 90, 180, 270];
-      const faces = ['A', 'B'];
+    // Ancoragem determinística no bloco superior-esquerdo (anchorTopLeft)
+    function placePieceTopLeft(piece, anchorR, anchorC) {
+      const ev = evaluatePlacementTopLeft(piece, anchorR, anchorC);
 
-      // 1. Testa a orientação atual
-      const cur = evaluatePlacement(piece, anchorR, anchorC, piece.activeFace, piece.rotation);
-      if (cur.valid && cur.perfect) {
-        return { face: piece.activeFace, rotation: piece.rotation, eval: cur };
-      }
-
-      let best = null;
-      let bestScore = -1;
-
-      // 2. Busca entre as 8 combinações de rotação e face
-      for (const face of faces) {
-        for (const rot of rotations) {
-          const ev = evaluatePlacement(piece, anchorR, anchorC, face, rot);
-          if (ev.valid) {
-            let score = ev.matchedSymbols * 10;
-            if (ev.perfect) score += 100;
-            if (face === piece.activeFace) score += 2;
-            if (rot === piece.rotation) score += 1;
-
-            if (score > bestScore) {
-              bestScore = score;
-              best = { face, rotation: rot, eval: ev };
-            }
-          }
-        }
-      }
-
-      return best;
-    }
-
-    // Assenta a peça na mesa (com auto-ajuste e persistência estilo Cilada)
-    function placePieceWithAutoSnap(piece, anchorR, anchorC) {
-      const best = findBestOrientation(piece, anchorR, anchorC);
-
-      if (!best) {
-        statusEl.textContent = `Esta casa não comporta a peça ${piece.id} nesta posição (colisão com obstáculos ou bordas).`;
+      if (!ev.valid) {
+        statusEl.textContent = `Não cabe aqui: ${ev.reason}`;
         return false;
       }
-
-      // Aplica o auto-ajuste de face e rotação
-      piece.activeFace = best.face;
-      piece.rotation = best.rotation;
 
       boardPlacements[piece.id] = {
         originR: anchorR,
         originC: anchorC,
-        cells: best.eval.targetCells,
-        tentative: !best.eval.perfect
+        cells: ev.targetCells,
+        tentative: !ev.perfect
       };
       piece.placed = true;
       selectedPieceId = null;
 
-      if (best.eval.perfect) {
-        statusEl.textContent = `Peça ${piece.id} auto-ajustada com precisão (Lado ${best.face}, ${best.rotation}°)!`;
+      if (ev.perfect) {
+        statusEl.textContent = `Peça ${piece.id} encaixada com alinhamento perfeito de símbolos!`;
       } else {
-        statusEl.textContent = `Peça ${piece.id} assentada provisoriamente na mesa. Toque para girar ou reposicionar!`;
+        statusEl.textContent = `Peça ${piece.id} assentada na mesa. Dê dois cliques para recolher ou ajuste o giro.`;
       }
 
       renderBoard();
@@ -884,17 +858,41 @@
       return true;
     }
 
-    // Remove peça do tabuleiro de volta para a bandeja
+    // Remove peça do tabuleiro de volta para a bandeja (preserva face e rotação)
     function unplacePiece(pieceId) {
       if (boardPlacements[pieceId]) {
         delete boardPlacements[pieceId];
         const p = currentPieces.find(item => item.id === pieceId);
         if (p) p.placed = false;
-        statusEl.textContent = `Peça ${pieceId} guardada de volta na bandeja.`;
+        statusEl.textContent = `Peça ${pieceId} recolhida para a bandeja (giro e face preservados).`;
         renderBoard();
         renderTray(currentPieces);
         updateStats();
       }
+    }
+
+    // Área de drop tolerante (Nearest Board Cell Snap)
+    function findNearestBoardCell(clientX, clientY) {
+      const cells = document.querySelectorAll(".cell");
+      let closest = null;
+      let minDistance = 80; // 80px de raio de tolerância ampla
+
+      cells.forEach(el => {
+        const rect = el.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const dist = Math.hypot(clientX - centerX, clientY - centerY);
+        if (dist < minDistance) {
+          minDistance = dist;
+          closest = {
+            r: parseInt(el.dataset.row),
+            c: parseInt(el.dataset.col),
+            el,
+            dist
+          };
+        }
+      });
+      return closest;
     }
 
     function updateStats() {
@@ -920,13 +918,13 @@
 
     function highlightPlacement(piece, anchorR, anchorC) {
       clearHighlights();
-      const best = findBestOrientation(piece, anchorR, anchorC);
+      const ev = evaluatePlacementTopLeft(piece, anchorR, anchorC);
 
-      const coords = best ? best.eval.targetCells : [];
-      coords.forEach(cell => {
+      const cells = ev.valid ? ev.targetCells : [];
+      cells.forEach(cell => {
         const cellEl = document.querySelector(`.cell[data-row='${cell.r}'][data-col='${cell.c}']`);
         if (cellEl) {
-          cellEl.classList.add(best.eval.perfect ? "cell-highlight-valid" : "cell-highlight-valid");
+          cellEl.classList.add(ev.perfect ? "cell-highlight-valid" : "cell-highlight-valid");
         }
       });
     }
@@ -969,16 +967,54 @@
             cell.innerHTML = `${SVG_SYMBOLS[occupied.sym] || ""}
               <span class="cell-placed-badge">${occupied.pieceId}</span>`;
 
-            // Clique na peça assentada: gira ela in loco ou permite ajustar
-            cell.title = `Peça ${occupied.pieceId} assentada. Toque para girar in loco ou clique duas vezes para guardar.`;
-            cell.addEventListener("click", () => {
-              const p = currentPieces.find(item => item.id === occupied.pieceId);
-              if (p) {
-                // Ao clicar na peça no tabuleiro, rotaciona 90 graus in-place
-                p.rotation = (p.rotation + 90) % 360;
-                placePieceWithAutoSnap(p, boardPlacements[p.id].originR, boardPlacements[p.id].originC);
+            cell.title = `Peça ${occupied.pieceId}. Dois cliques recolhe. Toque longo destrava o fantasma.`;
+
+            // Remoção com duplo clique
+            cell.addEventListener("dblclick", (e) => {
+              e.stopPropagation();
+              unplacePiece(occupied.pieceId);
+            });
+
+            // Remoção com duplo toque no tablet/mobile
+            let lastTapTime = 0;
+            cell.addEventListener("touchend", (e) => {
+              const now = Date.now();
+              if (now - lastTapTime < 320) {
+                e.preventDefault();
+                unplacePiece(occupied.pieceId);
+              }
+              lastTapTime = now;
+            });
+
+            // Toque longo destrava o fantasma da peça assentada
+            let longPressTimer = null;
+            let startX = 0, startY = 0;
+
+            cell.addEventListener("pointerdown", (e) => {
+              startX = e.clientX;
+              startY = e.clientY;
+              longPressTimer = setTimeout(() => {
+                const p = currentPieces.find(item => item.id === occupied.pieceId);
+                if (p) {
+                  unplacePiece(occupied.pieceId);
+                  activePointerPiece = p;
+                  selectedPieceId = p.id;
+                  setupTouchGhost(e, p);
+                  statusEl.textContent = `Peça ${p.id} destravada em modo fantasma.`;
+                }
+              }, 250);
+            });
+
+            cell.addEventListener("pointerup", () => {
+              if (longPressTimer) clearTimeout(longPressTimer);
+            });
+
+            cell.addEventListener("pointermove", (e) => {
+              if (Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+                if (longPressTimer) clearTimeout(longPressTimer);
               }
             });
+
           } else {
             cell.classList.add("cell-active");
             const sym = CAN_BOARD[r][c];
@@ -1001,7 +1037,7 @@
             e.preventDefault();
             clearHighlights();
             if (activePointerPiece) {
-              placePieceWithAutoSnap(activePointerPiece, r, c);
+              placePieceTopLeft(activePointerPiece, r, c);
               activePointerPiece = null;
             }
           });
@@ -1034,12 +1070,31 @@
           clearHighlights();
         });
 
-        // Touch & Pointer Events (Tablet e Mobile)
+        // Touch & Pointer: Toque simples seleciona, Toque longo destrava fantasma
+        let longPressTimer = null;
+        let pStartX = 0, pStartY = 0;
+
         card.addEventListener("pointerdown", (e) => {
           if (p.placed) return;
-          activePointerPiece = p;
-          selectedPieceId = p.id;
-          setupTouchGhost(e, p);
+          pStartX = e.clientX;
+          pStartY = e.clientY;
+
+          longPressTimer = setTimeout(() => {
+            activePointerPiece = p;
+            selectedPieceId = p.id;
+            setupTouchGhost(e, p);
+            statusEl.textContent = `Peça ${p.id} destravada em modo fantasma.`;
+          }, 250);
+        });
+
+        card.addEventListener("pointerup", () => {
+          if (longPressTimer) clearTimeout(longPressTimer);
+        });
+
+        card.addEventListener("pointermove", (e) => {
+          if (Math.hypot(e.clientX - pStartX, e.clientY - pStartY) > 8) {
+            if (longPressTimer) clearTimeout(longPressTimer);
+          }
         });
 
         // Cabeçalho do Card
@@ -1050,7 +1105,7 @@
           <span class="piece-face-tag">${p.placed ? 'Na mesa' : 'Lado ' + p.activeFace}</span>
         `;
 
-        // Área da Forma Real (Grid unificado e figuras coloridas)
+        // Área da Forma Real
         const shapeWrapper = document.createElement("div");
         shapeWrapper.className = "piece-shape-wrapper";
 
@@ -1105,6 +1160,7 @@
         card.appendChild(shapeWrapper);
         card.appendChild(controls);
 
+        // Clique simples no card seleciona
         card.addEventListener("click", () => {
           if (p.placed) {
             unplacePiece(p.id);
@@ -1112,7 +1168,7 @@
           }
           selectedPieceId = (selectedPieceId === p.id) ? null : p.id;
           if (selectedPieceId) {
-            statusEl.textContent = `Peça ${p.id} selecionada! Agora toque em uma casa do tabuleiro para auto-ajustar.`;
+            statusEl.textContent = `Peça ${p.id} selecionada (Lado ${p.activeFace}, ${p.rotation}°)! Toque em uma casa do tabuleiro para encaixar no canto superior-esquerdo.`;
           } else {
             statusEl.textContent = `Peça desmarcada.`;
           }
@@ -1124,20 +1180,20 @@
     }
 
     // Touch Ghost para Tablet/Celular
-    function setupTouchGhost(e, piece) {
+    function updateGhostView(piece) {
       touchGhostEl.innerHTML = "";
       const { coords, rows, cols } = getTransformedCoords(piece.shape, piece.activeFace, piece.rotation);
       const ghostGrid = document.createElement("div");
       ghostGrid.className = "tetromino-grid";
-      ghostGrid.style.gridTemplateColumns = `repeat(${cols}, 28px)`;
-      ghostGrid.style.gridTemplateRows = `repeat(${rows}, 28px)`;
+      ghostGrid.style.gridTemplateColumns = `repeat(${cols}, 30px)`;
+      ghostGrid.style.gridTemplateRows = `repeat(${rows}, 30px)`;
 
       const symbols = piece.activeFace === 'A' ? piece.faceA : piece.faceB;
       coords.forEach(([r, c], idx) => {
         const cell = document.createElement("div");
         cell.className = "piece-mini-cell";
-        cell.style.width = "28px";
-        cell.style.height = "28px";
+        cell.style.width = "30px";
+        cell.style.height = "30px";
         cell.style.gridRowStart = r + 1;
         cell.style.gridColumnStart = c + 1;
         cell.innerHTML = SVG_SYMBOLS[symbols[idx]] || "";
@@ -1145,18 +1201,43 @@
       });
 
       touchGhostEl.appendChild(ghostGrid);
+    }
+
+    function setupTouchGhost(e, piece) {
+      updateGhostView(piece);
       touchGhostEl.style.display = "block";
       touchGhostEl.style.left = `${e.clientX}px`;
       touchGhostEl.style.top = `${e.clientY}px`;
+
+      // 1 toque no fantasma gira 90°, 2 toques viram a face
+      touchGhostEl.onpointerdown = (ev) => {
+        ev.stopPropagation();
+        ghostTapCount++;
+        if (ghostTapCount === 1) {
+          ghostTapTimer = setTimeout(() => {
+            // 1 toque: gira 90 graus
+            piece.rotation = (piece.rotation + 90) % 360;
+            updateGhostView(piece);
+            renderTray(currentPieces);
+            ghostTapCount = 0;
+          }, 240);
+        } else if (ghostTapCount === 2) {
+          // 2 toques: vira a face
+          clearTimeout(ghostTapTimer);
+          piece.activeFace = (piece.activeFace === 'A') ? 'B' : 'A';
+          updateGhostView(piece);
+          renderTray(currentPieces);
+          ghostTapCount = 0;
+        }
+      };
 
       function onPointerMove(ev) {
         touchGhostEl.style.left = `${ev.clientX}px`;
         touchGhostEl.style.top = `${ev.clientY}px`;
 
-        const targetEl = document.elementFromPoint(ev.clientX, ev.clientY);
-        const cellEl = targetEl ? targetEl.closest(".cell") : null;
-        if (cellEl && cellEl.dataset.row !== undefined) {
-          highlightPlacement(piece, parseInt(cellEl.dataset.row), parseInt(cellEl.dataset.col));
+        const nearest = findNearestBoardCell(ev.clientX, ev.clientY);
+        if (nearest) {
+          highlightPlacement(piece, nearest.r, nearest.c);
         } else {
           clearHighlights();
         }
@@ -1168,12 +1249,12 @@
         touchGhostEl.style.display = "none";
         clearHighlights();
 
+        const nearest = findNearestBoardCell(ev.clientX, ev.clientY);
         const targetEl = document.elementFromPoint(ev.clientX, ev.clientY);
-        const cellEl = targetEl ? targetEl.closest(".cell") : null;
         const trayDropEl = targetEl ? targetEl.closest("#tray-container, #pieces-tray") : null;
 
-        if (cellEl && cellEl.dataset.row !== undefined) {
-          placePieceWithAutoSnap(piece, parseInt(cellEl.dataset.row), parseInt(cellEl.dataset.col));
+        if (nearest) {
+          placePieceTopLeft(piece, nearest.r, nearest.c);
         } else if (trayDropEl) {
           unplacePiece(piece.id);
         }
@@ -1184,15 +1265,15 @@
       window.addEventListener("pointerup", onPointerUp);
     }
 
-    // Clique na célula (Tap & Auto-Snap)
+    // Clique na célula (Ancoragem determinística no bloco superior-esquerdo)
     function handleCellClick(r, c) {
       if (!selectedPieceId) {
-        statusEl.textContent = `Toque primeiro em uma peça na bandeja ao lado para encaixar nesta casa (${r + 1}, ${c + 1}).`;
+        // Não faz nada ao clicar em casa vazia sem peça selecionada
         return;
       }
       const p = currentPieces.find(item => item.id === selectedPieceId);
       if (p) {
-        placePieceWithAutoSnap(p, r, c);
+        placePieceTopLeft(p, r, c);
       }
     }
 
@@ -1202,7 +1283,7 @@
       if (activePiece && !activePiece.placed) {
         e.preventDefault();
         activePiece.rotation = (activePiece.rotation + (e.deltaY > 0 ? 90 : 270)) % 360;
-        statusEl.textContent = `Peça ${activePiece.id} girada para ${activePiece.rotation}°.`;
+        if (touchGhostEl.style.display === "block") updateGhostView(activePiece);
         renderTray(currentPieces);
       }
     }, { passive: false });
@@ -1214,12 +1295,12 @@
       if (e.key === "r" || e.key === "R" || e.key === " ") {
         e.preventDefault();
         activePiece.rotation = (activePiece.rotation + 90) % 360;
-        statusEl.textContent = `Peça ${activePiece.id} girada para ${activePiece.rotation}°.`;
+        if (touchGhostEl.style.display === "block") updateGhostView(activePiece);
         renderTray(currentPieces);
       } else if (e.key === "f" || e.key === "F") {
         e.preventDefault();
         activePiece.activeFace = activePiece.activeFace === "A" ? "B" : "A";
-        statusEl.textContent = `Peça ${activePiece.id} virada para o Lado ${activePiece.activeFace}.`;
+        if (touchGhostEl.style.display === "block") updateGhostView(activePiece);
         renderTray(currentPieces);
       }
     });
