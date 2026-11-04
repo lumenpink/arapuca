@@ -111,21 +111,18 @@ impl BoardTopology {
         if piece_sizes.is_empty() {
             return true;
         }
-        let g = piece_sizes
-            .iter()
-            .copied()
-            .fold(piece_sizes[0], gcd_usize);
+        let g = piece_sizes.iter().copied().fold(piece_sizes[0], gcd_usize);
         if g == 0 {
             return false;
         }
-        self.playable_count() % g == 0
+        self.playable_count().is_multiple_of(g)
     }
 
     /// Validação do Teorema de Klarner para retângulos maciços (B = 0) com tetraminós completos (s = 4).
     pub fn satisfies_klarner(&self, piece_size: usize) -> bool {
         if self.blind_count() == 0 && piece_size == 4 {
             let min_dim = self.width().min(self.height());
-            min_dim >= 4 && (self.total_cells() % 4 == 0)
+            min_dim >= 4 && self.total_cells().is_multiple_of(4)
         } else {
             self.satisfies_divisibility(&[piece_size])
         }
