@@ -111,3 +111,129 @@ pub fn assign_percentile_difficulties(evil_scores: &[f64]) -> Vec<Difficulty> {
 
     result
 }
+
+/// Classe global de hostilidade combinatória de um genoma procedural.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum GenomeClass {
+    /// Classe A (Harmônica): Dv >= 35%
+    ClassA,
+    /// Classe B (Estratégica): 20% <= Dv < 35%
+    ClassB,
+    /// Classe C (Labiríntica): 8% <= Dv < 20% ou taxa de solução única > 60%
+    ClassC,
+    /// Classe S (Maligna / Pesadelo): Dv < 8%
+    ClassS,
+}
+
+impl GenomeClass {
+    /// Retorna o caractere identificador da classe ('A', 'B', 'C', 'S').
+    pub const fn code(self) -> char {
+        match self {
+            Self::ClassA => 'A',
+            Self::ClassB => 'B',
+            Self::ClassC => 'C',
+            Self::ClassS => 'S',
+        }
+    }
+
+    /// Retorna o título descritivo oficial da classe de genoma.
+    pub const fn title(self) -> &'static str {
+        match self {
+            Self::ClassA => "Harmônica",
+            Self::ClassB => "Estratégica",
+            Self::ClassC => "Labiríntica",
+            Self::ClassS => "Maligna",
+        }
+    }
+}
+
+/// Classifica o genoma a partir da taxa de viabilidade, taxa de solução única e mediana de S_M.
+pub fn classify_genome(viability_rate: f64, unique_sol_rate: f64, _median_sm: f64) -> GenomeClass {
+    if viability_rate >= 0.35 {
+        GenomeClass::ClassA
+    } else if viability_rate < 0.08 {
+        GenomeClass::ClassS
+    } else if unique_sol_rate > 0.60 || viability_rate < 0.20 {
+        GenomeClass::ClassC
+    } else {
+        GenomeClass::ClassB
+    }
+}
+
+/// Resultado consolidado da amostragem de Monte Carlo de um universo.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct MonteCarloSampleResult {
+    pub sample_count: usize,
+    pub viable_count: usize,
+    pub unique_solution_count: usize,
+    pub median_evil_score: f64,
+    pub viability_rate: f64,
+    pub unique_solution_rate: f64,
+    pub classification: GenomeClass,
+}
+
+/// Processa as métricas de busca da amostragem determinística gerando o sumário estatístico.
+pub fn evaluate_monte_carlo_sample(
+    results: &[SearchMetrics],
+    evil_scores: &[f64],
+) -> MonteCarloSampleResult {
+    let sample_count = results.len();
+    if sample_count == 0 {
+        return MonteCarloSampleResult {
+            sample_count: 0,
+            viable_count: 0,
+            unique_solution_count: 0,
+            median_evil_score: 0.0,
+            viability_rate: 0.0,
+            unique_solution_rate: 0.0,
+            classification: GenomeClass::ClassS,
+        };
+    }
+
+    let mut viable_count = 0;
+    let mut unique_solution_count = 0;
+    let mut viable_scores = Vec::new();
+
+    for (i, r) in results.iter().enumerate() {
+        if r.solutions > 0 {
+            viable_count += 1;
+            if r.solutions == 1 {
+                unique_solution_count += 1;
+            }
+            if let Some(&s) = evil_scores.get(i) {
+                viable_scores.push(s);
+            }
+        }
+    }
+
+    let viability_rate = (viable_count as f64) / (sample_count as f64);
+    let unique_solution_rate = if viable_count > 0 {
+        (unique_solution_count as f64) / (viable_count as f64)
+    } else {
+        0.0
+    };
+
+    let median_evil_score = if viable_scores.is_empty() {
+        0.0
+    } else {
+        viable_scores.sort_by(|a, b| a.partial_cmp(b).unwrap_or(core::cmp::Ordering::Equal));
+        let mid = viable_scores.len() / 2;
+        if viable_scores.len().is_multiple_of(2) {
+            (viable_scores[mid - 1] + viable_scores[mid]) / 2.0
+        } else {
+            viable_scores[mid]
+        }
+    };
+
+    let classification = classify_genome(viability_rate, unique_solution_rate, median_evil_score);
+
+    MonteCarloSampleResult {
+        sample_count,
+        viable_count,
+        unique_solution_count,
+        median_evil_score,
+        viability_rate,
+        unique_solution_rate,
+        classification,
+    }
+}

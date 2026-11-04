@@ -40,8 +40,9 @@ pub use inventory::{
 };
 pub use lut::{EMBEDDED_LUT_BYTES, LutError, TopologyLut, serialize_lut_binary};
 pub use metrics::{
-    SearchMetrics, assign_percentile_difficulties, calculate_anchor_min, calculate_evil_score,
-    classify_by_percentile,
+    GenomeClass, MonteCarloSampleResult, SearchMetrics, assign_percentile_difficulties,
+    calculate_anchor_min, calculate_evil_score, classify_by_percentile, classify_genome,
+    evaluate_monte_carlo_sample,
 };
 pub use mining::{PiecePermissiveness, compute_face_valid_masks, evaluate_piece_candidate};
 pub use mixed_radix::{MixedRadixCodec, UniverseCodec, UniverseParams};
