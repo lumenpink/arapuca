@@ -1,7 +1,7 @@
 # Spec: Contabilizar Nós de Árvore Ponderados por Profundidade
 
 - **Ticket:** #27
-- **Status:** Concluído e Validado (Fase 9)
+- **Status:** Concluído e Validado (Fase 9 - Aprovado)
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
