@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #46
 
 **Título:** feat(cli): adicionar comando day para consulta e solução do desafio diário CAN#DAY  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #46  
 **Contexto:** Subcomando CLI `arapuca day` para consulta, renderização e resolução direta do desafio diário global `CAN#DAY` (calculado de forma determinística a partir de dias desde a época unix).
 
