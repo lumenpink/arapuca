@@ -10,8 +10,7 @@ fn test_ciencia_page_structure() {
         .expect("Raiz do workspace não encontrada");
 
     let page_path = workspace_root.join("site/ciencia.html");
-    let content = fs::read_to_string(&page_path)
-        .expect("Falha ao ler site/ciencia.html");
+    let content = fs::read_to_string(&page_path).expect("Falha ao ler site/ciencia.html");
 
     assert!(content.contains("A Ciência da Arapuca"));
     assert!(content.contains("Exact Cover"));
