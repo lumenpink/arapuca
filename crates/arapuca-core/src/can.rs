@@ -26,14 +26,19 @@ pub const CAN_OBSTACLES_COORDS: [(usize, usize); 8] = [
     (4, 0),
 ];
 
-pub const CAN_OBSTACLES_MASK: u64 = (1u64 << (0 * 8 + 0))
-    | (1u64 << (0 * 8 + 7))
-    | (1u64 << (1 * 8 + 2))
-    | (1u64 << (2 * 8 + 4))
-    | (1u64 << (2 * 8 + 5))
-    | (1u64 << (2 * 8 + 7))
-    | (1u64 << (3 * 8 + 6))
-    | (1u64 << (4 * 8 + 0));
+/// Converte coordenada (linha, coluna) em índice linear de bitboard.
+pub const fn cell_idx(row: usize, col: usize) -> usize {
+    row * CAN_COLS + col
+}
+
+pub const CAN_OBSTACLES_MASK: u64 = (1u64 << cell_idx(0, 0))
+    | (1u64 << cell_idx(0, 7))
+    | (1u64 << cell_idx(1, 2))
+    | (1u64 << cell_idx(2, 4))
+    | (1u64 << cell_idx(2, 5))
+    | (1u64 << cell_idx(2, 7))
+    | (1u64 << cell_idx(3, 6))
+    | (1u64 << cell_idx(4, 0));
 
 pub const CAN_ACTIVE_MASK: u64 = ((1u64 << CAN_CELLS) - 1) ^ CAN_OBSTACLES_MASK;
 
@@ -200,46 +205,46 @@ impl CanBoard {
         let mut grid = [None; CAN_CELLS];
 
         // L0: XX, E, T, C, E, T, C, XX
-        grid[0 * 8 + 1] = Some(Symbol::E);
-        grid[0 * 8 + 2] = Some(Symbol::T);
-        grid[0 * 8 + 3] = Some(Symbol::C);
-        grid[0 * 8 + 4] = Some(Symbol::E);
-        grid[0 * 8 + 5] = Some(Symbol::T);
-        grid[0 * 8 + 6] = Some(Symbol::C);
+        grid[cell_idx(0, 1)] = Some(Symbol::E);
+        grid[cell_idx(0, 2)] = Some(Symbol::T);
+        grid[cell_idx(0, 3)] = Some(Symbol::C);
+        grid[cell_idx(0, 4)] = Some(Symbol::E);
+        grid[cell_idx(0, 5)] = Some(Symbol::T);
+        grid[cell_idx(0, 6)] = Some(Symbol::C);
 
         // L1: C, T, XX, E, C, E, T, E
-        grid[1 * 8 + 0] = Some(Symbol::C);
-        grid[1 * 8 + 1] = Some(Symbol::T);
-        grid[1 * 8 + 3] = Some(Symbol::E);
-        grid[1 * 8 + 4] = Some(Symbol::C);
-        grid[1 * 8 + 5] = Some(Symbol::E);
-        grid[1 * 8 + 6] = Some(Symbol::T);
-        grid[1 * 8 + 7] = Some(Symbol::E);
+        grid[cell_idx(1, 0)] = Some(Symbol::C);
+        grid[cell_idx(1, 1)] = Some(Symbol::T);
+        grid[cell_idx(1, 3)] = Some(Symbol::E);
+        grid[cell_idx(1, 4)] = Some(Symbol::C);
+        grid[cell_idx(1, 5)] = Some(Symbol::E);
+        grid[cell_idx(1, 6)] = Some(Symbol::T);
+        grid[cell_idx(1, 7)] = Some(Symbol::E);
 
         // L2: E, C, T, C, XX, XX, E, XX
-        grid[2 * 8 + 0] = Some(Symbol::E);
-        grid[2 * 8 + 1] = Some(Symbol::C);
-        grid[2 * 8 + 2] = Some(Symbol::T);
-        grid[2 * 8 + 3] = Some(Symbol::C);
-        grid[2 * 8 + 6] = Some(Symbol::E);
+        grid[cell_idx(2, 0)] = Some(Symbol::E);
+        grid[cell_idx(2, 1)] = Some(Symbol::C);
+        grid[cell_idx(2, 2)] = Some(Symbol::T);
+        grid[cell_idx(2, 3)] = Some(Symbol::C);
+        grid[cell_idx(2, 6)] = Some(Symbol::E);
 
         // L3: T, E, C, T, E, C, XX, T
-        grid[3 * 8 + 0] = Some(Symbol::T);
-        grid[3 * 8 + 1] = Some(Symbol::E);
-        grid[3 * 8 + 2] = Some(Symbol::C);
-        grid[3 * 8 + 3] = Some(Symbol::T);
-        grid[3 * 8 + 4] = Some(Symbol::E);
-        grid[3 * 8 + 5] = Some(Symbol::C);
-        grid[3 * 8 + 7] = Some(Symbol::T);
+        grid[cell_idx(3, 0)] = Some(Symbol::T);
+        grid[cell_idx(3, 1)] = Some(Symbol::E);
+        grid[cell_idx(3, 2)] = Some(Symbol::C);
+        grid[cell_idx(3, 3)] = Some(Symbol::T);
+        grid[cell_idx(3, 4)] = Some(Symbol::E);
+        grid[cell_idx(3, 5)] = Some(Symbol::C);
+        grid[cell_idx(3, 7)] = Some(Symbol::T);
 
         // L4: XX, T, E, C, T, E, C, T
-        grid[4 * 8 + 1] = Some(Symbol::T);
-        grid[4 * 8 + 2] = Some(Symbol::E);
-        grid[4 * 8 + 3] = Some(Symbol::C);
-        grid[4 * 8 + 4] = Some(Symbol::T);
-        grid[4 * 8 + 5] = Some(Symbol::E);
-        grid[4 * 8 + 6] = Some(Symbol::C);
-        grid[4 * 8 + 7] = Some(Symbol::T);
+        grid[cell_idx(4, 1)] = Some(Symbol::T);
+        grid[cell_idx(4, 2)] = Some(Symbol::E);
+        grid[cell_idx(4, 3)] = Some(Symbol::C);
+        grid[cell_idx(4, 4)] = Some(Symbol::T);
+        grid[cell_idx(4, 5)] = Some(Symbol::E);
+        grid[cell_idx(4, 6)] = Some(Symbol::C);
+        grid[cell_idx(4, 7)] = Some(Symbol::T);
 
         Self { grid }
     }
