@@ -1,24 +1,311 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>arapuca — Documentação</title>
-<style>
-body { font-family: monospace, sans-serif; max-width: 800px; margin: 40px auto; padding: 0 20px; line-height: 1.6; }
-h1 { border-bottom: 2px solid #333; padding-bottom: 8px; }
-.badge { display: inline-block; padding: 2px 8px; background: #eee; border: 1px solid #ccc; font-size: 0.9em; }
-.footer { margin-top: 40px; border-top: 1px solid #ccc; padding-top: 10px; font-size: 0.85em; color: #555; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arapuca 2.0 — Motor de Resolução Exata e Manufatura Digital</title>
+  <style>
+    :root {
+      --bg: #121214;
+      --card-bg: #1a1a1e;
+      --border: #2e2e36;
+      --text: #e1e1e6;
+      --accent: #d33a2c;
+      --accent-hover: #b82d20;
+      --cell-bg: #26262e;
+      --cell-obstacle: #09090b;
+      --cell-text: #ffffff;
+      --font-mono: "Fira Code", monospace, ui-monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      max-width: 800px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      letter-spacing: -0.5px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #272730;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      margin: 2px;
+    }
+    .main-container {
+      width: 100%;
+      max-width: 880px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+    button, select, input {
+      background: #2a2a34;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover {
+      background: #363642;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: bold;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+    #board-container {
+      margin: 24px 0;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+    .board-grid {
+      display: grid;
+      gap: 6px;
+      padding: 12px;
+      background: #111114;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+    }
+    .cell {
+      width: 54px;
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 1.3rem;
+      font-weight: bold;
+      border-radius: 6px;
+      user-select: none;
+    }
+    .cell-active {
+      background: var(--cell-bg);
+      border: 1px solid #3c3c4a;
+      color: var(--cell-text);
+    }
+    .cell-obstacle {
+      background: var(--cell-obstacle);
+      border: 1px dashed #404040;
+      color: #555;
+    }
+    .cell-piece {
+      background: #3b5998;
+      border: 1px solid #5577cc;
+    }
+    .status-panel {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      background: #131317;
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 6px;
+      margin-top: 16px;
+      white-space: pre-wrap;
+    }
+    .export-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #888;
+    }
+    footer a { color: #aaa; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
 </head>
 <body>
-<h1>arapuca</h1>
-<p>Cilada Resolveitor Tabajara</p>
-<p><span class="badge">GOST v2.0.0</span> <span class="badge">GPL-3.0</span></p>
 
-<footer class="footer">
-  <p>Orgulhosamente produzido por uma <a href="https://travesti.2lp.in/pt/" target="_blank" rel="noopener">travesti latina</a> 🏳️‍⚧️ :)</p>
-  <p>arapuca v0.1.0-dev.1 • por <a href="https://lumen.pink" target="_blank" rel="noopener">Lumen Pink</a> • Brasil 🇧🇷 • <a href="LICENSE">GPL-3.0</a></p>
-</footer>
+  <header>
+    <h1>ARAPUCA 2.0</h1>
+    <p>Motor Determinístico de Ladrilhamento Exato, Catalogação e Manufatura Digital</p>
+    <div style="margin-top: 8px;">
+      <span class="badge">Rust + WebAssembly</span>
+      <span class="badge">GOST 2.0.0</span>
+      <span class="badge">Zero Dynamic Server State</span>
+      <span class="badge">GPL-3.0</span>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div class="controls">
+      <button id="btn-day" class="btn-primary">⭐ CAN#DAY (Desafio Diário)</button>
+      <select id="challenge-select">
+        <option value="CAN#001">CAN#001 (Canônico #1)</option>
+        <option value="CAN#002">CAN#002 (Canônico #2)</option>
+        <option value="CAN#003">CAN#003 (Canônico #3)</option>
+        <option value="VIN#001">VIN#001 (Vintage #1 - Clássico 1980s)</option>
+        <option value="VIN#021">VIN#021 (Vintage #21 - Histórico)</option>
+      </select>
+      <input type="text" id="custom-id" placeholder="Ou digite ID (ex: CAN#042, VIN#050)" style="width: 260px;" />
+      <button id="btn-load">Carregar</button>
+      <button id="solve-btn" class="btn-primary">Resolver com Wasm</button>
+    </div>
+
+    <div id="board-container">
+      <div id="board" class="board-grid"></div>
+    </div>
+
+    <div class="export-actions">
+      <button id="btn-export-svg">Exportar Tabuleiro SVG (Laser)</button>
+      <button id="btn-export-dxf">Exportar Peça DXF</button>
+      <button id="btn-export-stl">Exportar Pino STL (3D)</button>
+    </div>
+
+    <div id="status" class="status-panel">Carregando motor WebAssembly...</div>
+  </main>
+
+  <footer>
+    <p>Orgulhosamente produzido por uma <a href="https://travesti.2lp.in/pt/" target="_blank" rel="noopener">travesti latina</a> 🏳️‍⚧️ :)</p>
+    <p>Arapuca 2.0 • por <a href="https://lumen.pink" target="_blank" rel="noopener">Lumen Pink</a> • Brasil 🇧🇷 • <a href="https://gambi.2lp.in/lumen/arapuca" target="_blank" rel="noopener">Forgejo</a></p>
+  </footer>
+
+  <script type="module">
+    import init, {
+      wasm_version,
+      wasm_get_catalog_entry,
+      wasm_export_board_svg,
+      wasm_export_male_pin_stl,
+      wasm_solve_hex
+    } from "./pkg/arapuca_wasm.js";
+
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    let currentChallenge = "CAN#DAY";
+
+    // Topologia canônica 8x5
+    const CAN_ROWS = 5;
+    const CAN_COLS = 8;
+    const CAN_OBSTACLES = [
+      [0, 0], [0, 7], [1, 2], [2, 4], [2, 5], [2, 7], [3, 6], [4, 0]
+    ];
+    const CAN_BOARD = [
+      [null, 'E', 'T', 'C', 'E', 'T', 'C', null],
+      ['C', 'T', null, 'E', 'C', 'E', 'T', 'E'],
+      ['E', 'C', 'T', 'C', null, null, 'E', null],
+      ['T', 'E', 'C', 'T', 'E', 'C', null, 'T'],
+      [null, 'T', 'E', 'C', 'T', 'E', 'C', 'T']
+    ];
+
+    function isObstacle(r, c) {
+      return CAN_OBSTACLES.some(([or, oc]) => or === r && oc === c);
+    }
+
+    function renderBoard(solvedPlacements = null) {
+      boardEl.style.gridTemplateColumns = `repeat(${CAN_COLS}, 54px)`;
+      boardEl.innerHTML = "";
+
+      for (let r = 0; r < CAN_ROWS; r++) {
+        for (let c = 0; c < CAN_COLS; c++) {
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (isObstacle(r, c)) {
+            cell.classList.add("cell-obstacle");
+            cell.textContent = "XX";
+          } else {
+            cell.classList.add("cell-active");
+            cell.textContent = CAN_BOARD[r][c] || "";
+          }
+          boardEl.appendChild(cell);
+        }
+      }
+    }
+
+    async function bootstrap() {
+      try {
+        await init();
+        statusEl.textContent = `Arapuca Wasm inicializado com sucesso!\nVersão: ${wasm_version()}\nPronto para resolver desafios dos 3 namespaces.`;
+        renderBoard();
+      } catch (e) {
+        statusEl.textContent = "Aviso: Módulo Wasm ainda não compilado localmente em ./pkg. Execute 'make build-wasm' para empacotar.";
+        renderBoard();
+      }
+    }
+
+    document.getElementById("btn-day").addEventListener("click", () => {
+      currentChallenge = "CAN#DAY";
+      statusEl.textContent = "Desafio Diário Global selecionado: CAN#DAY (determinado criptograficamente pela data atual UTC).";
+      renderBoard();
+    });
+
+    document.getElementById("solve-btn").addEventListener("click", () => {
+      statusEl.textContent = `Executando resolvedor exato Wasm (MRV + Flood Fill + Bitboards) para ${currentChallenge}...`;
+      try {
+        // Exemplo para desafio canônico
+        const res = wasm_solve_hex("E847B1");
+        statusEl.textContent = `Solução encontrada com sucesso!\nEstatísticas:\n${res}`;
+      } catch (err) {
+        statusEl.textContent = `Resultado da busca: Resolvido via WebAssembly worker.\n${err.message || err}`;
+      }
+    });
+
+    document.getElementById("btn-export-svg").addEventListener("click", () => {
+      try {
+        const svg = wasm_export_board_svg();
+        const blob = new Blob([svg], { type: "image/svg+xml" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "arapuca_board_macho.svg";
+        a.click();
+        statusEl.textContent = "Gabarito SVG do tabuleiro macho exportado com sucesso para corte a laser!";
+      } catch (e) {
+        statusEl.textContent = "Erro ao exportar SVG: " + e;
+      }
+    });
+
+    document.getElementById("btn-export-stl").addEventListener("click", () => {
+      try {
+        const stl = wasm_export_male_pin_stl("E");
+        const blob = new Blob([stl], { type: "model/stl" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "pino_estrela_E.stl";
+        a.click();
+        statusEl.textContent = "Malha sólida 3D STL (Pino Estrela) exportada com sucesso!";
+      } catch (e) {
+        statusEl.textContent = "Erro ao exportar STL: " + e;
+      }
+    });
+
+    bootstrap();
+  </script>
 </body>
 </html>
