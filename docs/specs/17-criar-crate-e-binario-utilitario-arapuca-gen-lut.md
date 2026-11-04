@@ -25,3 +25,9 @@ Este crate é um utilitário de mineração e build offline que:
 - Binário executável via `cargo run -p arapuca-gen-lut`.
 - Funções de enumeração combinatória testadas com valores de $\binom{N}{B}$.
 - Compilação limpa no workspace e suíte de testes passando.
+
+### 4. Laudo de Resolução (Fase 9)
+- **Status:** Concluído com sucesso.
+- **Implementações:** Crate `arapuca-gen-lut` criado no workspace com lib exportando `comb_bits` (Gosper's hack) e binário CLI com subcomando `scan`.
+- **Validações:** Suíte `tests/comb_test.rs` executada com 100% de sucesso; binário testado; cargo fmt e clippy sem warnings.
+
