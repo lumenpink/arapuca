@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #48
 
 **Título:** feat(site): interface web interativa com arapuca-wasm  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #48  
 **Contexto:** Interface SPA moderna servida em `site/` (Cloudflare Pages/Workers) carregando `arapuca_wasm.js` e `.wasm` para permitir a jogabilidade, visualização de desafios nos 3 namespaces (`CAN`, `VIN`, `GEN`), desafio diário (`CAN#DAY`), solução interativa e download de artefatos CAD (SVG/STL).
 
