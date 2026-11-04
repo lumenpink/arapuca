@@ -7,6 +7,7 @@ use arapuca_core::solver::{FastSolver, classify, compute_anchoring_metrics, comp
 use serde::{Deserialize, Serialize};
 use wasm_bindgen::prelude::*;
 
+/// Estrutura de dados serializada para relatório de resolução WASM.
 #[derive(Serialize, Deserialize)]
 pub struct WasmSolveReport {
     pub hex: String,
