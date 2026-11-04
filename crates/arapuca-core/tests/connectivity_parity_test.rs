@@ -52,8 +52,8 @@ fn test_bipartite_parity_and_t4_constraint() {
     // Let's create an asymmetrical mask with delta = 2
     let mut blind_mask = 0u64;
     // 5 white cells and 3 black cells as obstacles -> delta increases by 2
-    let white_obstacles = [1, 3, 5, 7, 9]; // indices of white cells
-    let black_obstacles = [0, 2, 4]; // indices of black cells
+    let white_obstacles = [1, 3, 5, 7, 8]; // indices of white cells: (0,1), (0,3), (0,5), (0,7), (1,0)
+    let black_obstacles = [0, 2, 4]; // indices of black cells: (0,0), (0,2), (0,4)
     for &idx in &white_obstacles {
         blind_mask |= 1u64 << idx;
     }

@@ -150,6 +150,105 @@ impl BoardTopology {
         let idx = self.pos_to_index(row, col);
         (self.playable_mask() & (1u64 << idx)) != 0
     }
+
+    /// Retorna a máscara de bits dos 4 vizinhos ortogonais (von Neumann) da célula.
+    pub fn orthogonal_neighbors_mask(&self, index: usize) -> u64 {
+        let (row, col) = self.index_to_pos(index);
+        let mut neighbors = 0u64;
+        if row > 0 {
+            neighbors |= 1u64 << self.pos_to_index(row - 1, col);
+        }
+        if row + 1 < self.height() {
+            neighbors |= 1u64 << self.pos_to_index(row + 1, col);
+        }
+        if col > 0 {
+            neighbors |= 1u64 << self.pos_to_index(row, col - 1);
+        }
+        if col + 1 < self.width() {
+            neighbors |= 1u64 << self.pos_to_index(row, col + 1);
+        }
+        neighbors
+    }
+
+    /// Executa flood fill sobre o conjunto de células disponíveis a partir do índice inicial.
+    pub fn flood_fill_component(&self, start_idx: usize, available_mask: u64) -> u64 {
+        if (available_mask & (1u64 << start_idx)) == 0 {
+            return 0;
+        }
+        let mut component = 1u64 << start_idx;
+        let mut frontier = component;
+        while frontier != 0 {
+            let mut next_frontier = 0u64;
+            let mut current = frontier;
+            while current != 0 {
+                let cell = current.trailing_zeros() as usize;
+                current &= current - 1;
+                let neighbors = self.orthogonal_neighbors_mask(cell) & available_mask;
+                let unvisited = neighbors & !component;
+                next_frontier |= unvisited;
+                component |= unvisited;
+            }
+            frontier = next_frontier;
+        }
+        component
+    }
+
+    /// Extrai todas as componentes conexas ortogonais presentes nas células jogáveis livres.
+    pub fn connected_components(&self) -> Vec<u64> {
+        let mut remaining = self.playable_mask();
+        let mut components = Vec::new();
+        while remaining != 0 {
+            let start = remaining.trailing_zeros() as usize;
+            let comp = self.flood_fill_component(start, remaining);
+            components.push(comp);
+            remaining &= !comp;
+        }
+        components
+    }
+
+    /// Retorna a quantidade de componentes conexas ortogonais das células jogáveis.
+    pub fn connected_components_count(&self) -> usize {
+        self.connected_components().len()
+    }
+
+    /// Invariante topológico beta_0(G \ B) = 1 (conectividade simples ortogonal).
+    pub fn is_simply_connected(&self) -> bool {
+        self.connected_components_count() == 1
+    }
+
+    /// Quantidade de células pretas na coloração bipartida de xadrez: (r + c) % 2 == 0.
+    pub fn black_cells_count(&self) -> usize {
+        let mut count = 0;
+        let mut mask = self.playable_mask();
+        while mask != 0 {
+            let idx = mask.trailing_zeros() as usize;
+            mask &= mask - 1;
+            let (r, c) = self.index_to_pos(idx);
+            if (r + c).is_multiple_of(2) {
+                count += 1;
+            }
+        }
+        count
+    }
+
+    /// Quantidade de células brancas na coloração bipartida de xadrez: (r + c) % 2 != 0.
+    pub fn white_cells_count(&self) -> usize {
+        self.playable_count() - self.black_cells_count()
+    }
+
+    /// Disparidade absoluta entre células pretas e brancas no grid jogável: |C_preto - C_branco|.
+    pub fn bipartite_delta(&self) -> usize {
+        let black = self.black_cells_count() as isize;
+        let white = self.white_cells_count() as isize;
+        (black - white).unsigned_abs()
+    }
+
+    /// Valida se a disparidade de xadrez do grid pode ser coberta por n tetraminós T4.
+    pub fn satisfies_bipartite_parity(&self, t4_count: usize) -> bool {
+        let delta = self.bipartite_delta();
+        let max_absorbable = 2 * t4_count;
+        delta <= max_absorbable && (delta % 4 == max_absorbable % 4)
+    }
 }
 
 const fn gcd_usize(mut a: usize, mut b: usize) -> usize {
