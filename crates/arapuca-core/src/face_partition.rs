@@ -67,7 +67,7 @@ pub fn find_valid_face_assignments(
         let mut sum = SymbolCounts::default();
         for (i, p) in hand.iter().enumerate() {
             let f = assignment.face(i);
-            sum = sum + p.symbol_counts(f);
+            sum += p.symbol_counts(f);
         }
 
         if sum == target_symbols {
