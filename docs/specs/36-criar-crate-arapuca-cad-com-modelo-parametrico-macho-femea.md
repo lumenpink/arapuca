@@ -1,7 +1,7 @@
 # Spec: Criar Crate arapuca-cad com Modelo Paramétrico Macho-Fêmea
 
 - **Ticket:** #36
-- **Status:** Em Especificação
+- **Status:** Concluído
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
