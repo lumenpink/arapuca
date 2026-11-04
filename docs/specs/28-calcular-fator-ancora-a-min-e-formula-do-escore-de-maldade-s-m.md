@@ -1,7 +1,7 @@
 # Spec: Calcular Fator Âncora A_min e Fórmula do Escore de Maldade S_M
 
 - **Ticket:** #28
-- **Status:** Em Especificação
+- **Status:** Concluído e Validado (Fase 9)
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
