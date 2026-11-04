@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #44
 
 **Título:** feat(cli): renderizar tabuleiro com obstáculos XX e figuras táteis em ASCII rico  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #44  
 **Contexto:** Renderização rica em terminal dos tabuleiros dos 3 namespaces (VIN 7x4, CAN 8x5 com obstáculos XX e símbolos E, T, C, L, e GEN).
 
