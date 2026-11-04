@@ -116,3 +116,22 @@ fn test_site_ghost_scale_and_leftmost_anchoring() {
     assert!(content.contains("piece-shape-wrapper"));
     assert!(content.contains("updateGhostView"));
 }
+
+#[test]
+fn test_site_no_orphan_syntax_errors() {
+    let manifest_dir = env!("CARGO_MANIFEST_DIR");
+    let workspace_root = Path::new(manifest_dir)
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("Raiz do workspace não encontrada");
+
+    let html_path = workspace_root.join("site/index.html");
+    let content = fs::read_to_string(&html_path).expect("Falha ao ler site/index.html");
+
+    // Garante que não há fechamento órfão duplo de função que cause SyntaxError no script
+    let bad_orphan = "      }\n\n      renderBoard();\n      renderTray(currentPieces);\n      updateStats();\n      checkVictory();\n      return true;\n    }";
+    assert!(
+        !content.contains(bad_orphan),
+        "Fragmento sintático residual órfão detectado em site/index.html"
+    );
+}
