@@ -71,9 +71,7 @@ pub fn dihedral_orbit(mask: u64, width: usize, height: usize) -> Vec<u64> {
         }
 
         // Anti-diagonal: (r, c) -> (W - 1 - c, W - 1 - r)
-        let m_antidiag = transform_mask(mask, width, height, |r, c| {
-            (width - 1 - c, width - 1 - r)
-        });
+        let m_antidiag = transform_mask(mask, width, height, |r, c| (width - 1 - c, width - 1 - r));
         if !orbit.contains(&m_antidiag) {
             orbit.push(m_antidiag);
         }
