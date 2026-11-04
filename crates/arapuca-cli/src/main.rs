@@ -118,8 +118,12 @@ enum Commands {
         hex: String,
     },
 
-    /// Exibe a representação gráfica do tabuleiro oficial vazio com suas formas (◯, ✕, □)
-    Board,
+    /// Exibe a representação gráfica do tabuleiro vazio (vintage VIN 4x7 ou canônico CAN 8x5)
+    Board {
+        /// Namespace ou tipo do tabuleiro: "can", "vin"
+        #[arg(default_value = "can")]
+        namespace: String,
+    },
 
     /// Lista as 14 peças do jogo com estatísticas de posições válidas e descartadas
     Pieces {
@@ -170,7 +174,7 @@ fn main() -> ExitCode {
             format,
         } => handle_catalog(original, &sort_by, reverse, &format),
         Commands::Inspect { hex } => handle_inspect(&hex),
-        Commands::Board => handle_board(),
+        Commands::Board { namespace } => handle_board(&namespace),
         Commands::Pieces { sort_by, reverse } => handle_pieces(&sort_by, reverse),
     }
 }
@@ -916,9 +920,18 @@ fn handle_inspect(hex: &str) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn handle_board() -> ExitCode {
-    println!("=== Tabuleiro Oficial Cilada (Estrela) 4x7 ===");
-    println!("Formas: b = Bolinha (10) | c = Cruz (9) | q = Quadrado (9)\n");
-    println!("{}", render_board());
+fn handle_board(namespace: &str) -> ExitCode {
+    match namespace.to_ascii_lowercase().as_str() {
+        "vin" | "vintage" => {
+            println!("=== Tabuleiro Oficial Vintage Cilada (Estrela) 4x7 ===");
+            println!("Formas: b = Bolinha (10) | c = Cruz (9) | q = Quadrado (9)\n");
+            println!("{}", render_board());
+        }
+        _ => {
+            println!("=== Tabuleiro Oficial Canônico Arapuca 2.0 (CAN) 8x5 ===");
+            println!("Símbolos: E = Estrela | T = Trevo | C = Círculo | XX = Obstáculo Fixo\n");
+            println!("{}", arapuca_cli::render::render_canonical_board());
+        }
+    }
     ExitCode::SUCCESS
 }

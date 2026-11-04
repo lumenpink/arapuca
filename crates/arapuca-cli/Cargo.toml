@@ -7,6 +7,10 @@ license.workspace = true
 repository.workspace = true
 description = "Interface CLI para o resolvedor do jogo Cilada"
 
+[lib]
+name = "arapuca_cli"
+path = "src/lib.rs"
+
 [[bin]]
 name = "arapuca"
 path = "src/main.rs"
