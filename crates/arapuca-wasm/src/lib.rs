@@ -3,10 +3,15 @@
 //! Permite execução non-blocking do resolvedor, gerador procedural e exportadores CAD.
 
 pub mod solver_bindings;
+pub mod worker_bindings;
 
 use wasm_bindgen::prelude::*;
 
 pub use solver_bindings::{WasmSolutionCapture, WasmSolveReport, capture_solution_json, solve_hex};
+pub use worker_bindings::{
+    WasmMonteCarloReport, WasmResolvedIdentifier, evaluate_genome_monte_carlo,
+    resolve_challenge_identifier,
+};
 
 /// Retorna a versão canônica do motor Arapuca compilado em WebAssembly.
 #[wasm_bindgen]
