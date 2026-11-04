@@ -9,7 +9,7 @@ members = [
 ]
 
 [workspace.package]
-version = "1.1.0-dev.207+20261104.4c9e77d"
+version = "1.1.0-dev.208+20261104.b8845e1"
 edition = "2024"
 authors = ["Lumen Pink <hi@lumen.pink>"]
 license = "GPL-3.0-or-later"
