@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #53
 
 **Título:** docs(site): criar documento formal a ciência da arapuca  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #53  
 **Contexto:** Criação da página `site/ciencia.html`, contendo todo o rigor matemático, formalismo algébrico e fundamentos teóricos do Arapuca 2.0.
 
