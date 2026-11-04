@@ -35,3 +35,9 @@ A especificação do Arapuca 2.0 (Seção 4.2) define formalmente três modos de
 - Geração correta de orientações únicas no Modo 0 (até 4), Modo 1 e Modo 2 (até 8).
 - Preservação da correspondência espacial símbolo-célula após rotações e reflexões.
 - Testes unitários validando quiralidade, reflexão e símbolos independentes.
+
+### 4. Laudo de Resolução (Fase 9)
+- **Status:** Concluído com sucesso.
+- **Implementações:** `ChiralityMode`, `PieceFace`, `PieceOrientation` e `PolyominoPiece` implementados com reflexão axial e rotações planas com deduplicação geométrica.
+- **Validações:** Suíte `tests/polyomino_test.rs` executada com aprovação total em Modo 0, 1 e 2; deduplicação de tetrôminos simétricos validada; linters e suítes anteriores 100% íntegros.
+
