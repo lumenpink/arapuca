@@ -4,6 +4,9 @@ use crate::params::CadParams;
 use crate::symbol_path::render_symbol_svg_path;
 use arapuca_core::can::{CAN_COLS, CAN_ROWS, CanBoard};
 
+/// Margem de moldura ao redor da área ativa em mm.
+pub const BOARD_MARGIN_MM: f64 = 10.0;
+
 /// Exporta o tabuleiro macho oficial 8x5 com pinos elevados em formato vetorial SVG.
 ///
 /// Utiliza padrão cromático industrial para cortadoras a laser:
