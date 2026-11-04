@@ -1,0 +1,17 @@
+[package]
+name = "arapuca-wasm"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+arapuca-core = { path = "../arapuca-core" }
+arapuca-cad = { path = "../arapuca-cad" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+wasm-bindgen = "0.2"

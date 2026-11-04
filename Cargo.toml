@@ -5,10 +5,11 @@ members = [
     "crates/arapuca-core",
     "crates/arapuca-cli",
     "crates/arapuca-gen-lut",
+    "crates/arapuca-wasm",
 ]
 
 [workspace.package]
-version = "1.1.0-dev.154+20261104.9612491"
+version = "1.1.0-dev.155+20261104.4e130f2"
 edition = "2024"
 authors = ["Lumen Pink <hi@lumen.pink>"]
 license = "GPL-3.0-or-later"
