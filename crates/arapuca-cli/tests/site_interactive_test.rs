@@ -36,6 +36,7 @@ fn test_site_tetromino_shapes_drag_drop_and_victory() {
 
     // Verifica anatomia geométrica dos tetraminós canônicos (I, O, L, Z, T)
     assert!(content.contains("TETROMINO_SHAPES"));
+    assert!(content.contains("SHAPE_PALETTE"));
     // Verifica suporte a arrastar e soltar (drag and drop)
     assert!(
         content.contains("draggable")
