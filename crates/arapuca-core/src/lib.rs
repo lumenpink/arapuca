@@ -12,6 +12,7 @@ pub mod piece;
 pub mod shape;
 pub mod solver;
 pub mod symbol;
+pub mod symmetry;
 
 pub use board::{
     BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_FULL_MASK_U64, BOARD_ROWS,
@@ -31,3 +32,4 @@ pub use solver::{
     BoardSolution, Difficulty, FastSolver, PlacedPiece, PuzzleReport, SolveStats, classify,
 };
 pub use symbol::{Symbol, SymbolCounts};
+pub use symmetry::{SymmetryFilters, is_achiral, is_chiral, is_isotropic, is_straight};
