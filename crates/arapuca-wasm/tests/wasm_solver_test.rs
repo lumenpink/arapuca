@@ -6,15 +6,32 @@ use arapuca_wasm::{capture_solution_json, solve_hex};
 fn test_wasm_solve_hex_known_challenge() {
     let ch1 = get_original_challenge(1, None).expect("Desafio 1 original");
     let hex = inventory_to_hex(&ch1.to_inventory());
+    println!("ch1 hex: {}", hex);
 
     let json_res = solve_hex(&hex).expect("Resolução de hex válido");
-    assert!(json_res.contains("\"solutions\":"), "JSON deve conter solutions");
-    assert!(json_res.contains("\"difficulty\":"), "JSON deve conter difficulty");
-    assert!(json_res.contains("\"evil_score\":"), "JSON deve conter evil_score");
+    println!("solve_hex result: {}", json_res);
+    assert!(
+        json_res.contains("\"solutions\":"),
+        "JSON deve conter solutions"
+    );
+    assert!(
+        json_res.contains("\"difficulty\":"),
+        "JSON deve conter difficulty"
+    );
+    assert!(
+        json_res.contains("\"evil_score\":"),
+        "JSON deve conter evil_score"
+    );
 
     let sol_json = capture_solution_json(&hex).expect("Captura de solução válida");
-    assert!(sol_json.contains("\"found\": true"), "Deve encontrar solução");
-    assert!(sol_json.contains("\"board\":"), "Deve conter renderização do tabuleiro");
+    assert!(
+        sol_json.contains("\"found\":true"),
+        "Deve encontrar solução"
+    );
+    assert!(
+        sol_json.contains("\"board\":"),
+        "Deve conter renderização do tabuleiro"
+    );
 }
 
 #[test]
