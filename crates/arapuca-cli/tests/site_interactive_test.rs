@@ -94,4 +94,5 @@ fn test_site_top_left_anchoring_and_dblclick_removal() {
     assert!(content.contains("longPressTimer") || content.contains("pressTimeout"));
     // Verifica ancoragem determinística no bloco superior-esquerdo
     assert!(content.contains("anchorTopLeft") || content.contains("placePieceTopLeft"));
+    assert!(content.contains("findNearestBoardCell"));
 }
