@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #55
 
 **Título:** feat(site): suporte touch, auto-ajuste e mesa livre  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #55  
 **Contexto:** Aperfeiçoamento da jogabilidade móvel e usabilidade tátil no tablet e smartphone, alinhando a experiência digital à física do jogo clássico (Cilada/Arapuca):
 1. Desativação de menus de contexto nativos do navegador (`contextmenu`) no toque longo.
