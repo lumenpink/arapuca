@@ -128,10 +128,33 @@ fn test_site_no_orphan_syntax_errors() {
     let html_path = workspace_root.join("site/index.html");
     let content = fs::read_to_string(&html_path).expect("Falha ao ler site/index.html");
 
-    // Garante que não há fechamento órfão duplo de função que cause SyntaxError no script
-    let bad_orphan = "      }\n\n      renderBoard();\n      renderTray(currentPieces);\n      updateStats();\n      checkVictory();\n      return true;\n    }";
+    // Garante que não há fechamento órfão ou código solto fora de função que cause SyntaxError no script
+    let bad_orphan = "    }\n        statusEl.textContent = `Peça ${piece.id} assentada na mesa.";
     assert!(
         !content.contains(bad_orphan),
         "Fragmento sintático residual órfão detectado em site/index.html"
     );
+
+    // Valida parsing do script JS inline
+    let script_start = content
+        .find("<script type=\"module\">")
+        .expect("tag script module não encontrada");
+    let script_end = content
+        .find("</script>")
+        .expect("tag de fechamento script não encontrada");
+    let script_code = &content[script_start + "<script type=\"module\">".len()..script_end];
+
+    // Testa via Node se disponível no path
+    if let Ok(output) = std::process::Command::new("node")
+        .arg("-e")
+        .arg("const code = process.env.TEST_CODE.replace(/import[\\s\\S]*?from\\s+['\"][^'\"]+['\"];/, 'const init=()=>{},get_version=()=>\"\",solve_hex=()=>\"\",export_board_svg_wasm=()=>\"\",export_pin_stl_wasm=()=>\"\",export_piece_dxf_wasm=()=>\"\",resolve_challenge_identifier=()=>\"\";'); new Function(code);")
+        .env("TEST_CODE", script_code)
+        .output()
+    {
+        assert!(
+            output.status.success(),
+            "Node detectou erro de sintaxe no script do site/index.html: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
 }

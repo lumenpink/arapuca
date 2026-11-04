@@ -885,15 +885,6 @@
       checkVictory();
       return true;
     }
-        statusEl.textContent = `Peça ${piece.id} assentada na mesa. Dê dois cliques para recolher ou ajuste o giro.`;
-      }
-
-      renderBoard();
-      renderTray(currentPieces);
-      updateStats();
-      checkVictory();
-      return true;
-    }
 
     // Remove peça do tabuleiro de volta para a bandeja (preserva face e rotação)
     function unplacePiece(pieceId) {
