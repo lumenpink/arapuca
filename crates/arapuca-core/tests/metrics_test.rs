@@ -1,6 +1,7 @@
 use arapuca_core::metrics::{
-    SearchMetrics, assign_percentile_difficulties, calculate_anchor_min, calculate_evil_score,
-    classify_by_percentile,
+    GenomeClass, MonteCarloSampleResult, SearchMetrics, assign_percentile_difficulties,
+    calculate_anchor_min, calculate_evil_score, classify_by_percentile, classify_genome,
+    evaluate_monte_carlo_sample,
 };
 use arapuca_core::solver::Difficulty;
 
@@ -86,4 +87,53 @@ fn test_assign_percentile_difficulties_ordering() {
     assert_eq!(diffs[85], Difficulty::Level4);
     assert_eq!(diffs[98], Difficulty::Level4);
     assert_eq!(diffs[99], Difficulty::Level5);
+}
+
+#[test]
+fn test_classify_genome_thresholds() {
+    assert_eq!(classify_genome(0.40, 0.20, 50.0), GenomeClass::ClassA);
+    assert_eq!(classify_genome(0.25, 0.30, 100.0), GenomeClass::ClassB);
+    assert_eq!(classify_genome(0.12, 0.40, 200.0), GenomeClass::ClassC);
+    // Solução única > 60% mesmo com taxa na faixa B eleva para C (labiríntica)
+    assert_eq!(classify_genome(0.22, 0.65, 180.0), GenomeClass::ClassC);
+    assert_eq!(classify_genome(0.04, 0.80, 500.0), GenomeClass::ClassS);
+
+    assert_eq!(GenomeClass::ClassA.code(), 'A');
+    assert_eq!(GenomeClass::ClassB.code(), 'B');
+    assert_eq!(GenomeClass::ClassC.code(), 'C');
+    assert_eq!(GenomeClass::ClassS.code(), 'S');
+}
+
+#[test]
+fn test_evaluate_monte_carlo_sample() {
+    // 200 amostras simuladas: 80 solúveis, 20 com solução única
+    let mut results = Vec::new();
+    let mut scores = Vec::new();
+
+    for i in 0..200 {
+        if i < 80 {
+            let sol = if i < 20 { 1 } else { 2 };
+            results.push(SearchMetrics {
+                solutions: sol,
+                weighted_nodes: 50,
+                terminal_dead_ends: 1,
+            });
+            scores.push(10.0 + i as f64);
+        } else {
+            results.push(SearchMetrics {
+                solutions: 0,
+                weighted_nodes: 20,
+                terminal_dead_ends: 0,
+            });
+            scores.push(0.0);
+        }
+    }
+
+    let summary: MonteCarloSampleResult = evaluate_monte_carlo_sample(&results, &scores);
+    assert_eq!(summary.sample_count, 200);
+    assert_eq!(summary.viable_count, 80);
+    assert_eq!(summary.unique_solution_count, 20);
+    assert!((summary.viability_rate - 0.40).abs() < 1e-5);
+    assert!((summary.unique_solution_rate - 0.25).abs() < 1e-5);
+    assert_eq!(summary.classification, GenomeClass::ClassA);
 }
