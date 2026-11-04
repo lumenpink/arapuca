@@ -96,3 +96,22 @@ fn test_site_top_left_anchoring_and_dblclick_removal() {
     assert!(content.contains("anchorTopLeft") || content.contains("placePieceTopLeft"));
     assert!(content.contains("findNearestBoardCell"));
 }
+
+#[test]
+fn test_site_ghost_scale_and_leftmost_anchoring() {
+    let manifest_dir = env!("CARGO_MANIFEST_DIR");
+    let workspace_root = Path::new(manifest_dir)
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("Raiz do workspace não encontrada");
+
+    let html_path = workspace_root.join("site/index.html");
+    let content = fs::read_to_string(&html_path).expect("Falha ao ler site/index.html");
+
+    // Verifica cálculo de ancoragem com prioridade leftmost (coluna mínima) e topmost (linha mínima)
+    assert!(content.contains("getLeftmostTopmostBlock") || content.contains("leftmostTopmost"));
+    // Verifica ghost translúcido em escala de 58px compatível com tabuleiro
+    assert!(content.contains("ghost") && content.contains("58px"));
+    // Verifica seleção pela área de moldura da peça
+    assert!(content.contains("piece-shape-wrapper"));
+}
