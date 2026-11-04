@@ -2,11 +2,15 @@
 //!
 //! Permite execução non-blocking do resolvedor, gerador procedural e exportadores CAD.
 
+pub mod cad_bindings;
 pub mod solver_bindings;
 pub mod worker_bindings;
 
 use wasm_bindgen::prelude::*;
 
+pub use cad_bindings::{
+    export_board_svg_wasm, export_piece_dxf_wasm, export_pin_stl_wasm, get_catalog_entry_wasm,
+};
 pub use solver_bindings::{WasmSolutionCapture, WasmSolveReport, capture_solution_json, solve_hex};
 pub use worker_bindings::{
     WasmMonteCarloReport, WasmResolvedIdentifier, evaluate_genome_monte_carlo,
