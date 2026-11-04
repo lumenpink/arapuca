@@ -1,5 +1,6 @@
 use arapuca_core::catalog::{
-    CatalogEntry, build_canonical_catalog, get_original_challenge, load_original_challenges,
+    CatalogEntry, build_canonical_catalog, build_vin_catalog, get_original_challenge,
+    load_original_challenges,
 };
 use arapuca_core::inventory::inventory_to_hex;
 use arapuca_core::piece::precompute_valid_masks;
@@ -98,5 +99,31 @@ fn test_canonical_catalog_strict_id_sequence() {
     for (i, entry) in catalog.iter().enumerate() {
         assert_eq!(entry.id, i + 1);
         assert_eq!(entry.name, format!("#{:03}", i + 1));
+    }
+}
+
+#[test]
+fn test_vin_catalog_monotonic_evil_scores() {
+    let piece_defs = precompute_valid_masks();
+    let catalog = build_vin_catalog(&piece_defs, None);
+    assert_eq!(catalog.len(), 508);
+
+    // VIN#001 a VIN#050 correspondem aos 50 originais na ordem exata de publicação
+    for (i, entry) in catalog.iter().take(50).enumerate() {
+        assert_eq!(entry.id, i + 1);
+        assert_eq!(entry.vin_id(), format!("VIN#{:03}", i + 1));
+        assert_eq!(entry.original_challenge_id, Some(i + 1));
+    }
+
+    // VIN#051 a VIN#508 ordenados de forma monotônica crescente por S_M
+    for i in 50..507 {
+        assert!(
+            catalog[i].metrics.evil_score <= catalog[i + 1].metrics.evil_score,
+            "Inversão de S_M detectada entre VIN#{:03} ({}) e VIN#{:03} ({})",
+            catalog[i].id,
+            catalog[i].metrics.evil_score,
+            catalog[i + 1].id,
+            catalog[i + 1].metrics.evil_score
+        );
     }
 }
