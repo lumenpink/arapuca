@@ -39,5 +39,5 @@ fn test_lut_invalid_magic_and_truncation() {
 fn test_embedded_lut_loads_and_has_entries() {
     let embedded_lut = TopologyLut::parse(EMBEDDED_LUT_BYTES).expect("embedded LUT must be valid");
     assert!(!embedded_lut.is_empty());
-    assert!(embedded_lut.len() > 0);
+    assert_eq!(embedded_lut.len(), 1);
 }
