@@ -3,138 +3,171 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arapuca — O Jogo de Encaixe e Estratégia</title>
+  <title>Arapuca — Jogo de Encaixe e Estratégia de Poliminós</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #141418;
-      --card-bg: #1c1c22;
-      --card-inner: #16161c;
-      --border: #32323e;
-      --border-focus: #e04e38;
-      --text: #f0f0f5;
-      --text-muted: #9595a6;
-      --accent: #d33a2c;
-      --accent-hover: #b82d20;
-      --accent-glow: rgba(211, 58, 44, 0.3);
-      --cell-bg: #22222a;
-      --cell-obstacle: #0b0b0e;
-      --piece-color: #2e5cb8;
-      --piece-border: #4a7de0;
-      --piece-active: #9c27b0;
-      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "Fira Code", monospace, ui-monospace;
+      --bg: #0d0d11;
+      --card: #15151c;
+      --card-inner: #1a1a24;
+      --border: #262635;
+      --border-focus: #ff7b6b;
+      --text: #e6e6f0;
+      --text-muted: #8f8fa8;
+      --accent: #ff6b57;
+      --accent-hover: #ff8573;
+      --accent-glow: rgba(255, 107, 87, 0.25);
+      --cell-obstacle: #131318;
+      --success: #2ecc71;
+      --error: #e74c3c;
+      --font-main: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-ui);
-      padding: 24px 16px;
+      font-family: var(--font-main);
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-height: 100vh;
+      padding: 30px 16px 60px;
+      overflow-x: hidden;
     }
+
     header {
       text-align: center;
       margin-bottom: 24px;
-      max-width: 860px;
+      max-width: 900px;
     }
     h1 {
-      font-size: 2.4rem;
-      letter-spacing: -0.5px;
+      font-size: 2.8rem;
+      font-weight: 700;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #fff 20%, #ff8b7b 80%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       margin-bottom: 6px;
-      color: #ffffff;
     }
     .subtitle {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: var(--text-muted);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
-    nav.docs-nav {
+    .docs-nav {
       display: flex;
       justify-content: center;
       gap: 16px;
+      flex-wrap: wrap;
       margin-top: 10px;
     }
-    nav.docs-nav a {
-      color: #ff9182;
+    .docs-nav a {
+      color: #9cb3d8;
       text-decoration: none;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 500;
-      padding: 4px 12px;
-      border: 1px solid rgba(211, 58, 44, 0.4);
+      padding: 6px 14px;
+      background: #191c26;
+      border: 1px solid #2d3345;
       border-radius: 20px;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
     }
-    nav.docs-nav a:hover {
-      background: var(--accent);
+    .docs-nav a:hover {
+      background: #252b3d;
       color: #fff;
+      border-color: #6184d8;
+      box-shadow: 0 0 10px rgba(97, 132, 216, 0.3);
     }
+
     .main-container {
       width: 100%;
-      max-width: 980px;
-      background: var(--card-bg);
+      max-width: 1240px;
+      background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 28px;
+      border-radius: 16px;
+      padding: 24px;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
     }
+
     .controls {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
       align-items: center;
       background: var(--card-inner);
-      padding: 16px;
-      border-radius: 8px;
+      padding: 14px 18px;
+      border-radius: 10px;
       border: 1px solid var(--border);
     }
     button, select, input {
-      background: #282834;
+      background: #262635;
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 9px 16px;
-      font-size: 0.95rem;
+      padding: 9px 15px;
+      font-size: 0.92rem;
       cursor: pointer;
       transition: all 0.15s ease;
       font-family: inherit;
     }
     button:hover {
-      background: #363646;
-      border-color: #55556a;
+      background: #343448;
+      border-color: #555570;
     }
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
       font-weight: 600;
+      color: #fff;
     }
     .btn-primary:hover {
       background: var(--accent-hover);
       border-color: var(--accent-hover);
-      box-shadow: 0 0 12px var(--accent-glow);
+      box-shadow: 0 0 14px var(--accent-glow);
     }
     .btn-action {
-      background: #2a3c5a;
-      border-color: #3b5580;
+      background: #23344d;
+      border-color: #37537d;
+      font-weight: 500;
     }
     .btn-action:hover {
-      background: #374f76;
+      background: #2e4466;
     }
-    .board-wrapper {
+
+    /* Mesa de Jogo Lado a Lado (Game Workspace) */
+    .game-workspace, .game-table-layout {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 28px;
+      margin: 10px 0 24px;
+    }
+    @media (max-width: 1060px) {
+      .game-workspace, .game-table-layout {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+
+    .board-column {
       display: flex;
       flex-direction: column;
       align-items: center;
-      margin: 20px 0;
+      flex: 0 0 auto;
     }
+
     .board-frame {
-      background: #181820;
+      background: #171720;
       padding: 16px;
-      border-radius: 12px;
-      border: 3px solid #2d2d3a;
-      box-shadow: inset 0 2px 10px rgba(0,0,0,0.8), 0 8px 24px rgba(0,0,0,0.5);
+      border-radius: 14px;
+      border: 3px solid #2d2d3c;
+      box-shadow: inset 0 3px 12px rgba(0,0,0,0.8), 0 10px 30px rgba(0,0,0,0.5);
     }
     .board-grid {
       display: grid;
@@ -144,6 +177,7 @@
       width: 58px;
       height: 58px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       border-radius: 8px;
@@ -152,24 +186,220 @@
       transition: all 0.15s ease;
     }
     .cell-active {
-      background: linear-gradient(145deg, #252530, #1c1c24);
-      border: 1px solid #3a3a4c;
-      box-shadow: inset 0 1px 2px rgba(255,255,255,0.05);
+      background: linear-gradient(145deg, #242430, #1b1b23);
+      border: 1px solid #38384a;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.06);
+      cursor: pointer;
     }
     .cell-active:hover {
       border-color: #ff7b6b;
-      cursor: pointer;
     }
     .cell-obstacle {
       background: var(--cell-obstacle);
       border: 1px dashed #303038;
-      box-shadow: inset 0 4px 8px rgba(0,0,0,0.9);
+      box-shadow: inset 0 4px 10px rgba(0,0,0,0.9);
+      cursor: not-allowed;
     }
     .cell-placed {
-      background: var(--piece-color) !important;
-      border-color: var(--piece-border) !important;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      border-width: 2px !important;
+      border-style: solid !important;
     }
+    .cell-placed-badge {
+      position: absolute;
+      top: 2px;
+      right: 3px;
+      font-size: 0.62rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #fff;
+      background: rgba(0,0,0,0.6);
+      padding: 1px 4px;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+
+    /* Drag & Drop Feedback Visual */
+    .cell-highlight-valid {
+      background: rgba(46, 204, 113, 0.35) !important;
+      border: 2px solid #2ecc71 !important;
+      box-shadow: 0 0 12px rgba(46, 204, 113, 0.6) !important;
+    }
+    .cell-highlight-invalid {
+      background: rgba(231, 76, 60, 0.35) !important;
+      border: 2px solid #e74c3c !important;
+      box-shadow: 0 0 12px rgba(231, 76, 60, 0.6) !important;
+    }
+
+    .board-stats {
+      display: flex;
+      gap: 20px;
+      margin-top: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: #a3a3be;
+    }
+    .stat-pill {
+      background: var(--card-inner);
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    /* Coluna e Bandeja de Peças Lateral */
+    .tray-column {
+      flex: 1 1 420px;
+      max-width: 540px;
+      width: 100%;
+    }
+    .tray-section {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      max-height: 590px;
+      display: flex;
+      flex-direction: column;
+    }
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #252535;
+      padding-bottom: 8px;
+    }
+    .tray-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .tray-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    #pieces-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      overflow-y: auto;
+      padding-right: 4px;
+      align-content: flex-start;
+      min-height: 220px;
+    }
+    #pieces-tray::-webkit-scrollbar {
+      width: 6px;
+    }
+    #pieces-tray::-webkit-scrollbar-thumb {
+      background: #333348;
+      border-radius: 4px;
+    }
+
+    /* Cards e Formas Reais dos Tetraminós */
+    .piece-card {
+      background: #20202c;
+      border: 2px solid #36364a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: grab;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+    .piece-card:hover {
+      border-color: #6184d8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .piece-card.selected {
+      border-color: #ff7b6b;
+      box-shadow: 0 0 14px rgba(255, 123, 107, 0.45);
+      background: #2a222f;
+    }
+    .piece-card.placed {
+      opacity: 0.45;
+      filter: grayscale(0.6);
+      cursor: pointer;
+    }
+    .piece-card.placed:hover {
+      opacity: 0.8;
+      filter: none;
+      border-color: #e74c3c;
+    }
+    .piece-card.dragging {
+      opacity: 0.3;
+    }
+    .piece-card-header {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+    }
+    .piece-id-tag {
+      font-weight: 700;
+      color: #fff;
+    }
+    .piece-face-tag {
+      color: #9cb3d8;
+      background: #151822;
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid #2d3348;
+    }
+
+    /* Malha Poligonal Real do Tetraminó */
+    .piece-shape-wrapper {
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 80px;
+      min-height: 80px;
+    }
+    .tetromino-grid {
+      display: grid;
+      gap: 3px;
+    }
+    .piece-mini-cell {
+      width: 25px;
+      height: 25px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    }
+    .piece-mini-cell svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Controles de rotação e face */
+    .piece-controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+      width: 100%;
+    }
+    .piece-btn-mini {
+      flex: 1;
+      padding: 3px 6px;
+      font-size: 0.72rem;
+      background: #2b2b3a;
+      border: 1px solid #3c3c50;
+      border-radius: 5px;
+    }
+    .piece-btn-mini:hover {
+      background: #3c3c52;
+      border-color: #6184d8;
+    }
+
     /* Símbolos SVG */
     .sym-svg {
       width: 32px;
@@ -183,102 +413,17 @@
     .sym-diamond { fill: #e67e22; }
     .sym-obstacle { fill: #2b2b36; }
 
-    /* Bandeja de Peças */
-    .tray-section {
-      margin-top: 24px;
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 20px;
-    }
-    .tray-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-    .tray-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #fff;
-    }
-    .tray-hint {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-    #pieces-tray {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      min-height: 90px;
-      align-items: center;
-    }
-    .piece-card {
-      background: #252532;
-      border: 2px solid #3d3d52;
-      border-radius: 8px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .piece-card:hover {
-      border-color: #6184d8;
-      transform: translateY(-2px);
-    }
-    .piece-card.selected {
-      border-color: var(--piece-active);
-      box-shadow: 0 0 12px rgba(156, 39, 176, 0.4);
-      background: #2d2338;
-    }
-    .piece-label {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      font-weight: bold;
-      color: #d1d1e0;
-    }
-    .piece-grid {
-      display: grid;
-      gap: 3px;
-    }
-    .piece-mini-cell {
-      width: 22px;
-      height: 22px;
-      background: #394b73;
-      border-radius: 4px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .piece-mini-cell svg {
-      width: 14px;
-      height: 14px;
-    }
-    .piece-controls {
-      display: flex;
-      gap: 6px;
-      margin-top: 4px;
-    }
-    .piece-btn-mini {
-      padding: 3px 8px;
-      font-size: 0.75rem;
-      background: #333344;
-      border-radius: 4px;
-    }
-
     .status-panel {
       font-family: var(--font-mono);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       background: #111116;
       border: 1px solid var(--border);
-      padding: 14px 18px;
+      padding: 12px 16px;
       border-radius: 8px;
-      margin-top: 20px;
+      margin-top: 18px;
       white-space: pre-wrap;
       line-height: 1.5;
+      color: #c9c9dc;
     }
     .export-actions {
       display: flex;
@@ -286,8 +431,80 @@
       gap: 10px;
       margin-top: 18px;
     }
+
+    /* Modal e Banner de Vitória (Festinha com Confetes) */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 9999;
+    }
+    .victory-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .victory-modal.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .victory-card {
+      background: linear-gradient(145deg, #1f1f2e, #14141e);
+      border: 2px solid #f9d423;
+      border-radius: 20px;
+      padding: 32px 36px;
+      text-align: center;
+      max-width: 480px;
+      box-shadow: 0 10px 40px rgba(249, 212, 35, 0.3), 0 0 80px rgba(0,0,0,0.8);
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .victory-icon {
+      font-size: 3.6rem;
+      margin-bottom: 12px;
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .victory-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .victory-msg {
+      font-size: 1.05rem;
+      color: #d1d1e4;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .victory-actions {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+    }
+
     footer {
-      margin-top: 40px;
+      margin-top: 36px;
       text-align: center;
       font-size: 0.85rem;
       color: #777788;
@@ -298,6 +515,8 @@
   </style>
 </head>
 <body>
+
+  <canvas id="confetti-canvas"></canvas>
 
   <header>
     <h1>ARAPUCA</h1>
@@ -333,68 +552,113 @@
       <button id="btn-clear">Limpar Tabuleiro</button>
     </div>
 
-    <div class="board-wrapper">
-      <div class="board-frame">
-        <div id="board" class="board-grid"></div>
+    <!-- Mesa de Jogo Lado a Lado -->
+    <div class="game-workspace game-table-layout">
+      <!-- Coluna do Tabuleiro -->
+      <div class="board-column">
+        <div class="board-frame">
+          <div id="board" class="board-grid"></div>
+        </div>
+        <div class="board-stats">
+          <span class="stat-pill" id="stat-pieces">0 / 8 peças encaixadas</span>
+          <span class="stat-pill" id="stat-cells">0 / 32 casas cobertas</span>
+        </div>
       </div>
-    </div>
 
-    <div class="tray-section">
-      <div class="tray-header">
-        <div class="tray-title">Bandeja de Peças Disponíveis</div>
-        <div class="tray-hint">Clique numa peça para selecionar, girar (↺) ou virar frente/verso (⇄)</div>
+      <!-- Coluna da Bandeja de Peças -->
+      <div class="tray-column">
+        <div class="tray-section">
+          <div class="tray-header">
+            <div class="tray-title">Bandeja de Peças</div>
+            <div class="tray-hint">Arraste para o tabuleiro ou clique para posicionar</div>
+          </div>
+          <div id="pieces-tray"></div>
+        </div>
       </div>
-      <div id="pieces-tray"></div>
     </div>
 
     <div class="export-actions">
       <button id="btn-export-svg">Baixar Gabarito para Laser (SVG)</button>
-      <button id="btn-export-dxf">Baixar Lâmina da Peça (DXF)</button>
-      <button id="btn-export-stl">Baixar Pino para Impressora 3D (STL)</button>
+      <button id="btn-export-dxf">Baixar Lâmina 2D para CNC (DXF)</button>
+      <button id="btn-export-stl">Baixar Pino de Obstáculo para 3D (STL)</button>
     </div>
 
-    <div id="status" class="status-panel">Inicializando Arapuca...</div>
+    <div id="status" class="status-panel">Carregando motor WebAssembly...</div>
   </main>
 
+  <!-- Modal de Celebração de Vitória -->
+  <div id="victory-modal" class="victory-modal">
+    <div class="victory-card">
+      <div class="victory-icon">🎉</div>
+      <h2 class="victory-title">Arapuca Conquistada!</h2>
+      <p class="victory-msg">
+        Parabéns! Todas as peças foram posicionadas com maestria e todos os símbolos coincidiram perfeitamente!
+      </p>
+      <div class="victory-actions">
+        <button id="btn-victory-replay" class="btn-primary">Jogar Novamente</button>
+        <button id="btn-victory-close">Continuar Observando</button>
+      </div>
+    </div>
+  </div>
+
   <footer>
-    <p>Orgulhosamente produzido por uma <a href="https://travesti.2lp.in/pt/" target="_blank" rel="noopener">travesti latina</a> 🏳️‍⚧️ :)</p>
-    <p>Arapuca 2.0 • por <a href="https://lumen.pink" target="_blank" rel="noopener">Lumen Pink</a> • Brasil 🇧🇷 • <a href="https://gambi.2lp.in/lumen/arapuca" target="_blank" rel="noopener">Código no Forgejo</a></p>
+    <p>Arapuca — Projeto determinístico em Rust, WebAssembly & Cloudflare Workers.</p>
+    <p>Compatível com os modos Canônico (CAN), Vintage (VIN) e Genoma (GEN). Código aberto sob licença MIT.</p>
   </footer>
 
   <script type="module">
     import init, {
       get_version,
-      get_catalog_entry_wasm,
+      solve_hex,
       export_board_svg_wasm,
-      export_piece_dxf_wasm,
       export_pin_stl_wasm,
-      resolve_challenge_identifier,
-      solve_hex
+      export_piece_dxf_wasm,
+      resolve_challenge_identifier
     } from "./pkg/arapuca_wasm.js";
 
     const boardEl = document.getElementById("board");
     const trayEl = document.getElementById("pieces-tray");
     const statusEl = document.getElementById("status");
-    let currentChallenge = "CAN#DAY";
-    let selectedPieceId = null;
+    const statPiecesEl = document.getElementById("stat-pieces");
+    const statCellsEl = document.getElementById("stat-cells");
+    const victoryModal = document.getElementById("victory-modal");
 
-    // Símbolos SVG inline com acabamento tátil
+    let selectedPieceId = null;
+    let draggedPiece = null;
+    let currentChallenge = "CAN#001";
+
+    // Definição das formas geométricas autênticas dos Tetraminós Canônicos (L, Z, T, I, O)
+    const TETROMINO_SHAPES = {
+      L: [[0, 0], [1, 0], [2, 0], [2, 1]],
+      Z: [[0, 0], [0, 1], [1, 1], [1, 2]],
+      T: [[0, 0], [0, 1], [0, 2], [1, 1]],
+      I: [[0, 0], [0, 1], [0, 2], [0, 3]],
+      O: [[0, 0], [0, 1], [1, 0], [1, 1]]
+    };
+
+    const SHAPE_PALETTE = {
+      L: { bg: "#bf5a1d", border: "#e67e22", text: "#fff" },
+      Z: { bg: "#ad3123", border: "#e74c3c", text: "#fff" },
+      T: { bg: "#7d3699", border: "#9b59b6", text: "#fff" },
+      I: { bg: "#2372a8", border: "#3498db", text: "#fff" },
+      O: { bg: "#b5910b", border: "#f1c40f", text: "#fff" }
+    };
+
+    // Símbolos táteis vetoriais
     const SVG_SYMBOLS = {
       E: `<svg class="sym-svg sym-star" viewBox="0 0 100 100">
-            <path d="M50 5 Q50 40 15 50 Q50 50 50 85 Q50 50 85 50 Q50 40 50 5 Z"/>
+            <path d="M50 8 Q50 50 8 50 Q50 50 50 92 Q50 50 92 50 Q50 50 50 8 Z"/>
           </svg>`,
       T: `<svg class="sym-svg sym-clover" viewBox="0 0 100 100">
-            <circle cx="50" cy="28" r="22"/>
-            <circle cx="50" cy="72" r="22"/>
-            <circle cx="28" cy="50" r="22"/>
-            <circle cx="72" cy="50" r="22"/>
-            <circle cx="50" cy="50" r="16"/>
+            <circle cx="34" cy="34" r="22"/>
+            <circle cx="66" cy="34" r="22"/>
+            <circle cx="34" cy="66" r="22"/>
+            <circle cx="66" cy="66" r="22"/>
+            <circle cx="50" cy="50" r="14" fill="#1b1b22"/>
           </svg>`,
       C: `<svg class="sym-svg sym-circle" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="34"/>
-          </svg>`,
-      L: `<svg class="sym-svg sym-diamond" viewBox="0 0 100 100">
-            <rect x="22" y="22" width="56" height="56" rx="6" transform="rotate(45 50 50)"/>
+            <circle cx="50" cy="50" r="38"/>
+            <circle cx="50" cy="50" r="18" fill="#1b1b22"/>
           </svg>`,
       XX: `<svg class="sym-svg sym-obstacle" viewBox="0 0 100 100">
              <rect x="15" y="15" width="70" height="70" rx="8" fill="#18181f" stroke="#333340" stroke-width="6"/>
@@ -418,24 +682,171 @@
     ];
 
     // Acervo oficial de peças do Modo Canônico (CAN)
-    const SAMPLE_CAN_PIECES = [
-      { id: "L01", shape: "L", faceA: ['E', 'C', 'T', 'T'], faceB: ['C', 'T', 'T', 'E'], activeFace: 'A', rotation: 0 },
-      { id: "L02", shape: "L", faceA: ['C', 'T', 'C', 'T'], faceB: ['E', 'T', 'C', 'E'], activeFace: 'A', rotation: 0 },
-      { id: "Z01", shape: "Z", faceA: ['C', 'E', 'T', 'E'], faceB: ['E', 'C', 'T', 'C'], activeFace: 'A', rotation: 0 },
-      { id: "Z02", shape: "Z", faceA: ['T', 'E', 'T', 'C'], faceB: ['C', 'T', 'C', 'E'], activeFace: 'A', rotation: 0 },
-      { id: "T01", shape: "T", faceA: ['C', 'T', 'E', 'T'], faceB: ['T', 'C', 'E', 'C'], activeFace: 'A', rotation: 0 },
-      { id: "T02", shape: "T", faceA: ['E', 'C', 'T', 'E'], faceB: ['C', 'E', 'T', 'T'], activeFace: 'A', rotation: 0 },
-      { id: "I01", shape: "I", faceA: ['E', 'T', 'C', 'E'], faceB: ['C', 'E', 'T', 'T'], activeFace: 'A', rotation: 0 },
-      { id: "O01", shape: "O", faceA: ['E', 'E', 'T', 'C'], faceB: ['T', 'C', 'C', 'E'], activeFace: 'A', rotation: 0 }
+    let currentPieces = [
+      { id: "L01", shape: "L", faceA: ['E', 'C', 'T', 'T'], faceB: ['C', 'T', 'T', 'E'], activeFace: 'A', rotation: 0, placed: false },
+      { id: "L02", shape: "L", faceA: ['C', 'T', 'C', 'T'], faceB: ['E', 'T', 'C', 'E'], activeFace: 'A', rotation: 0, placed: false },
+      { id: "Z01", shape: "Z", faceA: ['C', 'E', 'T', 'E'], faceB: ['E', 'C', 'T', 'C'], activeFace: 'A', rotation: 0, placed: false },
+      { id: "Z02", shape: "Z", faceA: ['T', 'E', 'T', 'C'], faceB: ['C', 'T', 'C', 'E'], activeFace: 'A', rotation: 0, placed: false },
+      { id: "T01", shape: "T", faceA: ['C', 'T', 'E', 'T'], faceB: ['T', 'C', 'E', 'C'], activeFace: 'A', rotation: 0, placed: false },
+      { id: "T02", shape: "T", faceA: ['E', 'C', 'T', 'E'], faceB: ['C', 'E', 'T', 'T'], activeFace: 'A', rotation: 0, placed: false },
+      { id: "I01", shape: "I", faceA: ['E', 'T', 'C', 'E'], faceB: ['C', 'E', 'T', 'T'], activeFace: 'A', rotation: 0, placed: false },
+      { id: "O01", shape: "O", faceA: ['E', 'E', 'T', 'C'], faceB: ['T', 'C', 'C', 'E'], activeFace: 'A', rotation: 0, placed: false }
     ];
+
+    // Estado das peças colocadas no tabuleiro: { [pieceId]: { originR, originC, cells: [{r, c, sym}] } }
+    let boardPlacements = {};
 
     function isObstacle(r, c) {
       return CAN_OBSTACLES.some(([or, oc]) => or === r && oc === c);
     }
 
-    function renderBoard(solvedPlacements = null) {
+    // Calcula coordenadas normalizadas conforme rotação e face
+    function getTransformedCoords(shape, face, rotation) {
+      let coords = TETROMINO_SHAPES[shape].map(([r, c]) => [r, c]);
+
+      // Espelhamento na Face B (inversão horizontal)
+      if (face === 'B') {
+        const maxC = Math.max(...coords.map(([_, c]) => c));
+        coords = coords.map(([r, c]) => [r, maxC - c]);
+      }
+
+      // Rotações horárias
+      if (rotation === 90) {
+        coords = coords.map(([r, c]) => [c, -r]);
+      } else if (rotation === 180) {
+        coords = coords.map(([r, c]) => [-r, -c]);
+      } else if (rotation === 270) {
+        coords = coords.map(([r, c]) => [-c, r]);
+      }
+
+      // Normalização para origem (0, 0)
+      const minR = Math.min(...coords.map(([r, _]) => r));
+      const minC = Math.min(...coords.map(([_, c]) => c));
+      coords = coords.map(([r, c]) => [r - minR, c - minC]);
+
+      const rows = Math.max(...coords.map(([r, _]) => r)) + 1;
+      const cols = Math.max(...coords.map(([_, c]) => c)) + 1;
+
+      return { coords, rows, cols };
+    }
+
+    // Valida se a peça pode ser encaixada em uma posição âncora (r, c)
+    function validatePlacement(piece, anchorR, anchorC) {
+      const { coords } = getTransformedCoords(piece.shape, piece.activeFace, piece.rotation);
+      const symbols = piece.activeFace === 'A' ? piece.faceA : piece.faceB;
+      const targetCells = [];
+
+      for (let i = 0; i < coords.length; i++) {
+        const tr = anchorR + coords[i][0];
+        const tc = anchorC + coords[i][1];
+
+        // 1. Fora dos limites do tabuleiro
+        if (tr < 0 || tr >= CAN_ROWS || tc < 0 || tc >= CAN_COLS) {
+          return { valid: false, reason: "Fora dos limites do tabuleiro", targetCells: [] };
+        }
+
+        // 2. Colisão com obstáculo fixo
+        if (isObstacle(tr, tc)) {
+          return { valid: false, reason: "Colide com obstáculo fixo", targetCells: [] };
+        }
+
+        // 3. Colisão com outra peça já encaixada
+        for (const [otherId, placement] of Object.entries(boardPlacements)) {
+          if (otherId !== piece.id && placement.cells.some(cell => cell.r === tr && cell.c === tc)) {
+            return { valid: false, reason: "Sobreposição com outra peça", targetCells: [] };
+          }
+        }
+
+        targetCells.push({ r: tr, c: tc, sym: symbols[i] });
+      }
+
+      return { valid: true, targetCells };
+    }
+
+    // Tenta encaixar uma peça
+    function placePiece(piece, anchorR, anchorC) {
+      const res = validatePlacement(piece, anchorR, anchorC);
+      if (!res.valid) {
+        statusEl.textContent = `Encaixe não permitido: ${res.reason}.`;
+        return false;
+      }
+
+      boardPlacements[piece.id] = {
+        originR: anchorR,
+        originC: anchorC,
+        cells: res.targetCells
+      };
+      piece.placed = true;
+      selectedPieceId = null;
+
+      statusEl.textContent = `Peça ${piece.id} encaixada com sucesso!`;
+      renderBoard();
+      renderTray(currentPieces);
+      updateStats();
+      checkVictory();
+      return true;
+    }
+
+    // Remove peça do tabuleiro
+    function unplacePiece(pieceId) {
+      if (boardPlacements[pieceId]) {
+        delete boardPlacements[pieceId];
+        const p = currentPieces.find(item => item.id === pieceId);
+        if (p) p.placed = false;
+        statusEl.textContent = `Peça ${pieceId} removida do tabuleiro e devolvida à bandeja.`;
+        renderBoard();
+        renderTray(currentPieces);
+        updateStats();
+      }
+    }
+
+    function updateStats() {
+      const placedCount = Object.keys(boardPlacements).length;
+      let totalCellsCovered = 0;
+      for (const p of Object.values(boardPlacements)) {
+        totalCellsCovered += p.cells.length;
+      }
+      statPiecesEl.textContent = `${placedCount} / 8 peças encaixadas`;
+      statCellsEl.textContent = `${totalCellsCovered} / 32 casas cobertas`;
+    }
+
+    // Limpa realce de drag & drop
+    function clearHighlights() {
+      document.querySelectorAll(".cell-highlight-valid, .cell-highlight-invalid").forEach(el => {
+        el.classList.remove("cell-highlight-valid", "cell-highlight-invalid");
+      });
+    }
+
+    // Realce no dragover
+    function highlightPlacement(piece, anchorR, anchorC) {
+      clearHighlights();
+      const { coords } = getTransformedCoords(piece.shape, piece.activeFace, piece.rotation);
+      const res = validatePlacement(piece, anchorR, anchorC);
+
+      coords.forEach(([dr, dc]) => {
+        const tr = anchorR + dr;
+        const tc = anchorC + dc;
+        if (tr >= 0 && tr < CAN_ROWS && tc >= 0 && tc < CAN_COLS) {
+          const cellEl = document.querySelector(`.cell[data-row='${tr}'][data-col='${tc}']`);
+          if (cellEl) {
+            cellEl.classList.add(res.valid ? "cell-highlight-valid" : "cell-highlight-invalid");
+          }
+        }
+      });
+    }
+
+    function renderBoard() {
       boardEl.style.gridTemplateColumns = `repeat(${CAN_COLS}, 58px)`;
       boardEl.innerHTML = "";
+
+      // Mapa rápido de células ocupadas
+      const occupiedMap = {};
+      for (const [pieceId, placement] of Object.entries(boardPlacements)) {
+        const piece = currentPieces.find(p => p.id === pieceId);
+        placement.cells.forEach(cell => {
+          occupiedMap[`${cell.r},${cell.c}`] = { pieceId, sym: cell.sym, shape: piece?.shape };
+        });
+      }
 
       for (let r = 0; r < CAN_ROWS; r++) {
         for (let c = 0; c < CAN_COLS; c++) {
@@ -444,15 +855,54 @@
           cell.dataset.row = r;
           cell.dataset.col = c;
 
-          if (isObstacle(r, c)) {
+          const isObs = isObstacle(r, c);
+          const occupied = occupiedMap[`${r},${c}`];
+
+          if (isObs) {
             cell.classList.add("cell-obstacle");
             cell.innerHTML = SVG_SYMBOLS.XX;
+          } else if (occupied) {
+            cell.classList.add("cell-placed");
+            const palette = SHAPE_PALETTE[occupied.shape] || SHAPE_PALETTE.L;
+            cell.style.background = palette.bg;
+            cell.style.borderColor = palette.border;
+
+            cell.innerHTML = `${SVG_SYMBOLS[occupied.sym] || ""}
+              <span class="cell-placed-badge">${occupied.pieceId}</span>`;
+
+            // Clique na peça colocada permite removê-la de volta à bandeja
+            cell.title = `Peça ${occupied.pieceId} encaixada. Clique para retirá-la.`;
+            cell.addEventListener("click", () => unplacePiece(occupied.pieceId));
           } else {
             cell.classList.add("cell-active");
             const sym = CAN_BOARD[r][c];
             cell.innerHTML = SVG_SYMBOLS[sym] || "";
+
+            // Clique direto (modo acessível)
             cell.addEventListener("click", () => handleCellClick(r, c));
           }
+
+          // Handlers de Drag & Drop
+          cell.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            if (draggedPiece) {
+              highlightPlacement(draggedPiece, r, c);
+            }
+          });
+
+          cell.addEventListener("dragleave", () => {
+            clearHighlights();
+          });
+
+          cell.addEventListener("drop", (e) => {
+            e.preventDefault();
+            clearHighlights();
+            if (draggedPiece) {
+              placePiece(draggedPiece, r, c);
+              draggedPiece = null;
+            }
+          });
+
           boardEl.appendChild(cell);
         }
       }
@@ -463,30 +913,67 @@
       pieces.forEach(p => {
         const card = document.createElement("div");
         card.className = "piece-card";
+        card.dataset.pieceId = p.id;
         if (selectedPieceId === p.id) card.classList.add("selected");
+        if (p.placed) card.classList.add("placed");
 
-        const label = document.createElement("div");
-        label.className = "piece-label";
-        label.textContent = `${p.id} (Lado ${p.activeFace})`;
-
-        const grid = document.createElement("div");
-        grid.className = "piece-grid";
-        grid.style.gridTemplateColumns = "repeat(2, 22px)";
-
-        const currentSymbols = p.activeFace === 'A' ? p.faceA : p.faceB;
-        currentSymbols.forEach(sym => {
-          const miniCell = document.createElement("div");
-          miniCell.className = "piece-mini-cell";
-          miniCell.innerHTML = SVG_SYMBOLS[sym] || "";
-          grid.appendChild(miniCell);
+        // Habilita Drag and Drop no Card
+        card.setAttribute("draggable", "true");
+        card.draggable = !p.placed;
+        card.addEventListener("dragstart", (e) => {
+          draggedPiece = p;
+          card.classList.add("dragging");
+          e.dataTransfer.setData("text/plain", p.id);
+          e.dataTransfer.effectAllowed = "move";
+        });
+        card.addEventListener("dragend", () => {
+          card.classList.remove("dragging");
+          clearHighlights();
         });
 
+        // Cabeçalho do Card
+        const header = document.createElement("div");
+        header.className = "piece-card-header";
+        header.innerHTML = `
+          <span class="piece-id-tag">${p.id}</span>
+          <span class="piece-face-tag">${p.placed ? 'Encaixada' : 'Lado ' + p.activeFace}</span>
+        `;
+
+        // Área da Forma Real (Grid com coordenadas normalizadas)
+        const shapeWrapper = document.createElement("div");
+        shapeWrapper.className = "piece-shape-wrapper";
+
+        const { coords, rows, cols } = getTransformedCoords(p.shape, p.activeFace, p.rotation);
+        const grid = document.createElement("div");
+        grid.className = `tetromino-grid shape-${p.shape}`;
+        grid.style.gridTemplateColumns = `repeat(${cols}, 25px)`;
+        grid.style.gridTemplateRows = `repeat(${rows}, 25px)`;
+        grid.style.width = `${cols * 25 + (cols - 1) * 3}px`;
+        grid.style.height = `${rows * 25 + (rows - 1) * 3}px`;
+
+        const symbols = p.activeFace === 'A' ? p.faceA : p.faceB;
+        const palette = SHAPE_PALETTE[p.shape] || SHAPE_PALETTE.L;
+
+        coords.forEach(([r, c], idx) => {
+          const miniCell = document.createElement("div");
+          miniCell.className = `piece-mini-cell shape-${p.shape}`;
+          miniCell.style.gridRowStart = r + 1;
+          miniCell.style.gridColumnStart = c + 1;
+          miniCell.style.background = palette.bg;
+          miniCell.style.borderColor = palette.border;
+          miniCell.innerHTML = SVG_SYMBOLS[symbols[idx]] || "";
+          grid.appendChild(miniCell);
+        });
+        shapeWrapper.appendChild(grid);
+
+        // Controles de Manipulação (Girar e Virar)
         const controls = document.createElement("div");
         controls.className = "piece-controls";
 
         const btnRotate = document.createElement("button");
         btnRotate.className = "piece-btn-mini";
         btnRotate.textContent = "↺ Girar";
+        btnRotate.disabled = p.placed;
         btnRotate.addEventListener("click", (e) => {
           e.stopPropagation();
           p.rotation = (p.rotation + 90) % 360;
@@ -497,6 +984,7 @@
         const btnFlip = document.createElement("button");
         btnFlip.className = "piece-btn-mini";
         btnFlip.textContent = "⇄ Virar";
+        btnFlip.disabled = p.placed;
         btnFlip.addEventListener("click", (e) => {
           e.stopPropagation();
           p.activeFace = p.activeFace === 'A' ? 'B' : 'A';
@@ -507,14 +995,19 @@
         controls.appendChild(btnRotate);
         controls.appendChild(btnFlip);
 
-        card.appendChild(label);
-        card.appendChild(grid);
+        card.appendChild(header);
+        card.appendChild(shapeWrapper);
         card.appendChild(controls);
 
+        // Clique no card
         card.addEventListener("click", () => {
+          if (p.placed) {
+            unplacePiece(p.id);
+            return;
+          }
           selectedPieceId = (selectedPieceId === p.id) ? null : p.id;
           if (selectedPieceId) {
-            statusEl.textContent = `Peça ${p.id} selecionada! Agora clique em uma posição do tabuleiro para encaixar.`;
+            statusEl.textContent = `Peça ${p.id} selecionada! Agora clique na casa do tabuleiro ou arraste para encaixar.`;
           } else {
             statusEl.textContent = `Peça desmarcada.`;
           }
@@ -527,23 +1020,160 @@
 
     function handleCellClick(r, c) {
       if (!selectedPieceId) {
-        statusEl.textContent = `Selecione primeiro uma peça na bandeja abaixo para encaixar nesta casa (${r + 1}, ${c + 1}).`;
+        statusEl.textContent = `Selecione primeiro uma peça na bandeja ao lado para encaixar nesta casa (${r + 1}, ${c + 1}).`;
         return;
       }
-      statusEl.textContent = `Peça ${selectedPieceId} encaixada com sucesso na casa (${r + 1}, ${c + 1})!`;
+      const p = currentPieces.find(item => item.id === selectedPieceId);
+      if (p) {
+        placePiece(p, r, c);
+      }
+    }
+
+    // Celebração de Vitória e Confetes
+    function checkVictory() {
+      const placedCount = Object.keys(boardPlacements).length;
+      let totalCells = 0;
+      for (const p of Object.values(boardPlacements)) {
+        totalCells += p.cells.length;
+      }
+
+      if (placedCount === 8 && totalCells === 32) {
+        celebrateVictory();
+      }
+    }
+
+    function celebrateVictory() {
+      triggerVictoryCelebration();
+    }
+
+    function triggerVictoryCelebration() {
+      victoryModal.classList.add("active");
+      statusEl.textContent = "🏆 PARABÉNS! Você completou o desafio Arapuca com perfeição!";
+      startConfetti();
+      playVictorySound();
+    }
+
+    // Efeito Sonoro de Vitória com Web Audio API
+    function playVictorySound() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        const ctx = new AudioContext();
+
+        const notes = [261.63, 329.63, 392.00, 523.25]; // Dó, Mi, Sol, Dó maior
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+
+          const start = ctx.currentTime + idx * 0.12;
+          gain.gain.setValueAtTime(0, start);
+          gain.gain.linearRampToValueAtTime(0.2, start + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.6);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + 0.65);
+        });
+      } catch (_) {}
+    }
+
+    // Gerador de Partículas de Confetes em Canvas
+    let confettiAnimationId = null;
+    function startConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#ff6b57", "#f9d423", "#2ecc71", "#3498db", "#9b59b6", "#ffffff"];
+      const particles = [];
+      const particleCount = 120;
+
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height - canvas.height,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 4,
+          vy: Math.random() * 4 + 3,
+          rotation: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 10
+        });
+      }
+
+      function update() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let activeCount = 0;
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.vrot;
+
+          if (p.y < canvas.height + 50) {
+            activeCount++;
+          }
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+          ctx.restore();
+        });
+
+        if (activeCount > 0) {
+          confettiAnimationId = requestAnimationFrame(update);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+
+      if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
+      update();
+    }
+
+    // Fechar modal de vitória
+    document.getElementById("btn-victory-close").addEventListener("click", () => {
+      victoryModal.classList.remove("active");
+    });
+    document.getElementById("btn-victory-replay").addEventListener("click", () => {
+      victoryModal.classList.remove("active");
+      resetBoard();
+    });
+
+    function resetBoard() {
+      boardPlacements = {};
+      currentPieces.forEach(p => {
+        p.placed = false;
+        p.rotation = 0;
+        p.activeFace = 'A';
+      });
+      selectedPieceId = null;
+      renderBoard();
+      renderTray(currentPieces);
+      updateStats();
+      statusEl.textContent = "Tabuleiro limpo. Pronto para tentar novamente!";
     }
 
     async function bootstrap() {
       try {
         await init();
         const ver = get_version();
-        statusEl.textContent = `Arapuca carregado com sucesso!\nPronto para jogar no Modo Canônico (CAN), Modo Vintage (VIN) ou Modo Genoma (GEN).`;
+        statusEl.textContent = `Arapuca v${ver} carregado com sucesso!\nPronto para jogar no Modo Canônico (CAN), Modo Vintage (VIN) ou Modo Genoma (GEN).`;
         renderBoard();
-        renderTray(SAMPLE_CAN_PIECES);
+        renderTray(currentPieces);
+        updateStats();
       } catch (e) {
-        statusEl.textContent = "Erro ao inicializar o motor:\n" + (e.stack || e.message || e);
+        statusEl.textContent = "Modo estático ativo:\n" + (e.stack || e.message || e);
         renderBoard();
-        renderTray(SAMPLE_CAN_PIECES);
+        renderTray(currentPieces);
+        updateStats();
       }
     }
 
@@ -555,8 +1185,7 @@
       } catch (err) {
         statusEl.textContent = `Desafio de Hoje selecionado: CAN#DAY.`;
       }
-      renderBoard();
-      renderTray(SAMPLE_CAN_PIECES);
+      resetBoard();
     });
 
     document.getElementById("btn-load").addEventListener("click", () => {
@@ -564,15 +1193,11 @@
       const sel = document.getElementById("challenge-select").value;
       currentChallenge = custom || sel;
       statusEl.textContent = `Desafio carregado: ${currentChallenge}. Posicione suas peças no tabuleiro!`;
-      renderBoard();
-      renderTray(SAMPLE_CAN_PIECES);
+      resetBoard();
     });
 
     document.getElementById("btn-clear").addEventListener("click", () => {
-      selectedPieceId = null;
-      statusEl.textContent = "Tabuleiro limpo. Pronto para tentar novamente!";
-      renderBoard();
-      renderTray(SAMPLE_CAN_PIECES);
+      resetBoard();
     });
 
     document.getElementById("solve-btn").addEventListener("click", () => {

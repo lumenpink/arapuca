@@ -37,7 +37,10 @@ fn test_site_tetromino_shapes_drag_drop_and_victory() {
     // Verifica anatomia geométrica dos tetraminós canônicos (I, O, L, Z, T)
     assert!(content.contains("TETROMINO_SHAPES"));
     // Verifica suporte a arrastar e soltar (drag and drop)
-    assert!(content.contains("draggable=\"true\"") || content.contains("pieceCard.draggable = true"));
+    assert!(
+        content.contains("draggable")
+            && (content.contains("dragstart") || content.contains("handleDragStart"))
+    );
     assert!(content.contains("dragover") || content.contains("handleDragOver"));
     assert!(content.contains("drop") || content.contains("handleDrop"));
     // Verifica layout da mesa de jogo lado a lado
