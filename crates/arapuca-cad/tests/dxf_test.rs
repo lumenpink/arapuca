@@ -12,10 +12,22 @@ fn test_export_piece_lamina_dxf_valid_syntax() {
 
     for dxf in [&dxf_a, &dxf_b] {
         // Validação das seções canônicas de DXF
-        assert!(dxf.contains("SECTION\n  2\nHEADER"), "DXF deve conter seção HEADER");
-        assert!(dxf.contains("SECTION\n  2\nTABLES"), "DXF deve conter seção TABLES");
-        assert!(dxf.contains("SECTION\n  2\nENTITIES"), "DXF deve conter seção ENTITIES");
-        assert!(dxf.ends_with("0\nEOF\n") || dxf.ends_with("0\nEOF"), "DXF deve finalizar com 0\\nEOF");
+        assert!(
+            dxf.contains("SECTION\n  2\nHEADER"),
+            "DXF deve conter seção HEADER"
+        );
+        assert!(
+            dxf.contains("SECTION\n  2\nTABLES"),
+            "DXF deve conter seção TABLES"
+        );
+        assert!(
+            dxf.contains("SECTION\n  2\nENTITIES"),
+            "DXF deve conter seção ENTITIES"
+        );
+        assert!(
+            dxf.ends_with("0\nEOF\n") || dxf.ends_with("0\nEOF"),
+            "DXF deve finalizar com 0\\nEOF"
+        );
 
         // Camadas canônicas de fabricação
         assert!(dxf.contains("CUT"), "DXF deve conter camada CUT");
