@@ -1,7 +1,7 @@
 # Spec: Implementar Exportador 2D DXF com Camadas de Corte Passante e Gravação
 
 - **Ticket:** #38
-- **Status:** Em Especificação
+- **Status:** Concluído
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
