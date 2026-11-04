@@ -3,8 +3,10 @@
 //! Implementa arquitetura de Inversão Macho-Fêmea com Laminação Dupla-Placa,
 //! geração de paths vetoriais $D_4$ e parametrização de tolerâncias.
 
+pub mod board_svg;
 pub mod params;
 pub mod symbol_path;
 
+pub use board_svg::export_male_board_svg;
 pub use params::CadParams;
 pub use symbol_path::render_symbol_svg_path;

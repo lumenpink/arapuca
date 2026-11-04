@@ -10,7 +10,10 @@ fn test_export_male_board_svg_valid_structure() {
     let svg = export_male_board_svg(&board, &params);
 
     assert!(svg.starts_with("<svg"), "SVG deve iniciar com tag <svg>");
-    assert!(svg.ends_with("</svg>\n") || svg.ends_with("</svg>"), "SVG deve fechar com </svg>");
+    assert!(
+        svg.ends_with("</svg>\n") || svg.ends_with("</svg>"),
+        "SVG deve fechar com </svg>"
+    );
 
     // Validação de camadas de fabricação a laser
     assert!(
