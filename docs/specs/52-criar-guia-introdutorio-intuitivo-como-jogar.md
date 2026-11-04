@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #52
 
 **Título:** docs(site): criar guia introdutório intuitivo como jogar  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #52  
 **Contexto:** Criação da página `site/como-jogar.html`, um manual ilustrado e direto para o público em geral aprender a jogar Arapuca sem recorrer a fórmulas matemáticas ou jargões técnicos.
 
