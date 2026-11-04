@@ -1,4 +1,7 @@
-use arapuca_core::mining::PiecePermissiveness;
+use arapuca_core::board::BoardTopology;
+use arapuca_core::mining::{PiecePermissiveness, evaluate_piece_candidate};
+use arapuca_core::piece::{ChiralityMode, PolyominoPiece};
+use arapuca_core::symbol::Symbol;
 
 #[test]
 fn test_permissiveness_criteria_validation() {
@@ -34,4 +37,40 @@ fn test_permissiveness_criteria_validation() {
     assert_eq!(p_valid.total_permissiveness(), 6);
     assert!(!p_valid.has_dead_face());
     assert!(p_valid.is_valid_candidate());
+}
+
+#[test]
+fn test_evaluate_piece_candidate_on_board() {
+    // 4x4 board with solid cells (16 cells)
+    let topo = BoardTopology::new(4, 4, 0).unwrap();
+    // Fill board with alternating Star and Clover
+    let mut board_symbols = Vec::new();
+    for i in 0..16 {
+        if i % 2 == 0 {
+            board_symbols.push(Some(Symbol::Star));
+        } else {
+            board_symbols.push(Some(Symbol::Clover));
+        }
+    }
+
+    // 2x2 square O4 with all Star symbols
+    let o_coords = vec![(0, 0), (0, 1), (1, 0), (1, 1)];
+    let o_syms_a = vec![Symbol::Star; 4];
+    let o_syms_b = vec![Symbol::Clover; 4];
+
+    let piece = PolyominoPiece::new(
+        "O01".to_string(),
+        o_coords,
+        o_syms_a,
+        Some(o_syms_b),
+        ChiralityMode::Mode2Independent,
+    )
+    .unwrap();
+
+    // Since the board alternates (r, c), a 2x2 block always contains 2 Star and 2 Clover cells.
+    // An all-Star piece will have 0 valid placements (dead face)!
+    let eval = evaluate_piece_candidate(&piece, &topo, &board_symbols, &[4]);
+    assert_eq!(eval.count_a(), 0);
+    assert!(eval.has_dead_face());
+    assert!(!eval.is_valid_candidate());
 }

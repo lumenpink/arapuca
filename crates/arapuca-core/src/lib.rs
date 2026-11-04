@@ -8,6 +8,7 @@ pub mod board;
 pub mod catalog;
 pub mod game_data;
 pub mod inventory;
+pub mod mining;
 pub mod piece;
 pub mod shape;
 pub mod solver;
@@ -23,6 +24,7 @@ pub use inventory::{
     Inventory, SeedError, find_valid_inventories, format_inventory, hex_to_inventory,
     inventory_to_hex,
 };
+pub use mining::{PiecePermissiveness, compute_face_valid_masks, evaluate_piece_candidate};
 pub use piece::{
     ChiralityMode, PIECE_CAPS, PIECE_IDS, PIECE_SIZES, PieceDef, PieceFace, PieceOrientation,
     PolyominoPiece, ShapeCount, piece_shape_counts, precompute_valid_masks,
