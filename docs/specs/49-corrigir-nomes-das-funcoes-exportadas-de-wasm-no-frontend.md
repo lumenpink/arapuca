@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #49
 
 **Título:** fix(site): corrigir nomes das funções exportadas de Wasm no frontend  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #49  
 **Contexto:** Diagnóstico e correção do travamento na tela "Carregando motor WebAssembly...": os nomes importados no `site/index.html` divergiam dos símbolos exportados por `arapuca_wasm.js`.
 
