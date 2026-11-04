@@ -54,14 +54,14 @@ dependencies = [
 
 [[package]]
 name = "arapuca-cad"
-version = "1.1.0-dev.170+20261104.00600fe"
+version = "1.1.0-dev.171+20261104.b88194c"
 dependencies = [
  "arapuca-core",
 ]
 
 [[package]]
 name = "arapuca-cli"
-version = "1.1.0-dev.170+20261104.00600fe"
+version = "1.1.0-dev.171+20261104.b88194c"
 dependencies = [
  "arapuca-core",
  "clap",
@@ -71,7 +71,7 @@ dependencies = [
 
 [[package]]
 name = "arapuca-core"
-version = "1.1.0-dev.170+20261104.00600fe"
+version = "1.1.0-dev.171+20261104.b88194c"
 dependencies = [
  "rayon",
  "serde",
@@ -80,7 +80,7 @@ dependencies = [
 
 [[package]]
 name = "arapuca-gen-lut"
-version = "1.1.0-dev.170+20261104.00600fe"
+version = "1.1.0-dev.171+20261104.b88194c"
 dependencies = [
  "arapuca-core",
  "clap",
@@ -90,7 +90,7 @@ dependencies = [
 
 [[package]]
 name = "arapuca-wasm"
-version = "1.1.0-dev.170+20261104.00600fe"
+version = "1.1.0-dev.171+20261104.b88194c"
 dependencies = [
  "arapuca-cad",
  "arapuca-core",
