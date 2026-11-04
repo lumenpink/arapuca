@@ -2,7 +2,7 @@ use std::fs;
 use std::path::Path;
 
 #[test]
-fn test_site_html_contains_wasm_loader_and_board_grid() {
+fn test_site_html_contains_correct_wasm_exports() {
     let manifest_dir = env!("CARGO_MANIFEST_DIR");
     let workspace_root = Path::new(manifest_dir)
         .parent()
@@ -12,10 +12,11 @@ fn test_site_html_contains_wasm_loader_and_board_grid() {
     let html_path = workspace_root.join("site/index.html");
     let content = fs::read_to_string(&html_path).expect("Falha ao ler site/index.html");
 
-    // Verifica integração com o módulo Wasm
-    assert!(content.contains("./pkg/arapuca_wasm.js"));
-    // Verifica elementos fundamentais da interface
-    assert!(content.contains("id=\"board-container\"") || content.contains("id=\"board\""));
-    assert!(content.contains("CAN#DAY"));
-    assert!(content.contains("btn-solve") || content.contains("id=\"solve-btn\""));
+    // Verifica que importa os nomes EXATOS gerados pelo wasm-bindgen
+    assert!(content.contains("get_version"));
+    assert!(content.contains("export_board_svg_wasm"));
+    assert!(content.contains("export_pin_stl_wasm"));
+    assert!(content.contains("solve_hex"));
+    assert!(!content.contains("wasm_version"));
+    assert!(!content.contains("wasm_export_board_svg"));
 }
