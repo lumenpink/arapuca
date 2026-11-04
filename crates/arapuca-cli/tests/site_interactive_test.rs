@@ -50,3 +50,26 @@ fn test_site_tetromino_shapes_drag_drop_and_victory() {
     assert!(content.contains("celebrateVictory") || content.contains("triggerVictoryCelebration"));
     assert!(content.contains("confetti"));
 }
+
+#[test]
+fn test_site_touch_auto_snap_and_unified_pieces() {
+    let manifest_dir = env!("CARGO_MANIFEST_DIR");
+    let workspace_root = Path::new(manifest_dir)
+        .parent()
+        .and_then(|p| p.parent())
+        .expect("Raiz do workspace não encontrada");
+
+    let html_path = workspace_root.join("site/index.html");
+    let content = fs::read_to_string(&html_path).expect("Falha ao ler site/index.html");
+
+    // Verifica inibição de contextmenu no touch
+    assert!(content.contains("contextmenu"));
+    // Verifica mecanismo de auto-ajuste inteligente de rotação/face
+    assert!(content.contains("findBestOrientation") || content.contains("autoSnapPlacement"));
+    // Verifica suporte a Pointer Events para toque móvel/tablet
+    assert!(content.contains("pointerdown") || content.contains("touch-action"));
+    // Verifica rotação rápida por atalho ou evento de roda/toque
+    assert!(content.contains("keydown") || content.contains("wheel"));
+    // Verifica mesa livre (persistência de colocação experimental de peças)
+    assert!(content.contains("freePlacement") || content.contains("allowTentativePlacement"));
+}
