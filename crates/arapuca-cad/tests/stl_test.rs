@@ -9,14 +9,23 @@ fn test_generate_tactile_pin_stl_syntax_and_bounds() {
     for sym in [Symbol::E, Symbol::T, Symbol::C, Symbol::L] {
         let mesh = generate_tactile_pin_stl(sym, &params);
 
-        assert!(!mesh.triangles.is_empty(), "Malha 3D deve conter triângulos");
+        assert!(
+            !mesh.triangles.is_empty(),
+            "Malha 3D deve conter triângulos"
+        );
 
         let stl_str = mesh.to_ascii_stl();
-        assert!(stl_str.starts_with("solid "), "STL deve iniciar com 'solid '");
+        assert!(
+            stl_str.starts_with("solid "),
+            "STL deve iniciar com 'solid '"
+        );
         assert!(stl_str.contains("facet normal"), "STL deve conter facetas");
         assert!(stl_str.contains("outer loop"), "STL deve conter outer loop");
         assert!(stl_str.contains("vertex "), "STL deve conter vértices");
-        assert!(stl_str.ends_with(&format!("endsolid {}\n", mesh.name)) || stl_str.ends_with(&format!("endsolid {}", mesh.name)));
+        assert!(
+            stl_str.ends_with(&format!("endsolid {}\n", mesh.name))
+                || stl_str.ends_with(&format!("endsolid {}", mesh.name))
+        );
 
         // Verificação de altura máxima no eixo Z (espessura da chapa)
         for tri in &mesh.triangles {
