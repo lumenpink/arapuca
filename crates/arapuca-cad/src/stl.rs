@@ -117,6 +117,9 @@ fn get_symbol_contour_2d(symbol: Symbol, radius: f64) -> Vec<(f64, f64)> {
     }
 }
 
+/// Altura padrão do chanfro superior de alívio de encaixe em mm.
+pub const DEFAULT_PIN_CHAMFER_MM: f64 = 0.6;
+
 /// Gera a malha 3D de um pino tátil elevado com chanfro superior de acoplamento vertical.
 pub fn generate_tactile_pin_stl(symbol: Symbol, params: &CadParams) -> StlMesh {
     let r = params.symbol_radius;
