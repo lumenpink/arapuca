@@ -117,7 +117,9 @@ pub fn compute_face_valid_masks(
                         break;
                     }
 
-                    if cell_idx >= board_symbols.len() || board_symbols[cell_idx] != Some(req_symbol) {
+                    if cell_idx >= board_symbols.len()
+                        || board_symbols[cell_idx] != Some(req_symbol)
+                    {
                         fits = false;
                         break;
                     }
@@ -147,8 +149,10 @@ pub fn evaluate_piece_candidate(
     board_symbols: &[Option<Symbol>],
     piece_sizes: &[usize],
 ) -> PiecePermissiveness {
-    let masks_a = compute_face_valid_masks(piece, PieceFace::FaceA, topo, board_symbols, piece_sizes);
-    let masks_b = compute_face_valid_masks(piece, PieceFace::FaceB, topo, board_symbols, piece_sizes);
+    let masks_a =
+        compute_face_valid_masks(piece, PieceFace::FaceA, topo, board_symbols, piece_sizes);
+    let masks_b =
+        compute_face_valid_masks(piece, PieceFace::FaceB, topo, board_symbols, piece_sizes);
     PiecePermissiveness::new(masks_a, masks_b)
 }
 
