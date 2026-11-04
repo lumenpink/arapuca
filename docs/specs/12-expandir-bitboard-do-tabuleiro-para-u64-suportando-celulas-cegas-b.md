@@ -30,3 +30,9 @@ Na especificação do Arapuca 2.0 (Seção 3), os tabuleiros podem variar de dim
 - Validação de densidade de obstáculos $\rho_B$ e cálculo de células úteis $C$.
 - Verificação do Teorema de Klarner para retângulos maciços sem obstáculos.
 - Compatibilidade retroativa com constantes e funções do tabuleiro vintage 7x4.
+
+### 4. Laudo de Resolução (Fase 9)
+- **Status:** Concluído com sucesso.
+- **Implementações:** `BoardTopology` criado com bitboard `u64`, validações de densidade $\rho_B$, divisibilidade modular e Teorema de Klarner.
+- **Validações:** Suíte `tests/topology_test.rs` executada com sucesso; testes de compatibilidade de catálogo e tabuleiro passando; clippy e formatação 100% limpos.
+
