@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #51
 
 **Título:** feat(site): reformular interface com peças jogáveis e símbolos SVG  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #51  
 **Contexto:** Modernização estética e de usabilidade do frontend em `site/index.html`. O tabuleiro passa a renderizar símbolos táteis em SVG vetorial de alto contraste, adiciona-se uma bandeja com as peças do desafio ativo prontas para manipulação/jogo, e os textos são simplificados para o usuário leigo mantendo a nomenclatura oficial dos modos:
 - **Modo Canônico (CAN)**
