@@ -13,7 +13,10 @@ pub mod shape;
 pub mod solver;
 pub mod symbol;
 
-pub use board::{BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_ROWS, render_board};
+pub use board::{
+    BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_FULL_MASK_U64, BOARD_ROWS,
+    BoardTopology, render_board,
+};
 pub use game_data::{EMBEDDED_CILADA_JSON, load_game_json, resolve_game_data_path};
 pub use inventory::{
     Inventory, SeedError, find_valid_inventories, format_inventory, hex_to_inventory,

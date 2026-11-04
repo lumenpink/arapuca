@@ -2,10 +2,15 @@ use arapuca_core::board::BoardTopology;
 
 #[test]
 fn test_board_topology_canonical_8x5() {
-    // 8x5 grid, 8 blind cells: 40 total, 32 playable
-    let blind_mask: u64 = 0b00000001_00000100_00010000_01000000_00000010_00001000_00100000_10000000;
-    // Let's ensure exactly 8 bits set
-    let blind_mask: u64 = 0x01_02_04_08_10_20_40_80;
+    // 8x5 grid, 8 blind cells within the 40 cells (bits 0..39)
+    let blind_mask: u64 = (1u64 << 1)
+        | (1u64 << 6)
+        | (1u64 << 9)
+        | (1u64 << 14)
+        | (1u64 << 21)
+        | (1u64 << 26)
+        | (1u64 << 33)
+        | (1u64 << 38);
     assert_eq!(blind_mask.count_ones(), 8);
 
     let topo = BoardTopology::new(8, 5, blind_mask).expect("valid topology");
