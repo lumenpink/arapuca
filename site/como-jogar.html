@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Como Jogar Arapuca — Guia Rápido e Descomplicado</title>
+  <style>
+    :root {
+      --bg: #141418;
+      --card-bg: #1c1c22;
+      --card-inner: #16161c;
+      --border: #32323e;
+      --text: #f0f0f5;
+      --text-muted: #a0a0b2;
+      --accent: #d33a2c;
+      --accent-hover: #b82d20;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Fira Code", monospace, ui-monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      padding: 32px 20px;
+      line-height: 1.7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 36px 32px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+    }
+    header {
+      margin-bottom: 28px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 20px;
+    }
+    h1 {
+      font-size: 2.3rem;
+      letter-spacing: -0.5px;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 16px;
+      color: #ff9182;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .back-link:hover { text-decoration: underline; }
+    h2 {
+      font-size: 1.5rem;
+      color: #ff9182;
+      margin: 32px 0 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding-bottom: 6px;
+    }
+    h3 {
+      font-size: 1.2rem;
+      margin: 20px 0 10px;
+      color: #e0e0ea;
+    }
+    p, li {
+      color: var(--text);
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+    }
+    ul, ol {
+      margin-left: 24px;
+      margin-bottom: 18px;
+    }
+    .rule-box {
+      background: #252532;
+      border-left: 4px solid var(--accent);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+    }
+    .rule-title {
+      font-weight: bold;
+      color: #fff;
+      margin-bottom: 6px;
+      font-size: 1.1rem;
+    }
+    .symbol-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #111116;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+    footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: #777788;
+    }
+    footer a { color: #9999aa; text-decoration: none; }
+    footer a:hover { color: #ff9182; text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <a href="index.html" class="back-link">← Voltar para o Tabuleiro do Jogo</a>
+      <h1>Como Jogar Arapuca</h1>
+      <p style="color: var(--text-muted); font-size: 1.1rem;">
+        Um guia rápido, direto e sem jargões para você dominar a arte dos encaixes.
+      </p>
+    </header>
+
+    <section>
+      <h2>1. O Objetivo do Jogo</h2>
+      <p>
+        O <strong>Arapuca</strong> é um jogo de raciocínio e estratégia onde você recebe um conjunto de peças geométricas e precisa cobrir exatamente todas as casas livres do tabuleiro.
+      </p>
+      <p>
+        Parece simples como montar um mosaico ou brincar com peças de Tetris, mas com um detalhe fascinante: <strong>cada casa possui um pino com um desenho específico, e as peças têm furos que precisam casar perfeitamente</strong>!
+      </p>
+
+      <h2>2. Os Símbolos e a Regra de Ouro do Encaixe</h2>
+      <p>
+        No tabuleiro, cada casa livre possui uma forma elevada. Suas peças físicas têm relevos que só aceitam os pinos correspondentes:
+      </p>
+      <ul>
+        <li><span class="symbol-pill">⭐ Estrela</span> — Encaixa exclusivamente em pinos de Estrela.</li>
+        <li><span class="symbol-pill">🍀 Trevo</span> — Encaixa exclusivamente em pinos de Trevo.</li>
+        <li><span class="symbol-pill">🔵 Círculo</span> — Encaixa exclusivamente em pinos de Círculo.</li>
+      </ul>
+
+      <div class="rule-box">
+        <div class="rule-title">A Regra de Ouro</div>
+        Se apenas uma única ponta da sua peça cair sobre um símbolo diferente do pino daquela casa, a peça simplesmente não encaixa e o movimento não é permitido!
+      </div>
+
+      <h2>3. Os Obstáculos Fixos (XX)</h2>
+      <p>
+        Algumas casas do tabuleiro são escuras e marcadas com um <strong>XX</strong>. Elas são paredes de pedra: obstáculos fixos que não têm pinos e onde <strong>nenhuma peça pode ficar por cima</strong>. Seu trabalho é contornar os obstáculos!
+      </p>
+
+      <h2>4. O Segredo das Peças Dupla-Face</h2>
+      <p>
+        As peças de Arapuca têm um superpoder: <strong>dois lados utilizáveis (Lado A e Lado B)</strong>.
+      </p>
+      <p>
+        Cada lado tem uma combinação diferente de símbolos. Então, quando você estiver com a peça na mão ou na tela:
+      </p>
+      <ul>
+        <li>Você pode <strong>Girar (↺)</strong> a peça para mudar sua orientação ortogonal.</li>
+        <li>Você pode <strong>Virar (⇄)</strong> a peça como se fosse uma moeda para trocar de face e revelar os símbolos do verso!</li>
+      </ul>
+
+      <h2>5. Cuidado com a "Cilada"!</h2>
+      <p>
+        Arapuca tem esse nome por um motivo: é muito fácil cair numa armadilha (*cilada*).
+      </p>
+      <p>
+        Às vezes você encaixa 6 peças com facilidade e tudo parece estar dando certo, mas de repente sobram duas casas isoladas no tabuleiro que exigem dois círculos, e a única peça que resta na sua bandeja tem duas estrelas.
+      </p>
+      <p>
+        Quando isso acontece, você caiu na Arapuca! O segredo é ter visão de longo prazo: planeje quais símbolos você vai precisar antes de gastar suas melhores peças.
+      </p>
+
+      <h2>6. Conheça os Três Modos de Jogo</h2>
+      <ul>
+        <li>
+          <strong>Modo Canônico (CAN)</strong>: A versão oficial moderna do projeto. Tabuleiro retangular de 8 colunas por 5 linhas, 8 obstáculos fixos e 20 peças de tetraminós com lados duplos independentes.
+        </li>
+        <li>
+          <strong>Modo Vintage (VIN)</strong>: A recriação fiel do jogo clássico dos anos 1980 (o clássico *Cilada* da Estrela), com tabuleiro de 28 casas sem obstáculos e os 50 desafios históricos do folheto original.
+        </li>
+        <li>
+          <strong>Modo Genoma (GEN)</strong>: Um gerador infinito que cria novos tabuleiros, obstáculos e conjuntos de peças de forma procedural para quem busca desafios inéditos.
+        </li>
+      </ul>
+    </section>
+
+    <div style="text-align: center; margin-top: 36px;">
+      <a href="index.html" class="back-link" style="font-size: 1.15rem; font-weight: bold;">
+        🎯 Pronto para testar suas habilidades? Ir para o jogo agora!
+      </a>
+    </div>
+
+    <footer>
+      <p>Arapuca 2.0 • por <a href="https://lumen.pink" target="_blank" rel="noopener">Lumen Pink</a> • Brasil 🇧🇷 • <a href="LICENSE">GPL-3.0</a></p>
+    </footer>
+  </div>
+
+</body>
+</html>
