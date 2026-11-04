@@ -12,8 +12,12 @@ pub const EMBEDDED_CILADA_JSON: &str = include_str!("../../../data/cilada.json")
 /// 4. XDG Config (`$XDG_CONFIG_HOME/arapuca/cilada.json` ou `~/.config/arapuca/cilada.json`)
 /// 5. XDG Data (`$XDG_DATA_HOME/arapuca/cilada.json` ou `~/.local/share/arapuca/cilada.json`, `/usr/share/arapuca/cilada.json`)
 pub fn resolve_game_data_path(custom: Option<&Path>) -> Option<PathBuf> {
-    if let Some(p) = custom.filter(|p| p.exists()) {
-        return Some(p.to_path_buf());
+    if let Some(p) = custom {
+        return if p.exists() {
+            Some(p.to_path_buf())
+        } else {
+            None
+        };
     }
 
     if let Ok(env_path) = std::env::var("ARAPUCA_GAME_PATH") {
