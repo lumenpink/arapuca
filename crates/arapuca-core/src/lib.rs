@@ -39,7 +39,7 @@ pub use inventory::{
     inventory_to_hex,
 };
 pub use lut::{EMBEDDED_LUT_BYTES, LutError, TopologyLut, serialize_lut_binary};
-pub use metrics::SearchMetrics;
+pub use metrics::{SearchMetrics, calculate_anchor_min, calculate_evil_score};
 pub use mining::{PiecePermissiveness, compute_face_valid_masks, evaluate_piece_candidate};
 pub use mixed_radix::{MixedRadixCodec, UniverseCodec, UniverseParams};
 pub use mrv::{MrvChoice, select_mrv_cell};
