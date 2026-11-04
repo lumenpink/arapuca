@@ -26,3 +26,9 @@ $$Y = \text{Feistel}_{\Omega}(X)$$
 - Bijeção estrita comprovada: $\text{invert}(\text{permute}(X)) = X$ para todo $X \in [0, \Omega - 1]$.
 - Injetividade total: sem colisões ($X_1 \neq X_2 \implies \text{permute}(X_1) \neq \text{permute}(X_2)$).
 - Testes unitários com domínios arbitrários pequenos e grandes (ex: $\Omega = 10$, $\Omega = 1000$, $\Omega = 2^{20}$).
+
+### 4. Laudo de Resolução (Fase 9)
+- **Status:** Concluído com sucesso.
+- **Implementações:** `FeistelPermutation` com fatoração balanceada $(a, b)$, 6 rodadas pseudo-aleatórias não-lineares e cycle-walking estrito garantindo bijeção 1-para-1 reversível sem colisões.
+- **Validações:** Suíte `tests/feistel_test.rs` executada com 100% de sucesso cobrindo exaustão de domínio ($\Omega=100$, 0 colisões), avalanche e descorrelação ($\Omega=1.000.000$) e domínios unitários/binários; clippy e formatação aprovados.
+
