@@ -13,6 +13,8 @@ pub enum PieceFaceSide {
 }
 
 /// Retorna as 4 coordenadas locais das células do tetraminó.
+///
+/// As coordenadas são normalizadas a partir da origem (0, 0).
 pub fn get_tetromino_coords(shape: CanShape, face: PieceFaceSide) -> [(usize, usize); 4] {
     let base = match shape {
         CanShape::L => [(0, 0), (1, 0), (2, 0), (2, 1)],
