@@ -228,8 +228,8 @@ pub fn build_canonical_catalog(
 }
 
 /// Constrói o catálogo oficial do namespace VIN (Modo Vintage / Clássico).
-/// - VIN#001 a VIN#050: 50 desafios originais pela ordem histórica de publicação (1..=50).
-/// - VIN#051 a VIN#508: 458 desafios remanescentes ordenados monotonicamente por S_M crescente.
+/// - VIN#001 a VIN#049: Desafios originais pela ordem histórica de publicação (1..=50, excluindo clone #25).
+/// - VIN#050 a VIN#508: Desafios remanescentes ordenados monotonicamente por S_M crescente.
 pub fn build_vin_catalog(piece_defs: &[PieceDef], custom_path: Option<&Path>) -> Vec<CatalogEntry> {
     let orig_challenges = load_original_challenges(custom_path);
     let inventories = find_valid_inventories();
