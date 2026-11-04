@@ -19,5 +19,5 @@
 ## 2. Critérios de Aceite
 
 1. O arquivo `site/index.html` não contém blocos órfãos ou `SyntaxError`.
-2. O teste automatizado passa em 100%.
+2. O teste automatizado passa em 100%, com verificação estrita via runner Node.js.
 3. `cccp check --strict` aprovado com 100%.
