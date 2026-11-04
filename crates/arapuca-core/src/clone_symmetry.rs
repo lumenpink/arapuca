@@ -67,16 +67,14 @@ impl CloneSymmetryBreaker {
             if other_idx == piece_idx {
                 continue;
             }
-            if other_idx < placed_masks.len() {
-                if let Some(other_mask) = placed_masks[other_idx] {
-                    let other_tz = other_mask.trailing_zeros();
-                    if other_idx < piece_idx {
-                        if other_tz >= tz {
-                            return false;
-                        }
-                    } else if tz >= other_tz {
+            if let Some(&Some(other_mask)) = placed_masks.get(other_idx) {
+                let other_tz = other_mask.trailing_zeros();
+                if other_idx < piece_idx {
+                    if other_tz >= tz {
                         return false;
                     }
+                } else if tz >= other_tz {
+                    return false;
                 }
             }
         }
