@@ -12,8 +12,8 @@ pub mod feistel;
 pub mod game_data;
 pub mod inventory;
 pub mod lut;
-pub mod mining;
 pub mod metrics;
+pub mod mining;
 pub mod mixed_radix;
 pub mod mrv;
 pub mod piece;
@@ -39,8 +39,8 @@ pub use inventory::{
     inventory_to_hex,
 };
 pub use lut::{EMBEDDED_LUT_BYTES, LutError, TopologyLut, serialize_lut_binary};
-pub use mining::{PiecePermissiveness, compute_face_valid_masks, evaluate_piece_candidate};
 pub use metrics::SearchMetrics;
+pub use mining::{PiecePermissiveness, compute_face_valid_masks, evaluate_piece_candidate};
 pub use mixed_radix::{MixedRadixCodec, UniverseCodec, UniverseParams};
 pub use mrv::{MrvChoice, select_mrv_cell};
 pub use piece::{
