@@ -18,6 +18,8 @@ pub enum GenParseError {
 }
 
 /// Identificador estruturado de um quebra-cabeça no multiverso procedural GEN.
+///
+/// Endereça bijetivamente universos exploratórios a partir de classe, hash e ID sequencial.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct GenIdentifier {
     /// Classe de hostilidade do universo derivada de Monte Carlo (A, B, C, S).
