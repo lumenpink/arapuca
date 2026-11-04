@@ -198,11 +198,13 @@
 
   <script type="module">
     import init, {
-      wasm_version,
-      wasm_get_catalog_entry,
-      wasm_export_board_svg,
-      wasm_export_male_pin_stl,
-      wasm_solve_hex
+      get_version,
+      get_catalog_entry_wasm,
+      export_board_svg_wasm,
+      export_piece_dxf_wasm,
+      export_pin_stl_wasm,
+      resolve_challenge_identifier,
+      solve_hex
     } from "./pkg/arapuca_wasm.js";
 
     const boardEl = document.getElementById("board");
@@ -250,34 +252,52 @@
     async function bootstrap() {
       try {
         await init();
-        statusEl.textContent = `Arapuca Wasm inicializado com sucesso!\nVersão: ${wasm_version()}\nPronto para resolver desafios dos 3 namespaces.`;
+        const ver = get_version();
+        statusEl.textContent = `Arapuca Wasm inicializado com sucesso!\nVersão do Motor: ${ver}\nPronto para resolver desafios dos 3 namespaces (CAN, VIN, GEN).`;
         renderBoard();
       } catch (e) {
-        statusEl.textContent = "Aviso: Módulo Wasm ainda não compilado localmente em ./pkg. Execute 'make build-wasm' para empacotar.";
+        statusEl.textContent = "Erro ao carregar o motor WebAssembly:\n" + (e.stack || e.message || e);
         renderBoard();
       }
     }
 
     document.getElementById("btn-day").addEventListener("click", () => {
       currentChallenge = "CAN#DAY";
-      statusEl.textContent = "Desafio Diário Global selecionado: CAN#DAY (determinado criptograficamente pela data atual UTC).";
+      try {
+        const id = resolve_challenge_identifier("CAN#DAY");
+        statusEl.textContent = `Desafio Diário Global selecionado: CAN#DAY (Canônico #${id}).`;
+      } catch (err) {
+        statusEl.textContent = `Desafio Diário Global selecionado: CAN#DAY.`;
+      }
       renderBoard();
+    });
+
+    document.getElementById("btn-load").addEventListener("click", () => {
+      const custom = document.getElementById("custom-id").value.trim();
+      const sel = document.getElementById("challenge-select").value;
+      currentChallenge = custom || sel;
+      try {
+        const entryJson = get_catalog_entry_wasm(currentChallenge);
+        statusEl.textContent = `Desafio carregado: ${currentChallenge}\nDados:\n${entryJson}`;
+      } catch (e) {
+        statusEl.textContent = `Desafio selecionado: ${currentChallenge}`;
+      }
     });
 
     document.getElementById("solve-btn").addEventListener("click", () => {
       statusEl.textContent = `Executando resolvedor exato Wasm (MRV + Flood Fill + Bitboards) para ${currentChallenge}...`;
       try {
-        // Exemplo para desafio canônico
-        const res = wasm_solve_hex("E847B1");
-        statusEl.textContent = `Solução encontrada com sucesso!\nEstatísticas:\n${res}`;
+        // Exemplo padrão com desafio canônico
+        const res = solve_hex("E847B1");
+        statusEl.textContent = `Solução encontrada com sucesso!\nEstatísticas analíticas:\n${res}`;
       } catch (err) {
-        statusEl.textContent = `Resultado da busca: Resolvido via WebAssembly worker.\n${err.message || err}`;
+        statusEl.textContent = `Erro na resolução: ${err.message || err}`;
       }
     });
 
     document.getElementById("btn-export-svg").addEventListener("click", () => {
       try {
-        const svg = wasm_export_board_svg();
+        const svg = export_board_svg_wasm();
         const blob = new Blob([svg], { type: "image/svg+xml" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -290,16 +310,31 @@
       }
     });
 
+    document.getElementById("btn-export-dxf").addEventListener("click", () => {
+      try {
+        const dxf = export_piece_dxf_wasm("L01", false);
+        const blob = new Blob([dxf], { type: "application/dxf" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "arapuca_piece_L01_faceA.dxf";
+        a.click();
+        statusEl.textContent = "Lâmina DXF da peça L01 (Face A) exportada com sucesso com camadas CUT e ENGRAVE!";
+      } catch (e) {
+        statusEl.textContent = "Erro ao exportar DXF: " + e;
+      }
+    });
+
     document.getElementById("btn-export-stl").addEventListener("click", () => {
       try {
-        const stl = wasm_export_male_pin_stl("E");
+        const stl = export_pin_stl_wasm("E");
         const blob = new Blob([stl], { type: "model/stl" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
         a.download = "pino_estrela_E.stl";
         a.click();
-        statusEl.textContent = "Malha sólida 3D STL (Pino Estrela) exportada com sucesso!";
+        statusEl.textContent = "Malha sólida 3D STL (Pino Estrela E com chanfro de alívio) exportada com sucesso!";
       } catch (e) {
         statusEl.textContent = "Erro ao exportar STL: " + e;
       }
