@@ -1,7 +1,7 @@
 # Spec: Estruturar Topologia e Acervo das 20 Peças Oficiais do Modo CAN
 
 - **Ticket:** #32
-- **Status:** Em Especificação
+- **Status:** Concluído
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
