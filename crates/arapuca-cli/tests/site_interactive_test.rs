@@ -114,4 +114,5 @@ fn test_site_ghost_scale_and_leftmost_anchoring() {
     assert!(content.contains("ghost") && content.contains("58px"));
     // Verifica seleção pela área de moldura da peça
     assert!(content.contains("piece-shape-wrapper"));
+    assert!(content.contains("updateGhostView"));
 }
