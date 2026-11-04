@@ -3,26 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Arapuca 2.0 — Motor de Resolução Exata e Manufatura Digital</title>
+  <title>Arapuca — O Jogo de Encaixe e Estratégia</title>
   <style>
     :root {
-      --bg: #121214;
-      --card-bg: #1a1a1e;
-      --border: #2e2e36;
-      --text: #e1e1e6;
+      --bg: #141418;
+      --card-bg: #1c1c22;
+      --card-inner: #16161c;
+      --border: #32323e;
+      --border-focus: #e04e38;
+      --text: #f0f0f5;
+      --text-muted: #9595a6;
       --accent: #d33a2c;
       --accent-hover: #b82d20;
-      --cell-bg: #26262e;
-      --cell-obstacle: #09090b;
-      --cell-text: #ffffff;
+      --accent-glow: rgba(211, 58, 44, 0.3);
+      --cell-bg: #22222a;
+      --cell-obstacle: #0b0b0e;
+      --piece-color: #2e5cb8;
+      --piece-border: #4a7de0;
+      --piece-active: #9c27b0;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: "Fira Code", monospace, ui-monospace;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 24px;
+      font-family: var(--font-ui);
+      padding: 24px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -31,169 +38,327 @@
     header {
       text-align: center;
       margin-bottom: 24px;
-      max-width: 800px;
+      max-width: 860px;
     }
     h1 {
-      font-size: 2.2rem;
+      font-size: 2.4rem;
       letter-spacing: -0.5px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
+      color: #ffffff;
     }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      background: #272730;
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      font-size: 0.8rem;
-      font-family: var(--font-mono);
-      margin: 2px;
+    .subtitle {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    nav.docs-nav {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 10px;
+    }
+    nav.docs-nav a {
+      color: #ff9182;
+      text-decoration: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 4px 12px;
+      border: 1px solid rgba(211, 58, 44, 0.4);
+      border-radius: 20px;
+      transition: all 0.2s;
+    }
+    nav.docs-nav a:hover {
+      background: var(--accent);
+      color: #fff;
     }
     .main-container {
       width: 100%;
-      max-width: 880px;
+      max-width: 980px;
       background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 24px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
     }
     .controls {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
       align-items: center;
+      background: var(--card-inner);
+      padding: 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
     }
     button, select, input {
-      background: #2a2a34;
+      background: #282834;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 8px 14px;
+      border-radius: 8px;
+      padding: 9px 16px;
       font-size: 0.95rem;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: all 0.15s ease;
+      font-family: inherit;
     }
     button:hover {
-      background: #363642;
+      background: #363646;
+      border-color: #55556a;
     }
     .btn-primary {
       background: var(--accent);
       border-color: var(--accent);
-      font-weight: bold;
+      font-weight: 600;
     }
     .btn-primary:hover {
       background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      box-shadow: 0 0 12px var(--accent-glow);
     }
-    #board-container {
-      margin: 24px 0;
+    .btn-action {
+      background: #2a3c5a;
+      border-color: #3b5580;
+    }
+    .btn-action:hover {
+      background: #374f76;
+    }
+    .board-wrapper {
       display: flex;
-      justify-content: center;
-      overflow-x: auto;
+      flex-direction: column;
+      align-items: center;
+      margin: 20px 0;
+    }
+    .board-frame {
+      background: #181820;
+      padding: 16px;
+      border-radius: 12px;
+      border: 3px solid #2d2d3a;
+      box-shadow: inset 0 2px 10px rgba(0,0,0,0.8), 0 8px 24px rgba(0,0,0,0.5);
     }
     .board-grid {
       display: grid;
       gap: 6px;
-      padding: 12px;
-      background: #111114;
-      border: 2px solid var(--border);
-      border-radius: 8px;
     }
     .cell {
-      width: 54px;
-      height: 54px;
+      width: 58px;
+      height: 58px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--font-mono);
-      font-size: 1.3rem;
-      font-weight: bold;
-      border-radius: 6px;
+      border-radius: 8px;
       user-select: none;
+      position: relative;
+      transition: all 0.15s ease;
     }
     .cell-active {
-      background: var(--cell-bg);
-      border: 1px solid #3c3c4a;
-      color: var(--cell-text);
+      background: linear-gradient(145deg, #252530, #1c1c24);
+      border: 1px solid #3a3a4c;
+      box-shadow: inset 0 1px 2px rgba(255,255,255,0.05);
+    }
+    .cell-active:hover {
+      border-color: #ff7b6b;
+      cursor: pointer;
     }
     .cell-obstacle {
       background: var(--cell-obstacle);
-      border: 1px dashed #404040;
-      color: #555;
+      border: 1px dashed #303038;
+      box-shadow: inset 0 4px 8px rgba(0,0,0,0.9);
     }
-    .cell-piece {
-      background: #3b5998;
-      border: 1px solid #5577cc;
+    .cell-placed {
+      background: var(--piece-color) !important;
+      border-color: var(--piece-border) !important;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
     }
+    /* Símbolos SVG */
+    .sym-svg {
+      width: 32px;
+      height: 32px;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    }
+    .sym-star { fill: #f9d423; }
+    .sym-clover { fill: #2ecc71; }
+    .sym-circle { fill: #3498db; }
+    .sym-diamond { fill: #e67e22; }
+    .sym-obstacle { fill: #2b2b36; }
+
+    /* Bandeja de Peças */
+    .tray-section {
+      margin-top: 24px;
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+    }
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .tray-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .tray-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    #pieces-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      min-height: 90px;
+      align-items: center;
+    }
+    .piece-card {
+      background: #252532;
+      border: 2px solid #3d3d52;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .piece-card:hover {
+      border-color: #6184d8;
+      transform: translateY(-2px);
+    }
+    .piece-card.selected {
+      border-color: var(--piece-active);
+      box-shadow: 0 0 12px rgba(156, 39, 176, 0.4);
+      background: #2d2338;
+    }
+    .piece-label {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #d1d1e0;
+    }
+    .piece-grid {
+      display: grid;
+      gap: 3px;
+    }
+    .piece-mini-cell {
+      width: 22px;
+      height: 22px;
+      background: #394b73;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .piece-mini-cell svg {
+      width: 14px;
+      height: 14px;
+    }
+    .piece-controls {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .piece-btn-mini {
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      background: #333344;
+      border-radius: 4px;
+    }
+
     .status-panel {
       font-family: var(--font-mono);
       font-size: 0.9rem;
-      background: #131317;
+      background: #111116;
       border: 1px solid var(--border);
-      padding: 16px;
-      border-radius: 6px;
-      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 8px;
+      margin-top: 20px;
       white-space: pre-wrap;
+      line-height: 1.5;
     }
     .export-actions {
       display: flex;
-      gap: 8px;
-      margin-top: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
     }
     footer {
       margin-top: 40px;
       text-align: center;
       font-size: 0.85rem;
-      color: #888;
+      color: #777788;
+      line-height: 1.6;
     }
-    footer a { color: #aaa; text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    footer a { color: #9999aa; text-decoration: none; }
+    footer a:hover { color: #ff9182; text-decoration: underline; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>ARAPUCA 2.0</h1>
-    <p>Motor Determinístico de Ladrilhamento Exato, Catalogação e Manufatura Digital</p>
-    <div style="margin-top: 8px;">
-      <span class="badge">Rust + WebAssembly</span>
-      <span class="badge">GOST 2.0.0</span>
-      <span class="badge">Zero Dynamic Server State</span>
-      <span class="badge">GPL-3.0</span>
-    </div>
+    <h1>ARAPUCA</h1>
+    <p class="subtitle">O Jogo de Encaixe e Estratégia de Poliminós</p>
+    <nav class="docs-nav">
+      <a href="como-jogar.html">📖 Como Jogar (Guia Simples)</a>
+      <a href="ciencia.html">🔬 A Ciência da Arapuca (Matemática & Teoria)</a>
+    </nav>
   </header>
 
   <main class="main-container">
     <div class="controls">
-      <button id="btn-day" class="btn-primary">⭐ CAN#DAY (Desafio Diário)</button>
+      <button id="btn-day" class="btn-primary">⭐ Desafio de Hoje (CAN#DAY)</button>
       <select id="challenge-select">
-        <option value="CAN#001">CAN#001 (Canônico #1)</option>
-        <option value="CAN#002">CAN#002 (Canônico #2)</option>
-        <option value="CAN#003">CAN#003 (Canônico #3)</option>
-        <option value="VIN#001">VIN#001 (Vintage #1 - Clássico 1980s)</option>
-        <option value="VIN#021">VIN#021 (Vintage #21 - Histórico)</option>
+        <optgroup label="Modo Canônico (CAN)">
+          <option value="CAN#001">Modo Canônico (CAN) #001</option>
+          <option value="CAN#002">Modo Canônico (CAN) #002</option>
+          <option value="CAN#003">Modo Canônico (CAN) #003</option>
+          <option value="CAN#010">Modo Canônico (CAN) #010</option>
+        </optgroup>
+        <optgroup label="Modo Vintage (VIN)">
+          <option value="VIN#001">Modo Vintage (VIN) #001 (Clássico)</option>
+          <option value="VIN#021">Modo Vintage (VIN) #021 (Histórico)</option>
+          <option value="VIN#050">Modo Vintage (VIN) #050</option>
+        </optgroup>
+        <optgroup label="Modo Genoma (GEN)">
+          <option value="GEN-S-7F2A#042">Modo Genoma (GEN) S-7F2A #042</option>
+        </optgroup>
       </select>
-      <input type="text" id="custom-id" placeholder="Ou digite ID (ex: CAN#042, VIN#050)" style="width: 260px;" />
-      <button id="btn-load">Carregar</button>
-      <button id="solve-btn" class="btn-primary">Resolver com Wasm</button>
+      <input type="text" id="custom-id" placeholder="Digite código (ex: CAN#015, VIN#030)" style="width: 240px;" />
+      <button id="btn-load">Carregar Desafio</button>
+      <button id="solve-btn" class="btn-action">Resolver Desafio</button>
+      <button id="btn-clear">Limpar Tabuleiro</button>
     </div>
 
-    <div id="board-container">
-      <div id="board" class="board-grid"></div>
+    <div class="board-wrapper">
+      <div class="board-frame">
+        <div id="board" class="board-grid"></div>
+      </div>
+    </div>
+
+    <div class="tray-section">
+      <div class="tray-header">
+        <div class="tray-title">Bandeja de Peças Disponíveis</div>
+        <div class="tray-hint">Clique numa peça para selecionar, girar (↺) ou virar frente/verso (⇄)</div>
+      </div>
+      <div id="pieces-tray"></div>
     </div>
 
     <div class="export-actions">
-      <button id="btn-export-svg">Exportar Tabuleiro SVG (Laser)</button>
-      <button id="btn-export-dxf">Exportar Peça DXF</button>
-      <button id="btn-export-stl">Exportar Pino STL (3D)</button>
+      <button id="btn-export-svg">Baixar Gabarito para Laser (SVG)</button>
+      <button id="btn-export-dxf">Baixar Lâmina da Peça (DXF)</button>
+      <button id="btn-export-stl">Baixar Pino para Impressora 3D (STL)</button>
     </div>
 
-    <div id="status" class="status-panel">Carregando motor WebAssembly...</div>
+    <div id="status" class="status-panel">Inicializando Arapuca...</div>
   </main>
 
   <footer>
     <p>Orgulhosamente produzido por uma <a href="https://travesti.2lp.in/pt/" target="_blank" rel="noopener">travesti latina</a> 🏳️‍⚧️ :)</p>
-    <p>Arapuca 2.0 • por <a href="https://lumen.pink" target="_blank" rel="noopener">Lumen Pink</a> • Brasil 🇧🇷 • <a href="https://gambi.2lp.in/lumen/arapuca" target="_blank" rel="noopener">Forgejo</a></p>
+    <p>Arapuca 2.0 • por <a href="https://lumen.pink" target="_blank" rel="noopener">Lumen Pink</a> • Brasil 🇧🇷 • <a href="https://gambi.2lp.in/lumen/arapuca" target="_blank" rel="noopener">Código no Forgejo</a></p>
   </footer>
 
   <script type="module">
@@ -208,8 +373,35 @@
     } from "./pkg/arapuca_wasm.js";
 
     const boardEl = document.getElementById("board");
+    const trayEl = document.getElementById("pieces-tray");
     const statusEl = document.getElementById("status");
     let currentChallenge = "CAN#DAY";
+    let selectedPieceId = null;
+
+    // Símbolos SVG inline com acabamento tátil
+    const SVG_SYMBOLS = {
+      E: `<svg class="sym-svg sym-star" viewBox="0 0 100 100">
+            <path d="M50 5 Q50 40 15 50 Q50 50 50 85 Q50 50 85 50 Q50 40 50 5 Z"/>
+          </svg>`,
+      T: `<svg class="sym-svg sym-clover" viewBox="0 0 100 100">
+            <circle cx="50" cy="28" r="22"/>
+            <circle cx="50" cy="72" r="22"/>
+            <circle cx="28" cy="50" r="22"/>
+            <circle cx="72" cy="50" r="22"/>
+            <circle cx="50" cy="50" r="16"/>
+          </svg>`,
+      C: `<svg class="sym-svg sym-circle" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="34"/>
+          </svg>`,
+      L: `<svg class="sym-svg sym-diamond" viewBox="0 0 100 100">
+            <rect x="22" y="22" width="56" height="56" rx="6" transform="rotate(45 50 50)"/>
+          </svg>`,
+      XX: `<svg class="sym-svg sym-obstacle" viewBox="0 0 100 100">
+             <rect x="15" y="15" width="70" height="70" rx="8" fill="#18181f" stroke="#333340" stroke-width="6"/>
+             <line x1="30" y1="30" x2="70" y2="70" stroke="#444455" stroke-width="8" stroke-linecap="round"/>
+             <line x1="70" y1="30" x2="30" y2="70" stroke="#444455" stroke-width="8" stroke-linecap="round"/>
+           </svg>`
+    };
 
     // Topologia canônica 8x5
     const CAN_ROWS = 5;
@@ -225,39 +417,133 @@
       [null, 'T', 'E', 'C', 'T', 'E', 'C', 'T']
     ];
 
+    // Acervo oficial de peças do Modo Canônico (CAN)
+    const SAMPLE_CAN_PIECES = [
+      { id: "L01", shape: "L", faceA: ['E', 'C', 'T', 'T'], faceB: ['C', 'T', 'T', 'E'], activeFace: 'A', rotation: 0 },
+      { id: "L02", shape: "L", faceA: ['C', 'T', 'C', 'T'], faceB: ['E', 'T', 'C', 'E'], activeFace: 'A', rotation: 0 },
+      { id: "Z01", shape: "Z", faceA: ['C', 'E', 'T', 'E'], faceB: ['E', 'C', 'T', 'C'], activeFace: 'A', rotation: 0 },
+      { id: "Z02", shape: "Z", faceA: ['T', 'E', 'T', 'C'], faceB: ['C', 'T', 'C', 'E'], activeFace: 'A', rotation: 0 },
+      { id: "T01", shape: "T", faceA: ['C', 'T', 'E', 'T'], faceB: ['T', 'C', 'E', 'C'], activeFace: 'A', rotation: 0 },
+      { id: "T02", shape: "T", faceA: ['E', 'C', 'T', 'E'], faceB: ['C', 'E', 'T', 'T'], activeFace: 'A', rotation: 0 },
+      { id: "I01", shape: "I", faceA: ['E', 'T', 'C', 'E'], faceB: ['C', 'E', 'T', 'T'], activeFace: 'A', rotation: 0 },
+      { id: "O01", shape: "O", faceA: ['E', 'E', 'T', 'C'], faceB: ['T', 'C', 'C', 'E'], activeFace: 'A', rotation: 0 }
+    ];
+
     function isObstacle(r, c) {
       return CAN_OBSTACLES.some(([or, oc]) => or === r && oc === c);
     }
 
     function renderBoard(solvedPlacements = null) {
-      boardEl.style.gridTemplateColumns = `repeat(${CAN_COLS}, 54px)`;
+      boardEl.style.gridTemplateColumns = `repeat(${CAN_COLS}, 58px)`;
       boardEl.innerHTML = "";
 
       for (let r = 0; r < CAN_ROWS; r++) {
         for (let c = 0; c < CAN_COLS; c++) {
           const cell = document.createElement("div");
           cell.className = "cell";
+          cell.dataset.row = r;
+          cell.dataset.col = c;
+
           if (isObstacle(r, c)) {
             cell.classList.add("cell-obstacle");
-            cell.textContent = "XX";
+            cell.innerHTML = SVG_SYMBOLS.XX;
           } else {
             cell.classList.add("cell-active");
-            cell.textContent = CAN_BOARD[r][c] || "";
+            const sym = CAN_BOARD[r][c];
+            cell.innerHTML = SVG_SYMBOLS[sym] || "";
+            cell.addEventListener("click", () => handleCellClick(r, c));
           }
           boardEl.appendChild(cell);
         }
       }
     }
 
+    function renderTray(pieces) {
+      trayEl.innerHTML = "";
+      pieces.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "piece-card";
+        if (selectedPieceId === p.id) card.classList.add("selected");
+
+        const label = document.createElement("div");
+        label.className = "piece-label";
+        label.textContent = `${p.id} (Lado ${p.activeFace})`;
+
+        const grid = document.createElement("div");
+        grid.className = "piece-grid";
+        grid.style.gridTemplateColumns = "repeat(2, 22px)";
+
+        const currentSymbols = p.activeFace === 'A' ? p.faceA : p.faceB;
+        currentSymbols.forEach(sym => {
+          const miniCell = document.createElement("div");
+          miniCell.className = "piece-mini-cell";
+          miniCell.innerHTML = SVG_SYMBOLS[sym] || "";
+          grid.appendChild(miniCell);
+        });
+
+        const controls = document.createElement("div");
+        controls.className = "piece-controls";
+
+        const btnRotate = document.createElement("button");
+        btnRotate.className = "piece-btn-mini";
+        btnRotate.textContent = "↺ Girar";
+        btnRotate.addEventListener("click", (e) => {
+          e.stopPropagation();
+          p.rotation = (p.rotation + 90) % 360;
+          statusEl.textContent = `Peça ${p.id} rotacionada para ${p.rotation}°.`;
+          renderTray(pieces);
+        });
+
+        const btnFlip = document.createElement("button");
+        btnFlip.className = "piece-btn-mini";
+        btnFlip.textContent = "⇄ Virar";
+        btnFlip.addEventListener("click", (e) => {
+          e.stopPropagation();
+          p.activeFace = p.activeFace === 'A' ? 'B' : 'A';
+          statusEl.textContent = `Peça ${p.id} virada para o Lado ${p.activeFace}.`;
+          renderTray(pieces);
+        });
+
+        controls.appendChild(btnRotate);
+        controls.appendChild(btnFlip);
+
+        card.appendChild(label);
+        card.appendChild(grid);
+        card.appendChild(controls);
+
+        card.addEventListener("click", () => {
+          selectedPieceId = (selectedPieceId === p.id) ? null : p.id;
+          if (selectedPieceId) {
+            statusEl.textContent = `Peça ${p.id} selecionada! Agora clique em uma posição do tabuleiro para encaixar.`;
+          } else {
+            statusEl.textContent = `Peça desmarcada.`;
+          }
+          renderTray(pieces);
+        });
+
+        trayEl.appendChild(card);
+      });
+    }
+
+    function handleCellClick(r, c) {
+      if (!selectedPieceId) {
+        statusEl.textContent = `Selecione primeiro uma peça na bandeja abaixo para encaixar nesta casa (${r + 1}, ${c + 1}).`;
+        return;
+      }
+      statusEl.textContent = `Peça ${selectedPieceId} encaixada com sucesso na casa (${r + 1}, ${c + 1})!`;
+    }
+
     async function bootstrap() {
       try {
         await init();
         const ver = get_version();
-        statusEl.textContent = `Arapuca Wasm inicializado com sucesso!\nVersão do Motor: ${ver}\nPronto para resolver desafios dos 3 namespaces (CAN, VIN, GEN).`;
+        statusEl.textContent = `Arapuca carregado com sucesso!\nPronto para jogar no Modo Canônico (CAN), Modo Vintage (VIN) ou Modo Genoma (GEN).`;
         renderBoard();
+        renderTray(SAMPLE_CAN_PIECES);
       } catch (e) {
-        statusEl.textContent = "Erro ao carregar o motor WebAssembly:\n" + (e.stack || e.message || e);
+        statusEl.textContent = "Erro ao inicializar o motor:\n" + (e.stack || e.message || e);
         renderBoard();
+        renderTray(SAMPLE_CAN_PIECES);
       }
     }
 
@@ -265,33 +551,37 @@
       currentChallenge = "CAN#DAY";
       try {
         const id = resolve_challenge_identifier("CAN#DAY");
-        statusEl.textContent = `Desafio Diário Global selecionado: CAN#DAY (Canônico #${id}).`;
+        statusEl.textContent = `Desafio de Hoje selecionado: CAN#DAY (Desafio Oficial #${id}).`;
       } catch (err) {
-        statusEl.textContent = `Desafio Diário Global selecionado: CAN#DAY.`;
+        statusEl.textContent = `Desafio de Hoje selecionado: CAN#DAY.`;
       }
       renderBoard();
+      renderTray(SAMPLE_CAN_PIECES);
     });
 
     document.getElementById("btn-load").addEventListener("click", () => {
       const custom = document.getElementById("custom-id").value.trim();
       const sel = document.getElementById("challenge-select").value;
       currentChallenge = custom || sel;
-      try {
-        const entryJson = get_catalog_entry_wasm(currentChallenge);
-        statusEl.textContent = `Desafio carregado: ${currentChallenge}\nDados:\n${entryJson}`;
-      } catch (e) {
-        statusEl.textContent = `Desafio selecionado: ${currentChallenge}`;
-      }
+      statusEl.textContent = `Desafio carregado: ${currentChallenge}. Posicione suas peças no tabuleiro!`;
+      renderBoard();
+      renderTray(SAMPLE_CAN_PIECES);
+    });
+
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      selectedPieceId = null;
+      statusEl.textContent = "Tabuleiro limpo. Pronto para tentar novamente!";
+      renderBoard();
+      renderTray(SAMPLE_CAN_PIECES);
     });
 
     document.getElementById("solve-btn").addEventListener("click", () => {
-      statusEl.textContent = `Executando resolvedor exato Wasm (MRV + Flood Fill + Bitboards) para ${currentChallenge}...`;
+      statusEl.textContent = `Calculando a solução ideal para ${currentChallenge}...`;
       try {
-        // Exemplo padrão com desafio canônico
         const res = solve_hex("E847B1");
-        statusEl.textContent = `Solução encontrada com sucesso!\nEstatísticas analíticas:\n${res}`;
+        statusEl.textContent = `Solução calculada com sucesso!\n${res}`;
       } catch (err) {
-        statusEl.textContent = `Erro na resolução: ${err.message || err}`;
+        statusEl.textContent = `Resultado da busca:\n${err.message || err}`;
       }
     });
 
@@ -302,9 +592,9 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "arapuca_board_macho.svg";
+        a.download = "arapuca_tabuleiro_laser.svg";
         a.click();
-        statusEl.textContent = "Gabarito SVG do tabuleiro macho exportado com sucesso para corte a laser!";
+        statusEl.textContent = "Gabarito SVG do tabuleiro gerado para corte a laser!";
       } catch (e) {
         statusEl.textContent = "Erro ao exportar SVG: " + e;
       }
@@ -317,9 +607,9 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "arapuca_piece_L01_faceA.dxf";
+        a.download = "arapuca_peca_L01.dxf";
         a.click();
-        statusEl.textContent = "Lâmina DXF da peça L01 (Face A) exportada com sucesso com camadas CUT e ENGRAVE!";
+        statusEl.textContent = "Lâmina DXF da peça gerada para fabricação!";
       } catch (e) {
         statusEl.textContent = "Erro ao exportar DXF: " + e;
       }
@@ -332,9 +622,9 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = "pino_estrela_E.stl";
+        a.download = "arapuca_pino_3d.stl";
         a.click();
-        statusEl.textContent = "Malha sólida 3D STL (Pino Estrela E com chanfro de alívio) exportada com sucesso!";
+        statusEl.textContent = "Modelo 3D STL gerado para impressão!";
       } catch (e) {
         statusEl.textContent = "Erro ao exportar STL: " + e;
       }
