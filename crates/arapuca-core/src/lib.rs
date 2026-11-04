@@ -14,6 +14,7 @@ pub mod lut;
 pub mod mining;
 pub mod mixed_radix;
 pub mod piece;
+pub mod pruning;
 pub mod shape;
 pub mod solver;
 pub mod symbol;
@@ -38,6 +39,9 @@ pub use mixed_radix::{MixedRadixCodec, UniverseCodec, UniverseParams};
 pub use piece::{
     ChiralityMode, PIECE_CAPS, PIECE_IDS, PIECE_SIZES, PieceDef, PieceFace, PieceOrientation,
     PolyominoPiece, ShapeCount, piece_shape_counts, precompute_valid_masks,
+};
+pub use pruning::{
+    is_residual_valid, not_col0_mask, not_col_last_mask, prune_placement_by_modular_flood_fill,
 };
 pub use shape::Shape;
 pub use solver::{
