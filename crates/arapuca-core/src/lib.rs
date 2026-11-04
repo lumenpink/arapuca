@@ -6,6 +6,7 @@
 
 pub mod board;
 pub mod catalog;
+pub mod face_partition;
 pub mod feistel;
 pub mod game_data;
 pub mod inventory;
@@ -21,6 +22,9 @@ pub mod symmetry;
 pub use board::{
     BOARD, BOARD_CELLS, BOARD_COLS, BOARD_FULL_MASK, BOARD_FULL_MASK_U64, BOARD_ROWS,
     BoardTopology, render_board,
+};
+pub use face_partition::{
+    FaceAssignment, PieceFaceMasks, compute_piece_face_masks, find_valid_face_assignments,
 };
 pub use feistel::FeistelPermutation;
 pub use game_data::{EMBEDDED_CILADA_JSON, load_game_json, resolve_game_data_path};

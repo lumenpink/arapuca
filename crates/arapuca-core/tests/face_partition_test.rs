@@ -1,6 +1,4 @@
-use arapuca_core::face_partition::{
-    compute_piece_face_masks, find_valid_face_assignments, FaceAssignment,
-};
+use arapuca_core::face_partition::{compute_piece_face_masks, find_valid_face_assignments};
 use arapuca_core::piece::{ChiralityMode, PieceFace, PolyominoPiece};
 use arapuca_core::symbol::{Symbol, SymbolCounts};
 
