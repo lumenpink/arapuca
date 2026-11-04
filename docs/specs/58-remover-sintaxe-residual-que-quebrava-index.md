@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #58
 
 **Título:** fix(site): remover sintaxe residual que quebrava index  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #58  
 **Contexto:** Correção crítica no frontend em `site/index.html`. A edição anterior deixou um bloco residual duplicado após a função `placePieceTopLeft`, resultando em `SyntaxError: Unexpected identifier 'renderBoard'` e impedindo a execução do script e inicialização da aplicação web.
 
