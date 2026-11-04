@@ -1,0 +1,10 @@
+[package]
+name = "arapuca-cad"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+arapuca-core = { path = "../arapuca-core" }

@@ -19,7 +19,13 @@ fn test_render_symbol_svg_paths_closed_and_non_empty() {
     for sym in symbols {
         let path = render_symbol_svg_path(sym, 10.0, 10.0, 6.5);
         assert!(!path.is_empty(), "Path SVG não pode ser vazio");
-        assert!(path.starts_with('M'), "Path deve iniciar com comando MoveTo (M)");
-        assert!(path.ends_with('Z') || path.ends_with("Z\""), "Path deve ser fechado com comando ClosePath (Z)");
+        assert!(
+            path.starts_with('M'),
+            "Path deve iniciar com comando MoveTo (M)"
+        );
+        assert!(
+            path.ends_with('Z') || path.ends_with("Z\""),
+            "Path deve ser fechado com comando ClosePath (Z)"
+        );
     }
 }
