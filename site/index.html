@@ -435,22 +435,30 @@
     .sym-diamond { fill: #e67e22; }
     .sym-obstacle { fill: #2b2b36; }
 
-    /* Ghost Touch Flutuante no Tablet/Celular */
+    /* Ghost Touch Flutuante no Tablet/Celular (Escala 1:1 e Translúcido) */
     #touch-ghost {
       position: fixed;
       pointer-events: auto;
       z-index: 10000;
-      opacity: 0.92;
+      opacity: 0.65;
       transform: translate(-50%, -50%);
       display: none;
-      filter: drop-shadow(0 12px 24px rgba(0,0,0,0.7));
+      filter: drop-shadow(0 8px 24px rgba(0,0,0,0.65));
       cursor: grab;
       touch-action: none;
+      backdrop-filter: blur(2px);
     }
     #touch-ghost .piece-mini-cell {
-      width: 30px;
-      height: 30px;
-      border: 2px solid #6184d8;
+      width: 58px;
+      height: 58px;
+      border-radius: 8px;
+      border: 2px dashed rgba(97, 132, 216, 0.9);
+      background: rgba(34, 35, 48, 0.75);
+      box-shadow: 0 0 12px rgba(97, 132, 216, 0.4);
+    }
+    #touch-ghost .piece-mini-cell svg {
+      width: 32px;
+      height: 32px;
     }
 
     .status-panel {
@@ -781,21 +789,39 @@
       return { coords, rows, cols };
     }
 
+    // Determina o bloco de ancoragem da peça:
+    // 1. O ponto mais à esquerda (menor coluna)
+    // 2. Se houver mais de um, o mais alto (menor linha)
+    function getLeftmostTopmostBlock(coords) {
+      let best = coords[0];
+      for (let i = 1; i < coords.length; i++) {
+        const pt = coords[i];
+        if (pt[1] < best[1] || (pt[1] === best[1] && pt[0] < best[0])) {
+          best = pt;
+        }
+      }
+      return best;
+    }
+
     // Encontra a melhor orientação (mantida para compatibilidade)
     function findBestOrientation(piece, anchorR, anchorC) {
       return evaluatePlacementTopLeft(piece, anchorR, anchorC);
     }
 
-    // Avalia o encaixe com ancoragem no bloco superior-esquerdo (0, 0)
+    // Avalia o encaixe com ancoragem no bloco mais à esquerda / mais alto (Leftmost-Topmost)
     function evaluatePlacementTopLeft(piece, anchorR, anchorC) {
       const { coords } = getTransformedCoords(piece.shape, piece.activeFace, piece.rotation);
       const symbols = piece.activeFace === 'A' ? piece.faceA : piece.faceB;
+      const [anchorDr, anchorDc] = getLeftmostTopmostBlock(coords);
+
+      const originR = anchorR - anchorDr;
+      const originC = anchorC - anchorDc;
       const targetCells = [];
       let matchedCount = 0;
 
       for (let i = 0; i < coords.length; i++) {
-        const tr = anchorR + coords[i][0];
-        const tc = anchorC + coords[i][1];
+        const tr = originR + coords[i][0];
+        const tc = originC + coords[i][1];
 
         if (tr < 0 || tr >= CAN_ROWS || tc < 0 || tc >= CAN_COLS) {
           return { valid: false, reason: "A peça ultrapassa os limites do tabuleiro.", targetCells: [] };
@@ -823,11 +849,13 @@
         valid: true,
         perfect,
         matchedSymbols: matchedCount,
-        targetCells
+        targetCells,
+        originR,
+        originC
       };
     }
 
-    // Ancoragem determinística no bloco superior-esquerdo (anchorTopLeft)
+    // Ancoragem determinística no bloco mais à esquerda / mais alto
     function placePieceTopLeft(piece, anchorR, anchorC) {
       const ev = evaluatePlacementTopLeft(piece, anchorR, anchorC);
 
@@ -837,8 +865,8 @@
       }
 
       boardPlacements[piece.id] = {
-        originR: anchorR,
-        originC: anchorC,
+        originR: ev.originR,
+        originC: ev.originC,
         cells: ev.targetCells,
         tentative: !ev.perfect
       };
@@ -848,6 +876,15 @@
       if (ev.perfect) {
         statusEl.textContent = `Peça ${piece.id} encaixada com alinhamento perfeito de símbolos!`;
       } else {
+        statusEl.textContent = `Peça ${piece.id} assentada na mesa. Dê dois cliques para recolher ou ajuste o giro.`;
+      }
+
+      renderBoard();
+      renderTray(currentPieces);
+      updateStats();
+      checkVictory();
+      return true;
+    }
         statusEl.textContent = `Peça ${piece.id} assentada na mesa. Dê dois cliques para recolher ou ajuste o giro.`;
       }
 
@@ -1105,9 +1142,11 @@
           <span class="piece-face-tag">${p.placed ? 'Na mesa' : 'Lado ' + p.activeFace}</span>
         `;
 
-        // Área da Forma Real
+        // Área da Forma Real (Área de toque/seleção expandida)
         const shapeWrapper = document.createElement("div");
         shapeWrapper.className = "piece-shape-wrapper";
+        shapeWrapper.style.cursor = "pointer";
+        shapeWrapper.title = `Toque para selecionar a peça ${p.id}`;
 
         const { coords, rows, cols } = getTransformedCoords(p.shape, p.activeFace, p.rotation);
         const grid = document.createElement("div");
@@ -1128,6 +1167,22 @@
           grid.appendChild(miniCell);
         });
         shapeWrapper.appendChild(grid);
+
+        // Seleção ao tocar na moldura da peça
+        shapeWrapper.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (p.placed) {
+            unplacePiece(p.id);
+            return;
+          }
+          selectedPieceId = (selectedPieceId === p.id) ? null : p.id;
+          if (selectedPieceId) {
+            statusEl.textContent = `Peça ${p.id} selecionada (Lado ${p.activeFace}, ${p.rotation}°)! Toque em uma casa do tabuleiro para encaixar pelo ponto mais à esquerda.`;
+          } else {
+            statusEl.textContent = `Peça desmarcada.`;
+          }
+          renderTray(pieces);
+        });
 
         // Controles de Manipulação (Girar e Virar)
         const controls = document.createElement("div");
@@ -1160,15 +1215,16 @@
         card.appendChild(shapeWrapper);
         card.appendChild(controls);
 
-        // Clique simples no card seleciona
-        card.addEventListener("click", () => {
+        // Clique no card também seleciona
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".piece-controls")) return;
           if (p.placed) {
             unplacePiece(p.id);
             return;
           }
           selectedPieceId = (selectedPieceId === p.id) ? null : p.id;
           if (selectedPieceId) {
-            statusEl.textContent = `Peça ${p.id} selecionada (Lado ${p.activeFace}, ${p.rotation}°)! Toque em uma casa do tabuleiro para encaixar no canto superior-esquerdo.`;
+            statusEl.textContent = `Peça ${p.id} selecionada (Lado ${p.activeFace}, ${p.rotation}°)! Toque em uma casa do tabuleiro para encaixar pelo ponto mais à esquerda.`;
           } else {
             statusEl.textContent = `Peça desmarcada.`;
           }
@@ -1179,21 +1235,22 @@
       });
     }
 
-    // Touch Ghost para Tablet/Celular
+    // Touch Ghost Translúcido em Escala 1:1 (58px por célula)
     function updateGhostView(piece) {
       touchGhostEl.innerHTML = "";
       const { coords, rows, cols } = getTransformedCoords(piece.shape, piece.activeFace, piece.rotation);
       const ghostGrid = document.createElement("div");
       ghostGrid.className = "tetromino-grid";
-      ghostGrid.style.gridTemplateColumns = `repeat(${cols}, 30px)`;
-      ghostGrid.style.gridTemplateRows = `repeat(${rows}, 30px)`;
+      ghostGrid.style.gridTemplateColumns = `repeat(${cols}, 58px)`;
+      ghostGrid.style.gridTemplateRows = `repeat(${rows}, 58px)`;
+      ghostGrid.style.gap = "6px";
 
       const symbols = piece.activeFace === 'A' ? piece.faceA : piece.faceB;
       coords.forEach(([r, c], idx) => {
         const cell = document.createElement("div");
         cell.className = "piece-mini-cell";
-        cell.style.width = "30px";
-        cell.style.height = "30px";
+        cell.style.width = "58px";
+        cell.style.height = "58px";
         cell.style.gridRowStart = r + 1;
         cell.style.gridColumnStart = c + 1;
         cell.innerHTML = SVG_SYMBOLS[symbols[idx]] || "";
@@ -1246,19 +1303,32 @@
       function onPointerUp(ev) {
         window.removeEventListener("pointermove", onPointerMove);
         window.removeEventListener("pointerup", onPointerUp);
-        touchGhostEl.style.display = "none";
-        clearHighlights();
 
         const nearest = findNearestBoardCell(ev.clientX, ev.clientY);
         const targetEl = document.elementFromPoint(ev.clientX, ev.clientY);
         const trayDropEl = targetEl ? targetEl.closest("#tray-container, #pieces-tray") : null;
 
         if (nearest) {
-          placePieceTopLeft(piece, nearest.r, nearest.c);
+          const placed = placePieceTopLeft(piece, nearest.r, nearest.c);
+          if (placed) {
+            touchGhostEl.style.display = "none";
+            clearHighlights();
+            activePointerPiece = null;
+          } else {
+            // Permanece ativo sobre o tabuleiro para o usuário continuar ajustando ou girando
+            touchGhostEl.style.display = "block";
+            statusEl.textContent = `Posição inválida aqui. Toque no fantasma para girar (1 toque) ou virar (2 toques), ou mova para outra casa.`;
+          }
         } else if (trayDropEl) {
           unplacePiece(piece.id);
+          touchGhostEl.style.display = "none";
+          clearHighlights();
+          activePointerPiece = null;
+        } else {
+          // Permanece ativo sobre o tabuleiro
+          touchGhostEl.style.display = "block";
+          statusEl.textContent = `Modo fantasma ativo da peça ${piece.id}. Toque para girar (1x) ou virar (2x).`;
         }
-        activePointerPiece = null;
       }
 
       window.addEventListener("pointermove", onPointerMove);
