@@ -32,3 +32,9 @@ Na especificação do Arapuca 2.0 (Seção 4.3), no Modo 2 (Dupla-Face Independe
 - Função de cálculo de máscaras válidas sobre bitboard `u64`.
 - Verificação exata das 3 regras de mineração do Modo 2.
 - Testes unitários com peças candidatas aceitas e rejeitadas.
+
+### 4. Laudo de Resolução (Fase 9)
+- **Status:** Concluído com sucesso.
+- **Implementações:** `PiecePermissiveness`, `compute_face_valid_masks` e `evaluate_piece_candidate` implementados com poda por flood fill modular e validação das 3 regras do Modo 2.
+- **Validações:** Suíte `tests/mining_test.rs` executada com 100% de sucesso validando ausência de face morta, janela de permissividade [3, 9] e assimetria de identidade; clippy e suítes anteriores 100% limpos.
+
