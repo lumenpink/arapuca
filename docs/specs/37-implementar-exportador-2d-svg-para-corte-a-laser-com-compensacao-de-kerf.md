@@ -1,7 +1,7 @@
 # Spec: Implementar Exportador 2D SVG para Corte a Laser com Compensação de Kerf
 
 - **Ticket:** #37
-- **Status:** Em Especificação
+- **Status:** Concluído
 - **Autor:** Antigravity / GOST DD-TDD
 
 ---
