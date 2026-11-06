@@ -17,6 +17,9 @@
    - Formalizar as Leis da Malha Quase-Cristalina e a arquitetura offline de Rainbow Table estática.
    - Formalizar a métrica de maldade $S_M$ e o padrão canônico de tickets `[MODO]-[PORTE][SEED_HEX]-[DESAFIO_HEX]`.
 
+2. **Validação Automatizada:**
+   - Implementar suíte de testes dedicados em `crates/arapuca-cli/tests/spec_test.rs` assegurando que a documentação atenda integralmente a todos os axiomas canônicos definidos.
+
 ---
 
 ## 2. Critérios de Aceite
