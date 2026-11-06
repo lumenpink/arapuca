@@ -1,7 +1,7 @@
 # Especificação Técnica — Ticket #59
 
 **Título:** docs(spec): atualizar spec canonica com baralho mestre e 4 portes  
-**Status:** Em Implementação  
+**Status:** Concluído  
 **Ticket:** #59  
 **Contexto:** Atualização da especificação técnica integral em `docs/SPEC.md` refletindo os axiomas matemáticos do empacotamento topológico tricolor no grupo $\mathbb{Z}_3$, a Lei Interna de Peça (sem adjacências iguais, tricromia obrigatória, sem $2\times 2$ bicolores e Lei do Caminho Tricolor), o Baralho Mestre (30 peças ativas em v2 divididas nas gavetas D, R e T, mais os 12 pentaminós estruturais), os 4 portes de tabuleiro com 64 universos cada, as Leis da Malha Quase-Cristalina e a arquitetura de Rainbow Table estática (com métrica de maldade $S_M$ e desafios pré-minerados).
 
